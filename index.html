@@ -164,6 +164,51 @@ a.lk{color:var(--acc2);cursor:pointer;font-weight:600;text-decoration:none}a.lk:
 .auth-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:28px;width:360px;box-shadow:0 10px 30px rgba(0,0,0,.06)}
 .auth-card .inp{width:100%;margin-bottom:10px;padding:9px 10px}#auth.busy .btn{opacity:.5;pointer-events:none}
 #sync{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+/* collapsible sidebar */
+.sb{transition:width .2s ease;overflow:hidden}.sb a,.brand{white-space:nowrap}
+.sb-tg{margin-left:auto;border:0;background:none;color:var(--mut);cursor:pointer;border-radius:5px;padding:2px 6px;font-size:14px}.sb-tg:hover{background:#f0f1f3;color:var(--txt)}
+.app.sbc .sb{width:56px;padding:12px 6px}.app.sbc .sb .lbl,.app.sbc .sb-h,.app.sbc .sb .sub,.app.sbc .sb-foot .ft{display:none}
+.app.sbc .brand{padding:6px 4px 16px;flex-direction:column;gap:10px}.app.sbc .sb-tg{margin:0}.app.sbc .sb a{justify-content:center;padding:8px 0}
+.app.sbc .sb-foot{padding:10px 0;display:flex;justify-content:center}.app.sbc #sync{font-size:0;margin:0}
+/* date picker */
+#dp{position:fixed;z-index:70;display:none;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.16);width:540px;overflow:hidden;animation:pop .12s ease}
+@keyframes pop{from{opacity:0;transform:translateY(-4px)}}
+.dp-tabs{display:flex;gap:8px;padding:10px;border-bottom:1px solid var(--line);background:#fbfbfc}
+.dp-tab{flex:1;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:7px 10px;cursor:pointer;background:#fff;transition:.15s}
+.dp-tab:hover{border-color:#c9c1ff}.dp-tab.on{border-color:var(--acc);box-shadow:0 0 0 3px rgba(123,104,238,.15)}
+.dp-x{margin-left:auto;border:0;background:#eef0f3;border-radius:50%;width:18px;height:18px;line-height:16px;cursor:pointer;color:var(--mut);padding:0}.dp-x:hover{background:var(--red);color:#fff}
+.dp-body{display:grid;grid-template-columns:190px 1fr}
+.dp-pre{border-right:1px solid var(--line);padding:6px}
+.dp-p{display:flex;justify-content:space-between;padding:8px 10px;border-radius:6px;cursor:pointer}.dp-p:hover{background:#f3f0ff}.dp-p.on{background:#eeebff;color:var(--acc2);font-weight:600}
+.dp-cal{padding:10px 12px}.dp-h{display:flex;align-items:center;gap:2px;margin-bottom:6px}.dp-h .icon{font-size:10px}
+.dp-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.dp-w{font-size:11px;color:var(--mut);padding:4px 0}
+.dp-d{padding:6px 0;border-radius:7px;cursor:pointer;transition:background .1s}.dp-d:hover{background:#f0f1f3}
+.dp-d.oth{color:#b5bac2}.dp-d.tod{color:var(--acc2);font-weight:700;box-shadow:inset 0 0 0 1px #c9c1ff}
+.dp-d.inr{background:#f3f0ff;border-radius:0}.dp-d.edge{background:#e2ddff}.dp-d.sel{background:var(--acc);color:#fff;font-weight:700}
+.dcell{border:1px solid transparent;background:transparent;border-radius:5px;padding:3px 6px;cursor:pointer;min-width:52px;text-align:left;transition:.15s}
+.dcell:hover{border-color:#c9c1ff;background:#faf9ff}.dcell .ph{opacity:0;transition:.15s}tr:hover .dcell .ph{opacity:.5}
+.duetoday{color:#c27c00;font-weight:500}
+/* inline title + open button */
+.ttl.ed{cursor:text;border-radius:4px;padding:1px 3px;margin:0 -3px;transition:.15s}.ttl.ed:hover{background:#f0eeff;box-shadow:inset 0 0 0 1px #d9d3ff}
+input.te{font:inherit;font-weight:500;border:1px solid var(--acc);border-radius:5px;padding:2px 6px;outline:none;box-shadow:0 0 0 3px rgba(123,104,238,.15);width:min(380px,60%)}
+.openbtn{opacity:0;border:1px solid var(--line);background:#fff;border-radius:5px;cursor:pointer;color:var(--mut);padding:2px 5px;margin-left:6px;vertical-align:middle;transition:.15s;display:inline-grid;place-items:center}
+tr:hover .openbtn{opacity:1}.openbtn:hover{color:var(--acc2);border-color:var(--acc)}
+.tid.lnk{cursor:pointer}.tid.lnk:hover{color:var(--acc2);text-decoration:underline}
+.tbl.list tbody tr{cursor:default}
+.sortn{display:inline-block;font-size:10px;background:var(--acc);color:#fff;border-radius:8px;padding:0 5px;margin-left:3px;line-height:15px}
+kbd{font:11px ui-monospace,monospace;background:rgba(255,255,255,.25);border-radius:3px;padding:0 4px;margin-left:4px}
+/* detail field hover/focus */
+.props .inp,.props input[type=number],.props select:not(.pill):not(.prio),.dbtn{border:1px solid transparent!important;background:transparent;border-radius:6px;transition:border-color .15s,background .15s,box-shadow .15s}
+.props .inp:hover,.props input[type=number]:hover,.props select:not(.pill):not(.prio):hover,.dbtn:hover,.d-title:hover,textarea:hover{border-color:#c9c1ff!important;background:#faf9ff}
+.props .inp:focus,.props input:focus,.props select:focus,.d-title:focus,textarea:focus{border-color:var(--acc)!important;background:#fff;box-shadow:0 0 0 3px rgba(123,104,238,.15)}
+.d-title,textarea{transition:border-color .15s,background .15s,box-shadow .15s}
+.props .pl{transition:color .15s}.props .pl:has(+ :hover){color:var(--acc2)}
+.dbtn{width:100%;text-align:left;padding:5px 8px;cursor:pointer;display:flex;align-items:center;gap:6px}
+select.pill,select.prio{transition:box-shadow .15s,filter .15s,border-color .15s}
+select.pill:hover{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 28%,transparent);filter:brightness(1.06)}
+select.prio:hover{background:color-mix(in srgb,var(--c) 10%,#fff)}
+.timecard,.cmt-b{transition:border-color .15s,box-shadow .15s}.timecard:hover{border-color:#d9d3ff;box-shadow:0 2px 12px rgba(123,104,238,.08)}
 /* settings */
 .settings{max-width:760px}.stbl{border-collapse:collapse;width:100%;margin:10px 0}
 .stbl td,.stbl th{padding:5px 6px;text-align:left;border-bottom:1px solid #f0f1f3}.stbl th{color:var(--mut);font-weight:500;font-size:11.5px}
@@ -184,6 +229,7 @@ input[type=color]{width:34px;height:26px;border:1px solid var(--line);border-rad
   <aside class="drawer" id="drawer"></aside>
 </div>
 <div class="toast" id="toast"></div>
+<div id="dp"></div>
 <div id="boot"><div class="muted">Loading your workspace…</div></div>
 <div id="auth"><div class="auth-card"><div class="brand" style="padding:0 0 14px"><span class="logo">◆</span>WorkTrack</div>
  <div class="muted" style="margin-bottom:14px">Sign in to your workspace.</div>
@@ -209,7 +255,8 @@ const today=()=>dstr(now());
 const pad=n=>String(n).padStart(2,'0');
 function fmtClock(ms){const s=Math.floor(ms/1000);return pad(Math.floor(s/3600))+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60);}
 function fmtDur(ms){if(ms<=0)return '0m';if(ms<MIN)return Math.floor(ms/1000)+'s';const m=Math.floor(ms/MIN),h=Math.floor(m/60);return h?`${h}h ${m%60}m`:`${m}m`;}
-const fmtDate=s=>new Date(s+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+const fmtDate=s=>{const d=new Date(s+'T00:00');return d.toLocaleDateString('en-GB',d.getFullYear()===new Date().getFullYear()?{day:'numeric',month:'short'}:{day:'numeric',month:'short',year:'2-digit'});};
+const fmtDateLong=s=>new Date(s+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
 const fmtDT=ts=>new Date(ts).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const hm=ts=>new Date(ts).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 function rel(ts){const d=now()-ts;if(d<MIN)return 'just now';if(d<HOUR)return Math.floor(d/MIN)+'m ago';if(d<DAY)return Math.floor(d/HOUR)+'h ago';if(d<7*DAY)return Math.floor(d/DAY)+'d ago';return fmtDate(dstr(ts));}
@@ -244,8 +291,9 @@ const S={
  tasks:[],
  timer:{taskId:null,running:false,segStart:null,session:0},
  auto:{on:true,from:'s1',to:'s2'},
+ sbc:false,editTitle:null,
  view:'list',open:null,full:false,tab:'comments',editing:null,confirm:null,draft:{},
- list:{q:'',status:[],priority:[],project:'',tag:'',due:'',showDone:true,group:'status',sort:'updated',dir:-1,subMode:'nested',collapsed:{}},
+ list:{q:'',status:[],priority:[],project:'',tag:'',due:'',showDone:true,group:'status',sorts:[],subMode:'nested',collapsed:{}},
  report:{preset:'7d',from:'',to:'',mode:'task',expanded:{},toStatus:[],
    types:{status:true,comment_add:true,comment_edit:true,comment_delete:true,field:true,time:true,created:true}},
 };
@@ -340,14 +388,14 @@ function renderMain(){({list:renderList,reports:renderReports,settings:renderSet
 function refresh(){scheduleSave();renderSidebar();renderTop();if(S.view==='list'&&$('#listBody'))renderListBody();else renderMain();renderDrawer();}
 
 /* ---------- sidebar & top bar ---------- */
-function renderSidebar(){const v=S.view;setTimeout(()=>setSync(SY.status,SY.err));
- $('#sb').innerHTML=`<div class="brand"><span class="logo">◆</span>WorkTrack</div>
- <a class="${v==='list'?'on':''}" onclick="S.list.project='';go('list')">${I.tasks} Tasks</a>
- <a class="${v==='reports'?'on':''}" onclick="go('reports')">${I.chart} Reports</a>
- <a class="${v==='settings'?'on':''}" onclick="go('settings')">${I.gear} Settings</a>
+function renderSidebar(){const v=S.view;setTimeout(()=>setSync(SY.status,SY.err));document.querySelector('.app').classList.toggle('sbc',S.sbc);
+ $('#sb').innerHTML=`<div class="brand"><span class="logo">◆</span><span class="lbl">WorkTrack</span><button class="sb-tg" title="Collapse / expand sidebar" onclick="toggleSB()">${S.sbc?'»':'«'}</button></div>
+ <a class="${v==='list'?'on':''}" title="Tasks" onclick="S.list.project='';go('list')">${I.tasks}<span class="lbl">Tasks</span></a>
+ <a class="${v==='reports'?'on':''}" title="Reports" onclick="go('reports')">${I.chart}<span class="lbl">Reports</span></a>
+ <a class="${v==='settings'?'on':''}" title="Settings" onclick="go('settings')">${I.gear}<span class="lbl">Settings</span></a>
  <div class="sb-h">Projects</div>
  ${S.projects.map((p,i)=>`<a class="sub ${v==='list'&&S.list.project===p?'on':''}" onclick="goProject(${i})"><span class="dot"></span>${esc(p)}<span class="cnt">${S.tasks.filter(t=>t.project===p&&!isDone(t)).length}</span></a>`).join('')}
- <div class="sb-foot"><div id="sync"></div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${esc(SY.user?SY.user.email:'')}">${esc(SY.user?SY.user.email:'')}</div><a style="padding:4px 0;color:var(--acc2)" onclick="signOut()">Sign out</a></div>`;}
+ <div class="sb-foot"><div id="sync"></div><div class="ft" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(SY.user?SY.user.email:'')}</div><a class="ft" style="padding:4px 0;color:var(--acc2)" onclick="signOut()">Sign out</a></div>`;}
 function renderTop(){const tm=S.timer;let h;
  if(tm.taskId){const t=task(tm.taskId),s=st(t.status);
   h=`<div class="tbar ${tm.running?'run':'paused'}"><span class="pulse"></span>
@@ -380,12 +428,12 @@ function renderList(){const L=S.list;
   <select onchange="S.list.project=this.value;renderListBody();renderSidebar()"><option value="">All projects</option>${S.projects.map(p=>`<option ${L.project===p?'selected':''}>${esc(p)}</option>`).join('')}</select>
   <select onchange="S.list.tag=this.value;renderListBody()"><option value="">All tags</option>${allTags().map(g=>`<option ${L.tag===g?'selected':''}>${esc(g)}</option>`).join('')}</select>
   <select onchange="S.list.due=this.value;renderListBody()">${[['','Any due date'],['overdue','Overdue'],['week','Due in next 7 days'],['none','No due date']].map(([v,l])=>`<option value="${v}" ${L.due===v?'selected':''}>${l}</option>`).join('')}</select>
-  <label class="chk"><input type="checkbox" ${L.showDone?'checked':''} onchange="S.list.showDone=this.checked;renderListBody()">Show closed</label>
+  <label class="chk"><input type="checkbox" ${L.showDone?'checked':''} onchange="S.list.showDone=this.checked;savePrefs();renderListBody()">Show closed</label>
   <span class="sp"></span>
-  <label class="chk">Subtasks <select onchange="S.list.subMode=this.value;renderListBody()">${[['nested','Nested'],['flat','As separate rows']].map(([v,l])=>`<option value="${v}" ${L.subMode===v?'selected':''}>${l}</option>`).join('')}</select></label>
-  <label class="chk">Group by <select onchange="S.list.group=this.value;renderListBody()">${[['status','Status'],['priority','Priority'],['project','Project'],['none','None']].map(([v,l])=>`<option value="${v}" ${L.group===v?'selected':''}>${l}</option>`).join('')}</select></label>
+  <label class="chk">Subtasks <select onchange="S.list.subMode=this.value;savePrefs();renderListBody()">${[['nested','Nested'],['flat','As separate rows']].map(([v,l])=>`<option value="${v}" ${L.subMode===v?'selected':''}>${l}</option>`).join('')}</select></label>
+  <label class="chk">Group by <select onchange="S.list.group=this.value;savePrefs();renderListBody()">${[['status','Status'],['priority','Priority'],['project','Project'],['none','None']].map(([v,l])=>`<option value="${v}" ${L.group===v?'selected':''}>${l}</option>`).join('')}</select></label>
   <button class="btn ghost" onclick="clearFilters()">Clear</button>
-  <button class="btn primary" onclick="newTask()">+ New task</button></div><div id="listBody"></div>`;
+  <button class="btn primary" onclick="newTask()" title="Shortcut: T">+ New task <kbd>T</kbd></button></div><div id="listBody"></div>`;
  renderListBody();}
 function filtered(){const L=S.list,q=L.q.toLowerCase(),td=today(),wk=dstr(now()+7*DAY);
  const arr=S.tasks.filter(t=>{
@@ -399,13 +447,14 @@ function filtered(){const L=S.list,q=L.q.toLowerCase(),td=today(),wk=dstr(now()+
   if(L.due==='none'&&t.due)return false;
   if(!L.showDone&&isDone(t))return false;return true;});
  return sortArr(arr);}
-function sortArr(arr){const L=S.list;
- const val=t=>{switch(L.sort){case 'status':return S.statuses.findIndex(s=>s.id===t.status);case 'priority':return pr(t.priority).rank;
-  case 'tracked':return L.subMode==='nested'?rollMs(t):taskMs(t);case 'due':return t.due||(L.dir>0?'9999':'0000');case 'estimate':return t.estimate||0;
-  case 'title':case 'project':return (t[L.sort]||'').toLowerCase();default:return t[L.sort];}};
- return arr.sort((a,b)=>{const x=val(a),y=val(b);return (x>y?1:x<y?-1:0)*L.dir;});}
-function sortBy(k){const L=S.list;if(L.sort===k)L.dir*=-1;else{L.sort=k;L.dir=['title','project','due','status'].includes(k)?1:-1;}renderListBody();}
-const COLS=[['title','Task'],['status','Status'],['priority','Priority'],['project','Project'],['due','Due'],['tracked','Tracked'],['estimate','Est.'],['url','URL',1],['updated','Updated']];
+function sortArr(arr){const L=S.list,sorts=L.sorts.length?L.sorts:[{k:'updated',dir:-1}];
+ const val=(t,k)=>{switch(k){case 'status':return S.statuses.findIndex(s=>s.id===t.status);case 'priority':return t.priority==='none'?null:-pr(t.priority).rank;
+  case 'tracked':return L.subMode==='nested'?rollMs(t):taskMs(t);case 'start':case 'due':return t[k]||null;case 'estimate':return t.estimate||null;
+  case 'title':case 'project':return (t[k]||'').toLowerCase();default:return t[k];}};
+ return arr.sort((a,b)=>{for(const s of sorts){const x=val(a,s.k),y=val(b,s.k);if(x===y)continue;if(x==null)return 1;if(y==null)return -1;return (x>y?1:-1)*s.dir;}return idNum(a.id)-idNum(b.id);});}
+function sortBy(k){const a=S.list.sorts,i=a.findIndex(s=>s.k===k);if(i<0)a.push({k,dir:1});else if(a[i].dir===1)a[i].dir=-1;else a.splice(i,1);savePrefs();renderListBody();}
+function clearSort(){S.list.sorts=[];savePrefs();renderListBody();}
+const COLS=[['title','Task'],['status','Status'],['priority','Priority'],['project','Project'],['start','Start'],['due','Due'],['tracked','Tracked'],['estimate','Est.'],['url','URL',1],['updated','Updated']];
 function statusSelect(t){const s=st(t.status);return `<select class="pill" style="--c:${s.color}" onchange="setField('${t.id}','status',this.value)">${S.statuses.map(x=>`<option value="${x.id}" ${x.id===t.status?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`;}
 function prioritySelect(t){const p=pr(t.priority);return `<select class="prio" style="--c:${p.color}" onchange="setField('${t.id}','priority',this.value)">${S.priorities.map(x=>`<option value="${x.id}" ${x.id===t.priority?'selected':''}>⚑ ${x.name}</option>`).join('')}</select>`;}
 function timerBtn(t){const tm=S.timer,mine=tm.taskId===t.id;
@@ -419,13 +468,13 @@ function rowHTML(t,o={}){const s=st(t.status),tm=S.timer,ks=kids(t),roll=o.neste
  const caret=o.nested&&!t.parentId?(ks.length?`<button class="caret" onclick="event.stopPropagation();toggleCollapse('${t.id}')">${S.list.collapsed[t.id]?'▶':'▼'}</button>`:'<span class="caret-sp"></span>'):'';
  const subc=ks.length?`<span class="subc" title="Subtasks closed / total">⑂ ${ks.filter(isDone).length}/${ks.length}</span>`:'';
  const plbl=!o.nested&&t.parentId?`<span class="plbl">↳ ${esc(trunc(parentOf(t).title,30))}</span>`:'';
- return `<tr class="${S.open===t.id?'sel':''} ${mine?'tracking':''} ${o.sub?'subrow':''} ${o.ctx?'ctx':''}" onclick="openTask('${t.id}')">
+ return `<tr class="${S.open===t.id?'sel':''} ${mine?'tracking':''} ${o.sub?'subrow':''} ${o.ctx?'ctx':''}">
  <td class="c-timer">${timerBtn(t)}</td>
- <td class="c-title ${o.sub?'subt':''}">${caret}<span class="sq" style="background:${s.color}"></span><span class="tid">${t.id}</span><span class="ttl ${s.done?'done':''}">${esc(t.title)}</span>${subc}${plbl}${t.tags.map(g=>`<span class="tag">${esc(g)}</span>`).join('')}${t.comments.length?`<span class="cm">💬 ${t.comments.length}</span>`:''}</td>
+ <td class="c-title ${o.sub?'subt':''}">${caret}<span class="sq" style="background:${s.color}"></span><span class="tid lnk" onclick="openTask('${t.id}')" title="Open task">${t.id}</span>${S.editTitle===t.id?`<input class="te" id="te-${t.id}" value="${esc(t.title)}" onkeydown="if(event.key==='Enter')this.blur();if(event.key==='Escape'){S.editTitle=null;renderListBody();}" onblur="commitTitle('${t.id}',this.value)">`:`<span class="ttl ed ${s.done?'done':''}" title="Click to rename" onclick="editTitle(event,'${t.id}')">${esc(t.title)}</span>`}<button class="openbtn" title="Open task details" onclick="openTask('${t.id}')">${I.expand}</button>${subc}${plbl}${t.tags.map(g=>`<span class="tag">${esc(g)}</span>`).join('')}${t.comments.length?`<span class="cm">💬 ${t.comments.length}</span>`:''}</td>
  <td onclick="event.stopPropagation()">${statusSelect(t)}</td>
  <td onclick="event.stopPropagation()">${prioritySelect(t)}</td>
  <td class="muted">${esc(t.project)}</td>
- <td class="${od?'overdue':''}">${t.due?fmtDate(t.due):'<span class="muted">—</span>'}</td>
+ <td>${dateCell(t,'start')}</td><td>${dateCell(t,'due')}</td>
  <td class="${(mine&&tm.running)||kidRun?'live':''}" data-tick="${roll?'roll':'task'}:${t.id}" title="${roll?`Own ${fmtDur(taskMs(t))} + subtasks`:''}">${ms?fmtDur(ms):'—'}</td>
  <td class="muted">${t.estimate?t.estimate+'h':'—'}</td>
  <td onclick="event.stopPropagation()">${t.url?`<a class="urlic" href="${esc(t.url)}" target="_blank" rel="noopener" title="${esc(t.url)}">${I.link}</a>`:''}</td>
@@ -441,11 +490,13 @@ function renderListBody(){const L=S.list,match=filtered(),nested=L.subMode==='ne
  else if(L.group==='project')g=S.projects.map(p=>({n:p,c:'#7b68ee',items:arr.filter(t=>t.project===p)}));
  else g=[{n:'All tasks',c:'#7b68ee',items:arr}];
  g=g.filter(x=>x.items.length);
- const head=`<tr><th class="c-timer"></th>${COLS.map(([k,l,ns])=>`<th class="${ns?'':'sortable'} ${L.sort===k?'sorted':''}" ${ns?'':`onclick="sortBy('${k}')"`}>${l}${L.sort===k?(L.dir>0?' ▲':' ▼'):''}</th>`).join('')}</tr>`;
+ const head=`<tr><th class="c-timer"></th>${COLS.map(([k,l,ns])=>{const i=L.sorts.findIndex(s=>s.k===k),so=L.sorts[i];return `<th class="${ns?'':'sortable'} ${so?'sorted':''}" ${ns?'':`onclick="sortBy('${k}')" title="Click to sort · click again to reverse · third click removes"`}>${l}${so?` ${so.dir>0?'↑':'↓'}${L.sorts.length>1?`<span class="sortn">${i+1}</span>`:''}`:''}</th>`;}).join('')}</tr>`;
+ const lbl=k=>COLS.find(c=>c[0]===k)[1];
+ const sortTxt=L.sorts.length?`Sorted by ${L.sorts.map((s,i)=>`<b>${i+1}. ${lbl(s.k)} ${s.dir>0?'↑':'↓'}</b>`).join(', then ')} · <a class="lk" onclick="clearSort()">clear sort</a>`:'Click a column header to sort; click more headers to add 2nd/3rd-level sorts';
  const tot=x=>x.items.reduce((s,t)=>s+(nested?rollMs(t):taskMs(t)),0);
- $('#listBody').innerHTML=`<div class="count">Showing ${match.length} of ${S.tasks.length} tasks${nested?' · subtasks nested under their parent (greyed parents are shown for context)':''} · click a column header to sort</div>`+
+ $('#listBody').innerHTML=`<div class="count">Showing ${match.length} of ${S.tasks.length} tasks${nested?' · subtasks nested under their parent (greyed parents are shown for context)':''} · ${sortTxt}</div>`+
   (g.length?g.map(x=>`<div class="group"><div class="g-h"><span class="g-pill" style="--c:${x.c}">${esc(x.n)}</span><span class="muted">${x.items.length} task${x.items.length>1?'s':''} · ${fmtDur(tot(x))} tracked</span></div>
-  <table class="tbl"><thead>${head}</thead><tbody>${rows(x.items)}</tbody></table></div>`).join('')
+  <table class="tbl list"><thead>${head}</thead><tbody>${rows(x.items)}</tbody></table></div>`).join('')
   :S.tasks.length?`<div class="empty">No tasks match these filters.</div>`:`<div class="empty"><div style="font-size:15px;font-weight:600;color:var(--txt);margin-bottom:6px">Your workspace is empty</div>Create your first task, or load sample data to explore (you can delete it later in Settings).<div class="row" style="justify-content:center;margin-top:14px"><button class="btn primary" onclick="newTask()">+ New task</button><button class="btn" onclick="loadDemo()">Load sample data</button></div></div>`);}
 
 /* ---------- detail view ---------- */
@@ -487,8 +538,8 @@ function renderDrawer(){const d=$('#drawer'),ov=$('#overlay');
    <span class="pl">Priority</span><div>${prioritySelect(t)}</div>
    <span class="pl">Project</span><select onchange="setField('${t.id}','project',this.value)" class="inp">${S.projects.map(p=>`<option ${p===t.project?'selected':''}>${esc(p)}</option>`).join('')}</select>
    <span class="pl">Tags</span><input class="inp" value="${esc(t.tags.join(', '))}" placeholder="comma, separated" onchange="setField('${t.id}','tags',this.value)">
-   <span class="pl">Start date</span><input type="date" value="${t.start}" onchange="setField('${t.id}','start',this.value)">
-   <span class="pl">Due date</span><input type="date" value="${t.due}" onchange="setField('${t.id}','due',this.value)" style="${t.due&&t.due<today()&&!isDone(t)?'color:#e5484d':''}">
+   <span class="pl">Start date</span><button class="dbtn" data-dp onclick="openDP(event,'${t.id}','start')">📅 ${t.start?fmtDateLong(t.start):'<span class="muted">Empty</span>'}</button>
+   <span class="pl">Due date</span><button class="dbtn ${t.due&&t.due<today()&&!isDone(t)?'overdue':''}" data-dp onclick="openDP(event,'${t.id}','due')">📅 ${t.due?fmtDateLong(t.due):'<span class="muted">Empty</span>'}</button>
    <span class="pl">Estimate (h)</span><input type="number" min="0" step="0.5" value="${t.estimate||''}" placeholder="0" onchange="setField('${t.id}','estimate',this.value)">
    <span class="pl">Tracked</span><div><b data-tick="task:${t.id}">${fmtDur(ms)}</b>${ks.length?` <span class="muted small">own · <b data-tick="roll:${t.id}">${fmtDur(rollMs(t))}</b> incl. subtasks</span>`:''}</div>
    <span class="pl">Task URL</span><div class="wide"><input class="inp" style="flex:1" value="${esc(t.url)}" placeholder="https://… (ticket, PR, doc, design)" onchange="setField('${t.id}','url',this.value)">${t.url?`<a class="btn" href="${esc(t.url)}" target="_blank" rel="noopener">${I.link} Open</a>`:''}</div>
@@ -649,7 +700,49 @@ function loadDemo(){
  render();flash('Sample data loaded');}
 
 document.addEventListener('click',e=>{document.querySelectorAll('details.dd[open]').forEach(d=>{if(!d.contains(e.target))d.open=false;});});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.open&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))closeTask();});
+document.addEventListener('keydown',e=>{const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||document.activeElement.isContentEditable;
+ if(e.key==='Escape'){if(DP){closeDP();return;}if(S.open&&!typing)closeTask();return;}
+ if((e.key==='t'||e.key==='T')&&!typing&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&S.view==='list'&&SY.user&&$('#auth').style.display!=='grid'){e.preventDefault();newTask();}});
+/* ---------- date picker (ClickUp-style) ---------- */
+let DP=null;
+const wkShort=s=>new Date(s+'T00:00').toLocaleDateString('en-GB',{weekday:'short'});
+function dpPresets(){const t0=sod(now()),d=new Date(t0).getDay(),D=n=>dstr(t0+n*DAY);
+ const toSat=(6-d+7)%7,toMon=((1-d+7)%7)||7,wkend=d===0?0:toSat;
+ return [['Today',D(0)],['Tomorrow',D(1)],['This weekend',D(wkend)],['Next week',D(toMon)],['Next weekend',D(wkend+7)],['2 weeks',D(14)],['4 weeks',D(28)]];}
+function openDP(ev,id,which){ev.stopPropagation();const r=ev.currentTarget.getBoundingClientRect(),t=task(id),v=t[which]||t.start||t.due||today();
+ const m=new Date(v+'T00:00');m.setDate(1);DP={id,which,month:m.getTime(),r};renderDP();}
+function closeDP(){DP=null;const el=$('#dp');el.style.display='none';el.innerHTML='';}
+function dpMonth(n){const m=new Date(DP.month);m.setMonth(m.getMonth()+n);DP.month=m.getTime();renderDP();}
+function dpToday(){const m=new Date(sod(now()));m.setDate(1);DP.month=m.getTime();renderDP();}
+function dpTab(w,ev){ev&&ev.stopPropagation();DP.which=w;renderDP();}
+function dpPick(v){const {id,which}=DP;setField(id,which,v);
+ if(which==='start'&&!task(id).due){DP.which='due';renderDP();}else closeDP();}
+function dpClear(w,ev){ev.stopPropagation();setField(DP.id,w,'');DP.which=w;renderDP();}
+function renderDP(){const el=$('#dp');if(!DP)return;const t=task(DP.id),cur=t[DP.which],td=today();
+ const tab=w=>`<div class="dp-tab ${DP.which===w?'on':''}" onclick="dpTab('${w}',event)">📅 <span class="${t[w]?'':'muted'}">${t[w]?fmtDateLong(t[w]):(w==='start'?'Start date':'Due date')}</span>${t[w]?`<button class="dp-x" title="Clear" onclick="dpClear('${w}',event)">×</button>`:''}</div>`;
+ const pres=dpPresets().map(([l,v])=>{const diff=(new Date(v+'T00:00')-new Date(td+'T00:00'))/DAY;
+  return `<div class="dp-p ${cur===v?'on':''}" onclick="dpPick('${v}')"><span>${l}</span><span class="muted">${diff<7?wkShort(v):fmtDate(v)}</span></div>`;}).join('');
+ const m=new Date(DP.month),first=new Date(m);first.setDate(1-m.getDay());
+ let cells='';for(let i=0;i<42;i++){const d=new Date(first);d.setDate(first.getDate()+i);const v=dstr(d.getTime());
+  const cls=[d.getMonth()!==m.getMonth()?'oth':'',v===td?'tod':'',v===cur?'sel':'',(t.start&&t.due&&v>t.start&&v<t.due)?'inr':'',(v===t.start||v===t.due)&&v!==cur?'edge':''].join(' ');
+  cells+=`<div class="dp-d ${cls}" onclick="dpPick('${v}')">${d.getDate()}</div>`;}
+ el.innerHTML=`<div class="dp-tabs">${tab('start')}${tab('due')}</div><div class="dp-body"><div class="dp-pre">${pres}</div>
+  <div class="dp-cal"><div class="dp-h"><b>${m.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</b><span class="sp"></span><button class="btn ghost sm" onclick="dpToday()">Today</button><button class="icon" onclick="dpMonth(-1)">▲</button><button class="icon" onclick="dpMonth(1)">▼</button></div>
+  <div class="dp-g">${['Su','Mo','Tu','We','Th','Fr','Sa'].map(x=>`<div class="dp-w">${x}</div>`).join('')}${cells}</div></div></div>`;
+ el.style.display='block';const W=el.offsetWidth,H=el.offsetHeight,r=DP.r;
+ el.style.left=Math.max(8,Math.min(r.left,innerWidth-W-8))+'px';
+ el.style.top=(r.bottom+6+H>innerHeight?Math.max(8,r.top-H-6):r.bottom+6)+'px';}
+document.addEventListener('mousedown',e=>{if(DP&&!$('#dp').contains(e.target)&&!e.target.closest('[data-dp]'))closeDP();});
+function dateCell(t,w){const v=t[w],od=w==='due'&&v&&v<today()&&!isDone(t),tdy=w==='due'&&v===today()&&!isDone(t);
+ return `<button class="dcell ${od?'overdue':''} ${tdy?'duetoday':''}" data-dp onclick="openDP(event,'${t.id}','${w}')">${v?fmtDate(v):'<span class="ph">📅</span>'}</button>`;}
+/* ---------- inline title edit ---------- */
+function editTitle(ev,id){ev.stopPropagation();S.editTitle=id;renderListBody();const el=$('#te-'+id);if(el){el.focus();el.select();}}
+function commitTitle(id,v){if(S.editTitle!==id)return;S.editTitle=null;const t=task(id);if(v.trim()&&v.trim()!==t.title)setField(id,'title',v);else renderListBody();}
+/* ---------- prefs (per browser) ---------- */
+function savePrefs(){try{localStorage.setItem('wt-prefs',JSON.stringify({sbc:S.sbc,sorts:S.list.sorts,group:S.list.group,subMode:S.list.subMode,showDone:S.list.showDone}));}catch(e){}}
+function loadPrefs(){try{const p=JSON.parse(localStorage.getItem('wt-prefs')||'{}');if(p.sbc!=null)S.sbc=p.sbc;['sorts','group','subMode','showDone'].forEach(k=>{if(p[k]!=null)S.list[k]=p[k];});}catch(e){}}
+function toggleSB(){S.sbc=!S.sbc;savePrefs();renderSidebar();}
+
 /* ---------- Supabase: auth + sync ---------- */
 const SB_URL='https://owhyehxnkhyszcqxuueb.supabase.co',SB_KEY='sb_publishable_kaQW32w3WCOOp9X7jKUZ9w_959dKnKB';
 const sb=supabase.createClient(SB_URL,SB_KEY);
@@ -720,6 +813,7 @@ setInterval(()=>{if(SY.user&&!SY.saving&&diff().n)flush();},10000);
 document.addEventListener('visibilitychange',async()=>{if(document.visibilityState!=='visible'||!SY.user||SY.saving||now()-SY.lastLoad<30000)return;
  if(diff().n)return flush();try{await loadAll();render();}catch(e){console.error(e);}});
 window.addEventListener('beforeunload',e=>{if(SY.user&&(SY.saving||diff().n)){flush();e.preventDefault();e.returnValue='';}});
+loadPrefs();
 (async()=>{const {data:{session}}=await sb.auth.getSession();if(session)onSignedIn(session.user);else{$('#boot').style.display='none';showAuth();}
  sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&SY.user)location.reload();});})();
 
