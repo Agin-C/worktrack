@@ -226,6 +226,20 @@ input[type=color]{width:34px;height:26px;border:1px solid var(--line);border-rad
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--toast);color:#fff;padding:8px 16px;border-radius:8px;z-index:60;opacity:0;transition:.2s;pointer-events:none}
 .toast.show{opacity:1}
+/* columns */
+.tblwrap{overflow-x:auto;border-radius:8px}
+.tbl.list .c-title{white-space:nowrap!important}
+.tbl.list{table-layout:fixed;width:100%}.tbl.list td{overflow:hidden;text-overflow:ellipsis}
+.tbl.list th{position:relative;overflow:hidden;text-overflow:ellipsis}
+.rz{position:absolute;top:0;right:0;width:7px;height:100%;cursor:col-resize;z-index:2}
+.rz::after{content:"";position:absolute;right:2px;top:25%;height:50%;width:2px;border-radius:2px;background:transparent;transition:background .15s}
+.tbl th:hover .rz::after{background:var(--line)}.rz:hover::after,.rzing .rz::after{background:var(--acc)!important}
+body.rzing{cursor:col-resize;user-select:none}
+.openbtn.first{margin:0 6px 0 0}
+.urlrow{display:flex;align-items:center;gap:6px;color:var(--mut);margin:-4px 0 12px -2px}
+.urlrow .inp{flex:1;border:1px solid transparent;background:transparent;border-radius:6px;padding:5px 8px;transition:border-color .15s,background .15s,box-shadow .15s}
+.urlrow .inp:hover{border-color:var(--ab);background:var(--at4)}.urlrow .inp:focus{border-color:var(--acc);background:var(--surface);box-shadow:0 0 0 3px rgba(123,104,238,.15)}
+.dp-foot{display:flex;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid var(--line);background:var(--subtle)}
 /* delete */
 .delbtn:hover{color:var(--red)!important;border-color:var(--red)!important}
 .delbtn.warn,.icon.warn{opacity:1!important;background:var(--red)!important;color:#fff!important;border-color:var(--red)!important;font-size:calc(11.5px*var(--fs));padding:3px 8px;border-radius:5px}
@@ -309,7 +323,7 @@ const S={
  tasks:[],
  timer:{taskId:null,running:false,segStart:null,session:0},
  auto:{on:true,from:'s1',to:'s2'},
- sbc:false,editTitle:null,theme:'system',fs:1.15,
+ sbc:false,editTitle:null,views:{__all:{hidden:[]},__widths:{}},theme:'system',fs:1.15,
  view:'list',open:null,full:false,tab:'comments',editing:null,confirm:null,draft:{},
  list:{q:'',status:[],priority:[],project:'',tag:'',due:'',showDone:true,group:'status',sorts:[],subMode:'nested',collapsed:{}},
  report:{preset:'7d',from:'',to:'',mode:'task',expanded:{},toStatus:[],
@@ -366,12 +380,13 @@ function setField(id,f,v){const t=task(id),old=t[f];
  if(JSON.stringify(old)===JSON.stringify(v))return;
  t[f]=v;
  if(f==='project')kids(t).forEach(k=>k.project=v);
- if(f==='status')log(t,{type:'status',from:old,to:v});
+ if(f==='status'){log(t,{type:'status',from:old,to:v});
+  if(st(v).done&&S.timer.taskId===id){const ms=sessionMs();_stop();flash(`Timer stopped · logged ${fmtDur(ms)} on ${id}`);}}
  else log(t,{type:'field',field:FIELD_LABEL[f]||f,from:fmtVal(f,old),to:fmtVal(f,v)});
- refresh();}
+ setTimeout(refresh,0);}
 function newTask(){const t={id:nextId(),parentId:null,title:'Untitled task',desc:'',status:S.statuses[0].id,priority:'normal',
  project:S.list.project||S.projects[0],tags:[],url:'',start:'',due:'',estimate:0,comments:[],time:[],activity:[],created:now(),updated:now()};
- log(t,{type:'created'});S.tasks.push(t);openTask(t.id);refresh();setTimeout(()=>{const el=$('.d-title');el&&el.select();},60);}
+ log(t,{type:'created'});S.tasks.push(t);openTask(t.id);refresh();setTimeout(()=>{const el=$('.d-title');if(el){el.focus();el.select();}},60);}
 function addSubtask(pid){const el=$('#st-new'),v=el.value.trim();if(!v)return flash('Type a subtask name');const p=task(pid);
  const k={id:nextId(),parentId:pid,title:v,desc:'',status:S.statuses[0].id,priority:'normal',project:p.project,tags:[],url:'',start:'',due:'',estimate:0,comments:[],time:[],activity:[],created:now(),updated:now()};
  log(k,{type:'created'});S.tasks.push(k);log(p,{type:'field',field:'Subtasks',from:'',to:'Added '+k.id+' '+v});S.list.collapsed[pid]=false;refresh();setTimeout(()=>{const e=$('#st-new');e&&e.focus();},30);}
@@ -448,13 +463,14 @@ function renderList(){const L=S.list;
   <input class="search" placeholder="Search tasks, IDs, tags…" value="${esc(L.q)}" oninput="S.list.q=this.value;renderListBody()">
   ${multiDD('status','Status',S.statuses.map(s=>({v:s.id,l:s.name,c:s.color})))}
   ${multiDD('priority','Priority',S.priorities.map(p=>({v:p.id,l:p.name,c:p.color})))}
-  <select onchange="S.list.project=this.value;renderListBody();renderSidebar()"><option value="">All projects</option>${S.projects.map(p=>`<option ${L.project===p?'selected':''}>${esc(p)}</option>`).join('')}</select>
+  <select onchange="S.list.project=this.value;renderList();renderSidebar()"><option value="">All projects</option>${S.projects.map(p=>`<option ${L.project===p?'selected':''}>${esc(p)}</option>`).join('')}</select>
   <select onchange="S.list.tag=this.value;renderListBody()"><option value="">All tags</option>${allTags().map(g=>`<option ${L.tag===g?'selected':''}>${esc(g)}</option>`).join('')}</select>
-  <select onchange="S.list.due=this.value;renderListBody()">${[['','Any due date'],['overdue','Overdue'],['week','Due in next 7 days'],['none','No due date']].map(([v,l])=>`<option value="${v}" ${L.due===v?'selected':''}>${l}</option>`).join('')}</select>
+  <select onchange="S.list.due=this.value;renderListBody()">${[['','Any due date'],['today','Due today'],['tilltoday','Due till today (incl. today)'],['overdue','Overdue'],['week','Due in next 7 days'],['none','No due date']].map(([v,l])=>`<option value="${v}" ${L.due===v?'selected':''}>${l}</option>`).join('')}</select>
   <label class="chk"><input type="checkbox" ${L.showDone?'checked':''} onchange="S.list.showDone=this.checked;savePrefs();renderListBody()">Show closed</label>
   <span class="sp"></span>
   <label class="chk">Subtasks <select onchange="S.list.subMode=this.value;savePrefs();renderListBody()">${[['nested','Nested'],['flat','As separate rows']].map(([v,l])=>`<option value="${v}" ${L.subMode===v?'selected':''}>${l}</option>`).join('')}</select></label>
   <label class="chk">Group by <select onchange="S.list.group=this.value;savePrefs();renderListBody()">${[['status','Status'],['priority','Priority'],['project','Project'],['none','None']].map(([v,l])=>`<option value="${v}" ${L.group===v?'selected':''}>${l}</option>`).join('')}</select></label>
+  ${colsDD()}
   <button class="btn ghost" onclick="clearFilters()">Clear</button>
   <button class="btn primary" onclick="newTask()" title="Shortcut: T">+ New task <kbd>T</kbd></button></div><div id="listBody"></div>`;
  renderListBody();}
@@ -465,6 +481,8 @@ function filtered(){const L=S.list,q=L.q.toLowerCase(),td=today(),wk=dstr(now()+
   if(L.priority.length&&!L.priority.includes(t.priority))return false;
   if(L.project&&t.project!==L.project)return false;
   if(L.tag&&!t.tags.includes(L.tag))return false;
+  if(L.due==='today'&&t.due!==td)return false;
+  if(L.due==='tilltoday'&&!(t.due&&t.due<=td))return false;
   if(L.due==='overdue'&&!(t.due&&t.due<td&&!isDone(t)))return false;
   if(L.due==='week'&&!(t.due&&t.due>=td&&t.due<=wk))return false;
   if(L.due==='none'&&t.due)return false;
@@ -472,12 +490,33 @@ function filtered(){const L=S.list,q=L.q.toLowerCase(),td=today(),wk=dstr(now()+
  return sortArr(arr);}
 function sortArr(arr){const L=S.list,sorts=L.sorts.length?L.sorts:[{k:'updated',dir:-1}];
  const val=(t,k)=>{switch(k){case 'status':return S.statuses.findIndex(s=>s.id===t.status);case 'priority':return t.priority==='none'?null:-pr(t.priority).rank;
-  case 'tracked':return L.subMode==='nested'?rollMs(t):taskMs(t);case 'start':case 'due':return t[k]||null;case 'estimate':return t.estimate||null;
+  case 'tracked':return L.subMode==='nested'?rollMs(t):taskMs(t);case 'start':case 'due':return t[k]||null;
   case 'title':case 'project':return (t[k]||'').toLowerCase();default:return t[k];}};
  return arr.sort((a,b)=>{for(const s of sorts){const x=val(a,s.k),y=val(b,s.k);if(x===y)continue;if(x==null)return 1;if(y==null)return -1;return (x>y?1:-1)*s.dir;}return idNum(a.id)-idNum(b.id);});}
-function sortBy(k){const a=S.list.sorts,i=a.findIndex(s=>s.k===k);if(i<0)a.push({k,dir:1});else if(a[i].dir===1)a[i].dir=-1;else a.splice(i,1);savePrefs();renderListBody();}
+function sortBy(k){if(Date.now()-rzEnded<250)return;const a=S.list.sorts,i=a.findIndex(s=>s.k===k);if(i<0)a.push({k,dir:1});else if(a[i].dir===1)a[i].dir=-1;else a.splice(i,1);savePrefs();renderListBody();}
 function clearSort(){S.list.sorts=[];savePrefs();renderListBody();}
-const COLS=[['title','Task'],['status','Status'],['priority','Priority'],['project','Project'],['start','Start'],['due','Due'],['tracked','Tracked'],['estimate','Est.'],['url','URL',1],['updated','Updated']];
+const COLS=[['title','Task'],['status','Status'],['priority','Priority'],['project','Project'],['start','Start'],['due','Due'],['tracked','Tracked'],['url','URL',1],['updated','Updated']];
+const COLW={title:0,status:130,priority:105,project:150,start:90,due:90,tracked:95,url:55,updated:100};
+const viewKey=()=>S.list.project||'__all';
+function viewCfg(){return S.views[viewKey()]||S.views.__all;}
+const visCols=()=>COLS.filter(c=>c[0]==='title'||!viewCfg().hidden.includes(c[0]));
+const colW=k=>S.views.__widths[k]||(COLW[k]?Math.round(COLW[k]*S.fs):0);
+function toggleCol(k,on){const key=viewKey();if(!S.views[key])S.views[key]={hidden:[...S.views.__all.hidden]};const h=S.views[key].hidden,i=h.indexOf(k);
+ if(!on&&i<0)h.push(k);if(on&&i>=0)h.splice(i,1);$('#dd-cols').innerHTML='Columns'+(h.length?` <b>(${h.length} hidden)</b>`:'');scheduleSave();renderListBody();}
+function resetCols(){const key=viewKey();if(key==='__all')S.views.__all.hidden=[];else delete S.views[key];S.views.__widths={};scheduleSave();renderList();}
+function colsDD(){const vc=viewCfg(),key=viewKey();
+ return `<details class="dd"><summary id="dd-cols">Columns${vc.hidden.length?` <b>(${vc.hidden.length} hidden)</b>`:''}</summary><div class="dd-menu" style="min-width:230px">
+ <div class="muted small" style="padding:4px 8px 6px">Showing for <b>${key==='__all'?'All tasks':esc(key)}</b>${key!=='__all'&&!S.views[key]?' (using All tasks settings)':''}</div>
+ ${COLS.filter(c=>c[0]!=='title').map(([k,l])=>`<label><input type="checkbox" ${vc.hidden.includes(k)?'':'checked'} onchange="toggleCol('${k}',this.checked)">${l}</label>`).join('')}
+ <div style="border-top:1px solid var(--line);margin-top:6px;padding:6px 4px 0"><button class="btn sm" onclick="resetCols()">Reset columns & widths</button></div></div></details>`;}
+let RZ=null,rzEnded=0;
+function startRz(e,k){e.preventDefault();e.stopPropagation();const th=e.target.parentElement;RZ={k,x:e.clientX,w:th.getBoundingClientRect().width};document.body.classList.add('rzing');}
+document.addEventListener('mousemove',e=>{if(!RZ)return;const w=Math.max(k2min(RZ.k),Math.round(RZ.w+e.clientX-RZ.x));RZ.cur=w;
+ document.querySelectorAll(`col[data-c="${RZ.k}"]`).forEach(c=>c.style.width=w+'px');syncTblMin();});
+document.addEventListener('mouseup',()=>{if(!RZ)return;if(RZ.cur){S.views.__widths[RZ.k]=RZ.cur;scheduleSave();}RZ=null;rzEnded=Date.now();document.body.classList.remove('rzing');});
+const k2min=k=>k==='title'?160:k==='url'?40:60;
+function rzReset(e,k){e.stopPropagation();delete S.views.__widths[k];scheduleSave();renderListBody();}
+function syncTblMin(){const cols=visCols(),sum=40+cols.reduce((a,[k])=>a+(k===RZ?.k&&RZ.cur?RZ.cur:(colW(k)||320)),0);document.querySelectorAll('.tbl.list').forEach(t=>t.style.minWidth=sum+'px');}
 function statusSelect(t){const s=st(t.status);return `<select class="pill" style="--c:${s.color}" onchange="setField('${t.id}','status',this.value)">${S.statuses.map(x=>`<option value="${x.id}" ${x.id===t.status?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`;}
 function prioritySelect(t){const p=pr(t.priority);return `<select class="prio" style="--c:${p.color}" onchange="setField('${t.id}','priority',this.value)">${S.priorities.map(x=>`<option value="${x.id}" ${x.id===t.priority?'selected':''}>⚑ ${x.name}</option>`).join('')}</select>`;}
 function timerBtn(t){const tm=S.timer,mine=tm.taskId===t.id;
@@ -485,41 +524,44 @@ function timerBtn(t){const tm=S.timer,mine=tm.taskId===t.id;
  if(mine)return `<button class="tbtn paused" title="Resume timer" onclick="event.stopPropagation();resumeTimer()">${I.play}</button>`;
  return `<button class="tbtn" title="Start timer" onclick="event.stopPropagation();startTimer('${t.id}')">${I.play}</button>`;}
 function toggleCollapse(id){S.list.collapsed[id]=!S.list.collapsed[id];renderListBody();}
-function rowHTML(t,o={}){const s=st(t.status),tm=S.timer,ks=kids(t),roll=o.nested&&!t.parentId&&ks.length;
- const mine=tm.taskId===t.id,kidRun=roll&&ks.some(k=>k.id===tm.taskId)&&tm.running,od=t.due&&t.due<today()&&!s.done;
+function rowHTML(t,o={},VC=visCols()){const s=st(t.status),tm=S.timer,ks=kids(t),roll=o.nested&&!t.parentId&&ks.length;
+ const mine=tm.taskId===t.id,kidRun=roll&&ks.some(k=>k.id===tm.taskId)&&tm.running;
  const ms=roll?rollMs(t):taskMs(t);
  const caret=o.nested&&!t.parentId?(ks.length?`<button class="caret" onclick="event.stopPropagation();toggleCollapse('${t.id}')">${S.list.collapsed[t.id]?'▶':'▼'}</button>`:'<span class="caret-sp"></span>'):'';
  const subc=ks.length?`<span class="subc" title="Subtasks closed / total">⑂ ${ks.filter(isDone).length}/${ks.length}</span>`:'';
  const plbl=!o.nested&&t.parentId?`<span class="plbl">↳ ${esc(trunc(parentOf(t).title,30))}</span>`:'';
- return `<tr class="${S.open===t.id?'sel':''} ${mine?'tracking':''} ${o.sub?'subrow':''} ${o.ctx?'ctx':''}">
- <td class="c-timer">${timerBtn(t)}</td>
- <td class="c-title ${o.sub?'subt':''}">${caret}<span class="sq" style="background:${s.color}"></span><span class="tid lnk" onclick="openTask('${t.id}')" title="Open task">${t.id}</span>${S.editTitle===t.id?`<input class="te" id="te-${t.id}" value="${esc(t.title)}" onkeydown="if(event.key==='Enter')this.blur();if(event.key==='Escape'){S.editTitle=null;renderListBody();}" onblur="commitTitle('${t.id}',this.value)">`:`<span class="ttl ed ${s.done?'done':''}" title="Click to rename" onclick="editTitle(event,'${t.id}')">${esc(t.title)}</span>`}<button class="openbtn" title="Open task details" onclick="openTask('${t.id}')">${I.expand}</button><button class="openbtn delbtn ${S.confirm==='del'+t.id?'warn':''}" title="Delete task" onclick="delTask('${t.id}',event)">${S.confirm==='del'+t.id?`Delete${ks.length?` + ${ks.length} subtask${ks.length>1?'s':''}`:''}?`:I.trash}</button>${subc}${plbl}${t.tags.map(g=>`<span class="tag">${esc(g)}</span>`).join('')}${t.comments.length?`<span class="cm">💬 ${t.comments.length}</span>`:''}</td>
- <td onclick="event.stopPropagation()">${statusSelect(t)}</td>
- <td onclick="event.stopPropagation()">${prioritySelect(t)}</td>
- <td class="muted">${esc(t.project)}</td>
- <td>${dateCell(t,'start')}</td><td>${dateCell(t,'due')}</td>
- <td class="${(mine&&tm.running)||kidRun?'live':''}" data-tick="${roll?'roll':'task'}:${t.id}" title="${roll?`Own ${fmtDur(taskMs(t))} + subtasks`:''}">${ms?fmtDur(ms):'—'}</td>
- <td class="muted">${t.estimate?t.estimate+'h':'—'}</td>
- <td onclick="event.stopPropagation()">${t.url?`<a class="urlic" href="${esc(t.url)}" target="_blank" rel="noopener" title="${esc(t.url)}">${I.link}</a>`:''}</td>
- <td class="muted" title="${fmtDT(t.updated)}">${rel(t.updated)}</td></tr>`;}
+ const C={
+  title:()=>`<td class="c-title ${o.sub?'subt':''}">${caret}<button class="openbtn first" title="Open task details" onclick="openTask('${t.id}')">${I.expand}</button><span class="sq" style="background:${s.color}"></span><span class="tid lnk" onclick="openTask('${t.id}')" title="Open task">${t.id}</span>${S.editTitle===t.id?`<input class="te" id="te-${t.id}" value="${esc(t.title)}" onkeydown="if(event.key==='Enter')this.blur();if(event.key==='Escape'){S.editTitle=null;renderListBody();}" onblur="commitTitle('${t.id}',this.value)">`:`<span class="ttl ed ${s.done?'done':''}" title="${esc(t.title)} — click to rename" onclick="editTitle(event,'${t.id}')">${esc(t.title)}</span>`}${subc}${plbl}${t.tags.map(g=>`<span class="tag">${esc(g)}</span>`).join('')}${t.comments.length?`<span class="cm">💬 ${t.comments.length}</span>`:''}<button class="openbtn delbtn ${S.confirm==='del'+t.id?'warn':''}" title="Delete task" onclick="delTask('${t.id}',event)">${S.confirm==='del'+t.id?`Delete${ks.length?` + ${ks.length} subtask${ks.length>1?'s':''}`:''}?`:I.trash}</button></td>`,
+  status:()=>`<td>${statusSelect(t)}</td>`,
+  priority:()=>`<td>${prioritySelect(t)}</td>`,
+  project:()=>`<td class="muted">${esc(t.project)}</td>`,
+  start:()=>`<td>${dateCell(t,'start')}</td>`,
+  due:()=>`<td>${dateCell(t,'due')}</td>`,
+  tracked:()=>`<td class="${(mine&&tm.running)||kidRun?'live':''}" data-tick="${roll?'roll':'task'}:${t.id}" title="${roll?`Own ${fmtDur(taskMs(t))} + subtasks`:''}">${ms?fmtDur(ms):'—'}</td>`,
+  url:()=>`<td>${t.url?`<a class="urlic" href="${esc(t.url)}" target="_blank" rel="noopener" title="${esc(t.url)}">${I.link}</a>`:''}</td>`,
+  updated:()=>`<td class="muted" title="${fmtDT(t.updated)}">${rel(t.updated)}</td>`};
+ return `<tr class="${S.open===t.id?'sel':''} ${mine?'tracking':''} ${o.sub?'subrow':''} ${o.ctx?'ctx':''}"><td class="c-timer">${timerBtn(t)}</td>${VC.map(([k])=>C[k]()).join('')}</tr>`;}
 function renderListBody(){const L=S.list,match=filtered(),nested=L.subMode==='nested';let arr=match,mset=new Set(match.map(t=>t.id));
  if(nested){const ids=new Set();match.forEach(t=>ids.add(t.parentId||t.id));arr=sortArr(S.tasks.filter(t=>ids.has(t.id)));}
- const rows=items=>items.map(t=>{if(!nested)return rowHTML(t);
+ const rows=(items,VC)=>items.map(t=>{if(!nested)return rowHTML(t,{},VC);
   const ks=sortArr(kids(t).filter(k=>mset.has(k.id)));
-  return rowHTML(t,{nested:1,ctx:!mset.has(t.id)})+(L.collapsed[t.id]?'':ks.map(k=>rowHTML(k,{nested:1,sub:1})).join(''));}).join('');
+  return rowHTML(t,{nested:1,ctx:!mset.has(t.id)},VC)+(L.collapsed[t.id]?'':ks.map(k=>rowHTML(k,{nested:1,sub:1},VC)).join(''));}).join('');
  let g;
  if(L.group==='status')g=S.statuses.map(s=>({n:s.name,c:s.color,items:arr.filter(t=>t.status===s.id)}));
  else if(L.group==='priority')g=[...S.priorities].sort((a,b)=>b.rank-a.rank).map(p=>({n:p.name,c:p.color,items:arr.filter(t=>t.priority===p.id)}));
  else if(L.group==='project')g=S.projects.map(p=>({n:p,c:'#7b68ee',items:arr.filter(t=>t.project===p)}));
  else g=[{n:'All tasks',c:'#7b68ee',items:arr}];
  g=g.filter(x=>x.items.length);
- const head=`<tr><th class="c-timer"></th>${COLS.map(([k,l,ns])=>{const i=L.sorts.findIndex(s=>s.k===k),so=L.sorts[i];return `<th class="${ns?'':'sortable'} ${so?'sorted':''}" ${ns?'':`onclick="sortBy('${k}')" title="Click to sort · click again to reverse · third click removes"`}>${l}${so?` ${so.dir>0?'↑':'↓'}${L.sorts.length>1?`<span class="sortn">${i+1}</span>`:''}`:''}</th>`;}).join('')}</tr>`;
+ const VC=visCols();
+ const cg=`<colgroup><col style="width:40px">${VC.map(([k])=>`<col data-c="${k}" style="${colW(k)?`width:${colW(k)}px`:''}">`).join('')}</colgroup>`;
+ const minW=40+VC.reduce((a,[k])=>a+(colW(k)||320),0);
+ const head=`<tr><th class="c-timer"></th>${VC.map(([k,l,ns])=>{const i=L.sorts.findIndex(s=>s.k===k),so=L.sorts[i];return `<th class="${ns?'':'sortable'} ${so?'sorted':''}" ${ns?'':`onclick="sortBy('${k}')" title="Click to sort · click again to reverse · third click removes"`}>${l}${so?` ${so.dir>0?'↑':'↓'}${L.sorts.length>1?`<span class="sortn">${i+1}</span>`:''}`:''}<span class="rz" title="Drag to resize · double-click to reset" onmousedown="startRz(event,'${k}')" onclick="event.stopPropagation()" ondblclick="rzReset(event,'${k}')"></span></th>`;}).join('')}</tr>`;
  const lbl=k=>COLS.find(c=>c[0]===k)[1];
  const sortTxt=L.sorts.length?`Sorted by ${L.sorts.map((s,i)=>`<b>${i+1}. ${lbl(s.k)} ${s.dir>0?'↑':'↓'}</b>`).join(', then ')} · <a class="lk" onclick="clearSort()">clear sort</a>`:'Click a column header to sort; click more headers to add 2nd/3rd-level sorts';
  const tot=x=>x.items.reduce((s,t)=>s+(nested?rollMs(t):taskMs(t)),0);
  $('#listBody').innerHTML=`<div class="count">Showing ${match.length} of ${S.tasks.length} tasks${nested?' · subtasks nested under their parent (greyed parents are shown for context)':''} · ${sortTxt}</div>`+
   (g.length?g.map(x=>`<div class="group"><div class="g-h"><span class="g-pill" style="--c:${x.c}">${esc(x.n)}</span><span class="muted">${x.items.length} task${x.items.length>1?'s':''} · ${fmtDur(tot(x))} tracked</span></div>
-  <table class="tbl list"><thead>${head}</thead><tbody>${rows(x.items)}</tbody></table></div>`).join('')
+  <div class="tblwrap"><table class="tbl list" style="min-width:${minW}px">${cg}<thead>${head}</thead><tbody>${rows(x.items,VC)}</tbody></table></div></div>`).join('')
   :S.tasks.length?`<div class="empty">No tasks match these filters.</div>`:`<div class="empty"><div style="font-size:1.15em;font-weight:600;color:var(--txt);margin-bottom:6px">Your workspace is empty</div>Create your first task, or load sample data to explore (you can delete it later in Settings).<div class="row" style="justify-content:center;margin-top:14px"><button class="btn primary" onclick="newTask()">+ New task</button><button class="btn" onclick="loadDemo()">Load sample data</button></div></div>`);}
 
 /* ---------- detail view ---------- */
@@ -531,7 +573,13 @@ function evText(e){const P=id=>{const s=st(id);return `<span class="badge" style
   case 'comment_edit':return `edited a comment → “${esc(trunc(e.text))}”`;
   case 'comment_delete':return `deleted a comment: “${esc(trunc(e.text,50))}”`;
   case 'time':return `${e.manual?'added a manual time entry of':'tracked'} <b>${fmtDur(e.mins*MIN)}</b>`;}return e.type;}
-function renderDrawer(){const d=$('#drawer'),ov=$('#overlay');
+const FOC='input,select,textarea,button,a[href]';
+function renderDrawer(){const ae=document.activeElement,inD=ae&&ae.closest&&ae.closest('#drawer'),key=inD&&ae.dataset.f,idx=inD&&!key?[...$('#drawer').querySelectorAll(FOC)].indexOf(ae):-1;
+ let a0,a1;try{a0=ae.selectionStart;a1=ae.selectionEnd;}catch(e){}
+ _renderDrawer();
+ if(key){const el=$(`#drawer [data-f="${key}"]`);if(el){el.focus();try{if(a0!=null)el.setSelectionRange(a0,a1);}catch(e){}}}
+ else if(idx>=0){const el=$('#drawer').querySelectorAll(FOC)[idx];el&&el.focus();}}
+function _renderDrawer(){const d=$('#drawer'),ov=$('#overlay');
  if(!S.open){d.classList.remove('open','full');ov.classList.remove('open');d.innerHTML='';return;}
  const t=task(S.open),tm=S.timer,mine=tm.taskId===t.id,ms=taskMs(t),ks=sortArr(kids(t)),par=parentOf(t);
  d.classList.add('open');d.classList.toggle('full',S.full);ov.classList.add('open');
@@ -556,35 +604,33 @@ function renderDrawer(){const d=$('#drawer'),ov=$('#overlay');
   <button class="icon" title="${S.full?'Collapse':'Expand to full view'}" onclick="S.full=!S.full;renderDrawer()">${I.expand}</button>
   <button class="icon" title="Close (Esc)" onclick="closeTask()">${I.x}</button></div>
  <div class="d-body"><div class="d-main">
-  <input class="d-title" value="${esc(t.title)}" onchange="setField('${t.id}','title',this.value)">
+  <input class="d-title" data-f="title" value="${esc(t.title)}" placeholder="Task name" onchange="setField('${t.id}','title',this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();$('#drawer [data-f=url]').focus();}">
+  <div class="urlrow">${I.link}<input class="inp" data-f="url" value="${esc(t.url)}" placeholder="Paste the task URL (ticket, PR, doc, design)…" onchange="setField('${t.id}','url',this.value)" onkeydown="if(event.key==='Enter')this.blur()">${t.url?`<a class="btn sm" href="${esc(t.url)}" target="_blank" rel="noopener">Open ↗</a>`:''}</div>
   <div class="props">
-   <span class="pl">Status</span><div>${statusSelect(t)}</div>
-   <span class="pl">Priority</span><div>${prioritySelect(t)}</div>
-   <span class="pl">Project</span><select onchange="setField('${t.id}','project',this.value)" class="inp">${S.projects.map(p=>`<option ${p===t.project?'selected':''}>${esc(p)}</option>`).join('')}</select>
-   <span class="pl">Tags</span><input class="inp" value="${esc(t.tags.join(', '))}" placeholder="comma, separated" onchange="setField('${t.id}','tags',this.value)">
-   <span class="pl">Start date</span><button class="dbtn" data-dp onclick="openDP(event,'${t.id}','start')">📅 ${t.start?fmtDateLong(t.start):'<span class="muted">Empty</span>'}</button>
-   <span class="pl">Due date</span><button class="dbtn ${t.due&&t.due<today()&&!isDone(t)?'overdue':''}" data-dp onclick="openDP(event,'${t.id}','due')">📅 ${t.due?fmtDateLong(t.due):'<span class="muted">Empty</span>'}</button>
-   <span class="pl">Estimate (h)</span><input type="number" min="0" step="0.5" value="${t.estimate||''}" placeholder="0" onchange="setField('${t.id}','estimate',this.value)">
+   <span class="pl">Status</span><div>${statusSelect(t).replace('<select','<select data-f="status"')}</div>
+   <span class="pl">Priority</span><div>${prioritySelect(t).replace('<select','<select data-f="priority"')}</div>
+   <span class="pl">Project</span><select data-f="project" onchange="setField('${t.id}','project',this.value)" class="inp">${S.projects.map(p=>`<option ${p===t.project?'selected':''}>${esc(p)}</option>`).join('')}</select>
+   <span class="pl">Tags</span><input class="inp" data-f="tags" value="${esc(t.tags.join(', '))}" placeholder="comma, separated" onchange="setField('${t.id}','tags',this.value)">
+   <span class="pl">Start date</span><button class="dbtn" data-dp data-f="dstart" onclick="openDP(event,'${t.id}','start')">📅 ${t.start?fmtDateLong(t.start):'<span class="muted">Empty</span>'}</button>
+   <span class="pl">Due date</span><button class="dbtn ${t.due&&t.due<today()&&!isDone(t)?'overdue':''}" data-dp data-f="ddue" onclick="openDP(event,'${t.id}','due')">📅 ${t.due?fmtDateLong(t.due):'<span class="muted">Empty</span>'}</button>
    <span class="pl">Tracked</span><div><b data-tick="task:${t.id}">${fmtDur(ms)}</b>${ks.length?` <span class="muted small">own · <b data-tick="roll:${t.id}">${fmtDur(rollMs(t))}</b> incl. subtasks</span>`:''}</div>
-   <span class="pl">Task URL</span><div class="wide"><input class="inp" style="flex:1" value="${esc(t.url)}" placeholder="https://… (ticket, PR, doc, design)" onchange="setField('${t.id}','url',this.value)">${t.url?`<a class="btn" href="${esc(t.url)}" target="_blank" rel="noopener">${I.link} Open</a>`:''}</div>
-   <span class="pl">Parent task</span><div class="wide"><select class="inp" style="flex:1" ${ks.length?'disabled title="This task has subtasks, so it can\'t become a subtask"':''} onchange="setParent('${t.id}',this.value)"><option value="">— None (top-level task) —</option>${S.tasks.filter(x=>!x.parentId&&x.id!==t.id).map(x=>`<option value="${x.id}" ${x.id===t.parentId?'selected':''}>${x.id} · ${esc(x.title)}</option>`).join('')}</select></div>
+   <span class="pl">Parent task</span><div class="wide"><select class="inp" data-f="parent" style="flex:1" ${ks.length?'disabled title="This task has subtasks, so it can\'t become a subtask"':''} onchange="setParent('${t.id}',this.value)"><option value="">— None (top-level task) —</option>${S.tasks.filter(x=>!x.parentId&&x.id!==t.id).map(x=>`<option value="${x.id}" ${x.id===t.parentId?'selected':''}>${x.id} · ${esc(x.title)}</option>`).join('')}</select></div>
    <span class="pl">Created</span><span class="muted">${fmtDT(t.created)}</span>
    <span class="pl">Last updated</span><span class="muted">${fmtDT(t.updated)}</span>
   </div>
-  <div class="sec"><div class="sec-h">Description</div><textarea class="desc" placeholder="Add details…" onchange="setField('${t.id}','desc',this.value)">${esc(t.desc)}</textarea></div>
+  <div class="sec"><div class="sec-h">Description</div><textarea class="desc" data-f="desc" placeholder="Add details…" onchange="setField('${t.id}','desc',this.value)">${esc(t.desc)}</textarea></div>
   ${t.parentId?'':`<div class="sec"><div class="sec-h">Subtasks ${ks.length?`<span class="muted small">${ks.filter(isDone).length}/${ks.length} closed</span>`:''}</div>
    ${ks.length?`<div class="prog"><i style="width:${ks.filter(isDone).length/ks.length*100}%;background:var(--green)"></i></div>
    <table class="subs"><tbody>${ks.map(k=>`<tr><td>${timerBtn(k)}</td><td class="nm" onclick="openTask('${k.id}')"><span class="sq" style="background:${st(k.status).color}"></span><span class="tid">${k.id}</span><span class="ttl ${isDone(k)?'done':''}">${esc(k.title)}</span>${k.comments.length?`<span class="cm">💬 ${k.comments.length}</span>`:''}</td><td>${statusSelect(k)}</td><td>${prioritySelect(k)}</td><td class="${k.due&&k.due<today()&&!isDone(k)?'overdue':'muted'}">${k.due?fmtDate(k.due):''}</td><td data-tick="task:${k.id}" class="muted">${fmtDur(taskMs(k))}</td></tr>`).join('')}</tbody></table>`:''}
-   <div class="row"><input id="st-new" class="inp" style="flex:1" placeholder="+ Add a subtask and press Enter" onkeydown="if(event.key==='Enter')addSubtask('${t.id}')"><button class="btn" onclick="addSubtask('${t.id}')">Add</button></div></div>`}
+   <div class="row"><input id="st-new" data-f="stnew" class="inp" style="flex:1" placeholder="+ Add a subtask and press Enter" onkeydown="if(event.key==='Enter')addSubtask('${t.id}')"><button class="btn" onclick="addSubtask('${t.id}')">Add</button></div></div>`}
   <div class="sec timecard"><div class="tc-top"><div><div class="muted small">Total time tracked</div><div class="bigclock" data-tick="clock:${t.id}">${fmtClock(ms)}</div></div><div class="tc-btns">${btns}</div></div>
    ${other}
-   ${t.estimate?`<div class="prog ${ms>t.estimate*HOUR?'over':''}"><i style="width:${pct}%"></i></div><div class="muted small">${fmtDur(ms)} of ${t.estimate}h estimate${ms>t.estimate*HOUR?' — over estimate':''}</div>`:''}
    <table class="entries"><thead><tr><th>Date</th><th>Time</th><th>Duration</th><th>Note</th><th></th></tr></thead><tbody>${entRows||'<tr><td colspan="5" class="muted">No time tracked yet.</td></tr>'}</tbody></table>
    <div class="manual"><span class="muted small">Add time manually:</span><input type="date" id="me-d" value="${today()}"><input type="time" id="me-a"><span>–</span><input type="time" id="me-b"><input class="inp" id="me-n" placeholder="Note" style="flex:1;min-width:100px"><button class="btn" onclick="addManual('${t.id}')">Add</button></div>
   </div>
  </div>
  <div class="d-side"><div class="tabs"><button class="${S.tab==='comments'?'on':''}" onclick="S.tab='comments';renderDrawer()">Comments (${t.comments.length})</button><button class="${S.tab==='activity'?'on':''}" onclick="S.tab='activity';renderDrawer()">Activity (${t.activity.length})</button></div>
-  ${S.tab==='comments'?`<div>${comments}</div><div class="composer"><textarea id="cmt" rows="3" placeholder="Write a comment… (Ctrl/⌘+Enter to send)" oninput="S.draft['${t.id}']=this.value" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter')addComment('${t.id}')">${esc(S.draft[t.id]||'')}</textarea><div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn primary" onclick="addComment('${t.id}')">Comment</button></div></div>`:`<div>${acts}</div>`}
+  ${S.tab==='comments'?`<div>${comments}</div><div class="composer"><textarea id="cmt" data-f="cmt" rows="3" placeholder="Write a comment… (Ctrl/⌘+Enter to send)" oninput="S.draft['${t.id}']=this.value" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter')addComment('${t.id}')">${esc(S.draft[t.id]||'')}</textarea><div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn primary" onclick="addComment('${t.id}')">Comment</button></div></div>`:`<div>${acts}</div>`}
  </div></div>`;}
 
 /* ---------- reports ---------- */
@@ -657,7 +703,7 @@ function addStatus(){const n=$('#ns-name').value.trim();if(!n)return flash('Ente
 function delStatus(i){const s=S.statuses[i];if(S.statuses.length<2)return;if(S.confirm!=='st'+s.id){S.confirm='st'+s.id;renderSettings();return;}
  const fb=S.statuses.find(x=>x.id!==s.id);S.tasks.filter(t=>t.status===s.id).forEach(t=>{log(t,{type:'status',from:s.id,to:fb.id});t.status=fb.id;});
  S.statuses.splice(i,1);S.list.status=S.list.status.filter(x=>x!==s.id);S.confirm=null;render();}
-function renameProject(i,v){v=v.trim();if(!v)return render();const o=S.projects[i];S.projects[i]=v;S.tasks.forEach(t=>{if(t.project===o)t.project=v;});if(S.list.project===o)S.list.project=v;render();}
+function renameProject(i,v){v=v.trim();if(!v)return render();const o=S.projects[i];S.projects[i]=v;if(S.views[o]){S.views[v]=S.views[o];delete S.views[o];}S.tasks.forEach(t=>{if(t.project===o)t.project=v;});if(S.list.project===o)S.list.project=v;render();}
 function addProject(){const v=$('#np').value.trim();if(!v)return;S.projects.push(v);render();}
 function renderSettings(){
  $('#content').innerHTML=`<div class="settings">
@@ -742,10 +788,10 @@ function closeDP(){DP=null;const el=$('#dp');el.style.display='none';el.innerHTM
 function dpMonth(n){const m=new Date(DP.month);m.setMonth(m.getMonth()+n);DP.month=m.getTime();renderDP();}
 function dpToday(){const m=new Date(sod(now()));m.setDate(1);DP.month=m.getTime();renderDP();}
 function dpTab(w,ev){ev&&ev.stopPropagation();DP.which=w;renderDP();}
-function dpPick(v){const {id,which}=DP;setField(id,which,v);
- if(which==='start'&&!task(id).due){DP.which='due';renderDP();}else closeDP();}
+function dpPick(v){const {id,which}=DP;setField(id,which,v);if(which==='start')DP.which='due';
+ const d=new Date(v+'T00:00');d.setDate(1);DP.month=d.getTime();setTimeout(renderDP,0);}
 function dpClear(w,ev){ev.stopPropagation();setField(DP.id,w,'');DP.which=w;renderDP();}
-function renderDP(){const el=$('#dp');if(!DP)return;const t=task(DP.id),cur=t[DP.which],td=today();
+function renderDP(){const el=$('#dp');if(!DP)return;if(!task(DP.id))return closeDP();const t=task(DP.id),cur=t[DP.which],td=today();
  const tab=w=>`<div class="dp-tab ${DP.which===w?'on':''}" onclick="dpTab('${w}',event)">📅 <span class="${t[w]?'':'muted'}">${t[w]?fmtDateLong(t[w]):(w==='start'?'Start date':'Due date')}</span>${t[w]?`<button class="dp-x" title="Clear" onclick="dpClear('${w}',event)">×</button>`:''}</div>`;
  const pres=dpPresets().map(([l,v])=>{const diff=(new Date(v+'T00:00')-new Date(td+'T00:00'))/DAY;
   return `<div class="dp-p ${cur===v?'on':''}" onclick="dpPick('${v}')"><span>${l}</span><span class="muted">${diff<7?wkShort(v):fmtDate(v)}</span></div>`;}).join('');
@@ -755,11 +801,11 @@ function renderDP(){const el=$('#dp');if(!DP)return;const t=task(DP.id),cur=t[DP
   cells+=`<div class="dp-d ${cls}" onclick="dpPick('${v}')">${d.getDate()}</div>`;}
  el.innerHTML=`<div class="dp-tabs">${tab('start')}${tab('due')}</div><div class="dp-body"><div class="dp-pre">${pres}</div>
   <div class="dp-cal"><div class="dp-h"><b>${m.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</b><span class="sp"></span><button class="btn ghost sm" onclick="dpToday()">Today</button><button class="icon" onclick="dpMonth(-1)">▲</button><button class="icon" onclick="dpMonth(1)">▼</button></div>
-  <div class="dp-g">${['Su','Mo','Tu','We','Th','Fr','Sa'].map(x=>`<div class="dp-w">${x}</div>`).join('')}${cells}</div></div></div>`;
+  <div class="dp-g">${['Su','Mo','Tu','We','Th','Fr','Sa'].map(x=>`<div class="dp-w">${x}</div>`).join('')}${cells}</div></div></div>
+ <div class="dp-foot"><span class="muted small">Changes save as you pick${t.start&&t.due&&t.due<t.start?' · <b style="color:var(--red)">Due is before start</b>':''}</span><span class="sp"></span><button class="btn primary" onclick="closeDP()">Done</button></div>`;
  el.style.display='block';const W=el.offsetWidth,H=el.offsetHeight,r=DP.r;
  el.style.left=Math.max(8,Math.min(r.left,innerWidth-W-8))+'px';
  el.style.top=(r.bottom+6+H>innerHeight?Math.max(8,r.top-H-6):r.bottom+6)+'px';}
-document.addEventListener('mousedown',e=>{if(DP&&!$('#dp').contains(e.target)&&!e.target.closest('[data-dp]'))closeDP();});
 function dateCell(t,w){const v=t[w],od=w==='due'&&v&&v<today()&&!isDone(t),tdy=w==='due'&&v===today()&&!isDone(t);
  return `<button class="dcell ${od?'overdue':''} ${tdy?'duetoday':''}" data-dp onclick="openDP(event,'${t.id}','${w}')">${v?fmtDate(v):'<span class="ph">📅</span>'}</button>`;}
 /* ---------- inline title edit ---------- */
@@ -784,7 +830,7 @@ const SY={user:null,saved:new Map(),saving:false,timer:null,status:'idle',err:''
 const iso=ts=>ts==null?null:new Date(ts).toISOString();
 const TABLES=['settings','tasks','comments','time_entries','activity'];
 function snapshot(){const m=new Map(),u=SY.user.id;
- m.set('settings:'+u,{t:'settings',id:u,row:{user_id:u,statuses:S.statuses,projects:S.projects,auto:S.auto,timer:S.timer}});
+ m.set('settings:'+u,{t:'settings',id:u,row:{user_id:u,statuses:S.statuses,projects:S.projects,auto:{...S.auto,views:S.views},timer:S.timer}});
  S.tasks.forEach(t=>{
   m.set('tasks:'+t.id,{t:'tasks',id:t.id,row:{user_id:u,id:t.id,parent_id:t.parentId||null,title:t.title,description:t.desc,status:t.status,priority:t.priority,project:t.project,tags:t.tags,url:t.url,start_date:t.start||null,due_date:t.due||null,estimate:t.estimate||0,created_at:iso(t.created),updated_at:iso(t.updated)}});
   t.comments.forEach(c=>m.set('comments:'+c.id,{t:'comments',id:c.id,row:{id:c.id,user_id:u,task_id:t.id,text:c.text,created_at:iso(c.at),edited_at:iso(c.edited)}}));
@@ -816,7 +862,7 @@ async function loadAll(){setSync('loading');
  const [set,tasks,coms,ents,acts]=await Promise.all(TABLES.map(fetchAll));
  const s=set[0];
  if(s){if(s.statuses&&s.statuses.length)S.statuses=s.statuses;if(s.projects&&s.projects.length)S.projects=s.projects;
-  S.auto={...S.auto,...(s.auto||{})};S.timer={taskId:null,running:false,segStart:null,session:0,...(s.timer||{})};}
+  {const {views,...au}=s.auto||{};S.auto={...S.auto,...au};if(views)S.views={__all:{hidden:[]},__widths:{},...views};}S.timer={taskId:null,running:false,segStart:null,session:0,...(s.timer||{})};}
  const by={};
  S.tasks=tasks.map(r=>by[r.id]={id:r.id,parentId:r.parent_id,title:r.title,desc:r.description,status:r.status,priority:r.priority,project:r.project,tags:r.tags||[],url:r.url,start:r.start_date||'',due:r.due_date||'',estimate:+r.estimate||0,created:Date.parse(r.created_at),updated:Date.parse(r.updated_at),comments:[],time:[],activity:[]});
  coms.forEach(r=>by[r.task_id]&&by[r.task_id].comments.push({id:r.id,text:r.text,at:Date.parse(r.created_at),edited:r.edited_at?Date.parse(r.edited_at):null}));
