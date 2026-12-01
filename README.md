@@ -1,6 +1,6 @@
 # WorkTrack
 
-A personal task and time tracker in one page (`index.html`). You can browse your tasks as a list or as a board, track time on them, and see reports. Data is stored per account in Supabase (`settings`, `tasks`, `comments`, `time_entries`, `activity`), and the page runs straight from GitHub Pages.
+A personal task and time tracker in one page (`index.html`). You can browse your tasks as a list or as a board, track time on them, and see reports. Data is stored per account in Supabase (`settings`, `tasks`, `comments`, `time_entries`, `activity`, `reminders`), and the page runs straight from GitHub Pages.
 
 `cli/` holds `wt`, a command-line client that reads and writes the same tables. See [cli/README.md](cli/README.md).
 
@@ -14,6 +14,7 @@ A personal task and time tracker in one page (`index.html`). You can browse your
   - Starting it on another task stops the one that's running.
   - **⌘K / Ctrl K** opens the quick switcher: find a task, press Enter to start its timer.
   - You can also add time by hand, as manual entries.
+- **Reminders:** general reminders, or reminders linked to a task, with snooze, repeats and an optional link to the task's due date. They fire while WorkTrack is open in a tab. See [Reminders](#reminders).
 - **Reports:** time by task, or as a timeline, over a date range.
 - **Settings:** statuses (fully customisable), automations, projects, appearance and a JSON export.
 
@@ -48,9 +49,29 @@ New accounts also get a **Paused** status.
 - For the other triggers, `from` is the status the task must be in (`''` means any status), and `to` is the status to move it to.
 - The older `on / from / to` keys are kept, so older copies of the page still work.
 
+## Reminders
+
+Open **Reminders** in the sidebar, press **R**, or use the Reminders section of a task's detail panel.
+
+- **General or task-linked.** A task reminder with no title of its own shows the task's name.
+- **When:** presets (in 30 min, in 1 hour, this evening, tomorrow 9 am, next Monday 9 am) or any date and time. From a task you can also pick *On due date, 9 am* or *1 day before due*; these follow the due date when it moves.
+- **Repeat:** daily, weekdays, weekly or monthly. **Done** on a repeating reminder moves it to the next time.
+- **When it's due:** a desktop notification (once you allow them), a short chime (can be turned off), a card in the corner with Snooze (10 min / 1 h / tomorrow 9 am) and Done, a red count on the bell in the top bar and in the sidebar, and the count in the tab title.
+- **Only while WorkTrack is open**, in any tab, including background tabs. Reminders that came due while it was closed show as overdue the next time you open it.
+- Each reminder notifies **once**, even with several tabs or devices open: the tab that sets `fired_at` first shows it.
+- Closing a task (moving it to a closed status) marks its pending reminders done. Deleting a task deletes its reminders.
+
+**Stored in** the `reminders` table (create it once with [`reminders.sql`](reminders.sql)): `remind_at` is the scheduled time (the next occurrence for repeats), `snooze_until` overrides it while snoozed, `anchor = 'due'` with `anchor_days` / `anchor_time` links it to the task's due date, `fired_at` is when it last notified. If the table is missing, the rest of the app works as before and the Reminders page says how to add it.
+
 ## Changelog
 
 Add an entry here with every change: the date, what changed for users, and anything stored differently.
+
+### 2026-12-01: Reminders (`reminders`)
+- New **Reminders** page, bell in the top bar, **R** shortcut, a Reminders section in the task drawer, a bell on list rows and board cards, and quick-switcher actions (*Go to Reminders*, *New reminder*).
+- Reminders fire while WorkTrack is open: desktop notification, chime, a card with Snooze and Done. Repeats, snooze, and reminders that follow a task's due date.
+- Closing a task completes its reminders; deleting a task deletes them. The JSON export includes reminders.
+- **Stored differently:** new `reminders` table. Run `reminders.sql` once in the Supabase SQL Editor. No change to existing tables. The CLI is unaffected.
 
 ### 2026-12-01: Parent task moved into Relationships (`r1-relationships`)
 - The task drawer no longer has a separate Parent task row. The parent is now the first group under Relationships, **Subtask of**, with **Move to top level** on its row. A task with subtasks shows a **Parent of** line that jumps to its Subtasks section.
