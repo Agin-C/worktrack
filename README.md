@@ -51,6 +51,11 @@ New accounts also get a **Paused** status.
 
 Add an entry here with every change: the date, what changed for users, and anything stored differently.
 
+### 2026-12-01: Filters stay after a refresh (`persist-filters`)
+- Search, Status, Priority, Project, Tag and Due date filters are now remembered in the browser, next to the sort, grouping and layout it already kept. Before this, a refresh cleared them.
+- After your data loads, a remembered filter is dropped if what it names no longer exists, such as a deleted status, a removed project or a tag no task has. This stops an old filter from hiding every task.
+- Stored per browser in `localStorage` (`wt-prefs`), not in your account. Nothing in Supabase changes.
+
 ### 2026-12-01: One timer again, status rules, optional daily stop (`single-timer`)
 - **Reverts per-task timers** (251ba9c): only one timer runs at a time, as before. `settings.timer` is back to `{ taskId, running, segStart, session }`.
 - **Status rules:** the Automations card now holds a list of rules, as described above.
