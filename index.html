@@ -42,6 +42,34 @@ button,input,select,textarea{font:inherit;color:inherit}
 .tbar{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:5px 6px 5px 12px;min-width:520px;background:var(--surface)}
 .tbar.run{border-color:var(--ab);background:var(--at3)}.tbar.paused{border-color:var(--pz-b);background:var(--pz-bg2)}
 .tbar select{border:0;flex:1;background:transparent;outline:none;min-width:0}
+.tb-find{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:0;background:transparent;color:var(--mut);cursor:pointer;padding:4px 0;text-align:left}
+.tb-find span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tb-find:hover{color:var(--txt)}
+.tb-find:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:4px}
+.tb-find kbd,.btn.ghost kbd,#qk kbd{background:var(--chip);color:var(--chiptxt)}
+/* quick switcher */
+#qk{position:fixed;inset:0;z-index:90}
+.qk-bg{position:absolute;inset:0;background:var(--ovl)}
+.qk-box{position:relative;margin:12vh auto 0;width:min(calc(600px*var(--fs)),94vw);background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 50px rgba(10,10,30,.25);overflow:hidden;display:flex;flex-direction:column;max-height:70vh}
+.qk-in{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);color:var(--mut)}
+.qk-in input{flex:1;min-width:0;border:0;outline:none;background:transparent;font-size:calc(15px*var(--fs));color:var(--txt);caret-color:var(--acc)}
+.qk-in input::placeholder{color:var(--mut)}
+.qk-l{overflow:auto;padding:4px 6px 6px}
+.qk-h{font-size:calc(10.5px*var(--fs));text-transform:uppercase;letter-spacing:.07em;color:var(--mut);font-weight:600;padding:10px 8px 4px}
+.qk-o{display:grid;grid-template-columns:calc(58px*var(--fs)) minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 8px;border-radius:6px;cursor:pointer}
+.qk-o.on{background:var(--at1)}
+.qk-o .tid{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:calc(11.5px*var(--fs));color:var(--mut)}
+.qk-ic{display:grid;place-items:center;color:var(--mut)}
+.qk-t{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qk-t.done{color:var(--mut);text-decoration:line-through}
+.qk-par{color:var(--mut);margin-right:5px;font-size:calc(11.5px*var(--fs))}
+.qk-o mark{background:none;color:var(--acc2);font-weight:600}
+.qk-m{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:calc(12px*var(--fs));white-space:nowrap}
+.qk-st{display:inline-flex;align-items:center;gap:5px}.qk-st .sq{width:8px;height:8px;border-radius:2px}
+.qk-d{font-variant-numeric:tabular-nums}
+.qk-live{font-weight:600;color:#b7791f}.qk-live.run{color:var(--green)}
+.qk-e{padding:14px 10px;color:var(--mut)}
+.qk-foot{display:flex;gap:14px;padding:8px 14px;border-top:1px solid var(--line);color:var(--mut);font-size:calc(11.5px*var(--fs));background:var(--subtle)}
+.qk-foot kbd{margin:0 2px 0 0}.qk-sp{flex:1}
+@media (max-width:640px){.qk-box{margin-top:8vh}.qk-foot span:not(:first-child):not(.qk-sp):nth-child(n+3){display:none}.qk-o .qk-st{display:none}.tbar{min-width:0}}
 .tb-task{flex:1;min-width:0;cursor:pointer}.tb-l{font-size:calc(10px*var(--fs));text-transform:uppercase;color:var(--mut);letter-spacing:.05em}
 .tb-t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tb-clock{font:600 calc(17px*var(--fs))/1 ui-monospace,SFMono-Regular,Menlo,monospace;min-width:86px;text-align:right}
@@ -322,6 +350,7 @@ body.rzing{cursor:col-resize;user-select:none}
 </div>
 <div class="toast" id="toast"></div>
 <div id="dp"></div>
+<div id="qk" hidden></div>
 <div id="boot"><div class="muted">Loading your workspace…</div></div>
 <div id="auth"><div class="auth-card"><div class="brand" style="padding:0 0 14px"><span class="logo">◆</span>WorkTrack</div>
  <div class="muted" style="margin-bottom:14px">Sign in to your workspace.</div>
@@ -383,7 +412,10 @@ const I={
  plus:'<svg viewBox="0 0 24 24" width="13" height="13"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>',
  chart:'<svg viewBox="0 0 24 24" width="16" height="16"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
  gear:'<svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>',
+ search:'<svg viewBox="0 0 24 24" width="15" height="15"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 16l4.5 4.5"/></svg>',
+ bolt:'<svg viewBox="0 0 24 24" width="14" height="14"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></svg>',
 };
+const MOD=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent)?'⌘':'Ctrl ';
 
 /* ---------- state ---------- */
 const S={
@@ -566,12 +598,11 @@ function renderTop(){updateTab();const tm=S.timer;let h;
    <span class="badge" style="--c:${s.color}">${esc(s.name)}</span>
    <span class="tb-clock" data-tick="session">${fmtClock(sessionMs())}</span>
    ${tm.running?`<button class="btn" onclick="pauseTimer()">${I.pause} Pause</button>`:`<button class="btn primary" onclick="resumeTimer()">${I.play} Resume</button>`}
-   <button class="btn danger" onclick="stopTimer()">${I.stop} Stop</button></div>`;
+   <button class="btn danger" onclick="stopTimer()">${I.stop} Stop</button>
+   <button class="btn ghost" title="Switch to another task (${MOD}+K)" onclick="qkOpen()">Switch <kbd>${MOD}K</kbd></button></div>`;
  }else{
-  h=`<div class="tbar idle"><select id="qs"><option value="">What are you working on? Pick a task…</option>
-   ${S.tasks.filter(t=>!isDone(t)).map(t=>`<option value="${t.id}">${t.parentId?'  ↳ ':''}${t.id} · ${esc(t.title)}</option>`).join('')}</select>
-   <span class="tb-clock muted">00:00:00</span>
-   <button class="btn primary" onclick="const v=$('#qs').value;v?startTimer(v):flash('Pick a task first')">${I.play} Start</button></div>`;}
+  h=`<div class="tbar idle"><button class="tb-find" onclick="qkOpen()" aria-haspopup="dialog">${I.search}<span>What are you working on? Find a task…</span><kbd>${MOD}K</kbd></button>
+   <span class="tb-clock muted">00:00:00</span></div>`;}
  $('#top').innerHTML=`<div class="crumb">${{list:'Tasks',reports:'Reports',settings:'Settings'}[S.view]}</div>${h}
  <div class="today">Today: <b data-tick="today">${fmtDur(todayMs())}</b></div>`;}
 
@@ -1056,7 +1087,69 @@ function loadDemo(){
  render();flash('Sample data loaded');}
 
 document.addEventListener('click',e=>{document.querySelectorAll('details.dd[open]').forEach(d=>{if(!d.contains(e.target))d.open=false;});});
+/* ---------- quick switcher (Cmd/Ctrl+K): find a task and start its timer, or run an action ---------- */
+const QK={q:'',i:0,ret:null};
+const qkReady=()=>SY.user&&$('#auth').style.display!=='grid';
+function qkOpen(){if(!qkReady())return;const el=$('#qk');if(!el.hidden){$('#qk-q').focus();return;}
+ QK.q='';QK.i=0;QK.ret=document.activeElement;if(DP)closeDP();
+ el.innerHTML=`<div class="qk-bg" onclick="qkClose()"></div><div class="qk-box" role="dialog" aria-modal="true" aria-label="Find a task">
+  <div class="qk-in">${I.search}<input id="qk-q" autocomplete="off" spellcheck="false" placeholder="Find a task by ID, title, tag or link. Type > for actions" role="combobox" aria-expanded="true" aria-controls="qk-l" aria-autocomplete="list" oninput="QK.q=this.value;QK.i=0;qkList()" onkeydown="qkKey(event)"><kbd>esc</kbd></div>
+  <div id="qk-l" class="qk-l" role="listbox" aria-label="Results"></div>
+  <div class="qk-foot"><span><kbd>↑</kbd><kbd>↓</kbd> choose</span><span><kbd>↵</kbd> start timer</span><span><kbd>⇧</kbd><kbd>↵</kbd> open task</span><span class="qk-sp"></span><span><kbd>&gt;</kbd> actions</span></div></div>`;
+ el.hidden=false;qkList();$('#qk-q').focus();}
+function qkClose(){const el=$('#qk');if(el.hidden)return;el.hidden=true;el.innerHTML='';const r=QK.ret;QK.ret=null;if(r&&document.contains(r))r.focus();}
+const dayMs=t=>{const a=sod(now());return msIn(t,a,a+DAY);};
+function qkActions(){const tm=S.timer,cur=tm.taskId&&task(tm.taskId),A=[];
+ if(cur&&tm.running)A.push({ic:I.pause,l:'Pause the timer',s:cur.id,run:()=>pauseTimer()});
+ if(cur&&!tm.running)A.push({ic:I.play,l:'Resume the timer',s:cur.id,run:()=>resumeTimer()});
+ if(cur)A.push({ic:I.stop,l:'Stop the timer',s:cur.id,run:()=>stopTimer()});
+ A.push({ic:I.plus,l:'New task',run:()=>{if(S.view!=='list'){S.view='list';render();}newTask();}},
+  {ic:I.tasks,l:'Go to Tasks',run:()=>go('list')},{ic:I.chart,l:'Go to Reports',run:()=>go('reports')},{ic:I.gear,l:'Go to Settings',run:()=>go('settings')},
+  {ic:curTheme()==='dark'?I.sun:I.moon,l:curTheme()==='dark'?'Switch to light mode':'Switch to dark mode',run:()=>quickTheme()});
+ return A;}
+// Results as [{h:section}, {t:task} | {a:action}, ...]. Empty query: the timer's task, recently tracked, recently updated, then timer actions.
+function qkItems(){const raw=QK.q.trim().toLowerCase(),out=[];
+ if(raw.startsWith('>')){const w=raw.slice(1).trim(),A=qkActions().filter(a=>!w||a.l.toLowerCase().includes(w));
+  if(A.length)out.push({h:'Actions'},...A.map(a=>({a})));return out;}
+ if(!raw){const tm=S.timer,seen=new Set(),pick=[],cur=tm.taskId&&task(tm.taskId);
+  if(cur){pick.push(cur);seen.add(cur.id);}
+  const last=t=>entries(t).reduce((m,e)=>Math.max(m,e.end),0);
+  S.tasks.filter(t=>!isDone(t)&&!seen.has(t.id)).map(t=>[t,last(t)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,5).forEach(([t])=>{pick.push(t);seen.add(t.id);});
+  if(pick.length<6)S.tasks.filter(t=>!isDone(t)&&!seen.has(t.id)).sort((a,b)=>b.updated-a.updated).slice(0,6-pick.length).forEach(t=>pick.push(t));
+  if(pick.length)out.push({h:'Recent'},...pick.map(t=>({t})));
+  const A=qkActions().filter(a=>a.s);if(A.length)out.push({h:'Timer'},...A.map(a=>({a})));return out;}
+ const words=raw.split(/\s+/),score=t=>{const id=t.id.toLowerCase(),ti=t.title.toLowerCase(),hay=id+' '+ti+' '+t.tags.join(' ').toLowerCase()+' '+(t.url||'').toLowerCase();
+  if(!words.every(w=>hay.includes(w)))return -1;
+  let s=id===raw||id==='cu-'+raw?100:id.endsWith(raw)?60:ti.startsWith(raw)?40:ti.includes(raw)?25:10;return s-(isDone(t)?50:0);};
+ const hits=S.tasks.map(t=>[t,score(t)]).filter(x=>x[1]>=-40&&x[1]!==-1).sort((a,b)=>b[1]-a[1]||b[0].updated-a[0].updated).slice(0,8);
+ if(hits.length)out.push({h:'Tasks'},...hits.map(([t])=>({t})));
+ const A=qkActions().filter(a=>words.every(w=>a.l.toLowerCase().includes(w)));if(A.length)out.push({h:'Actions'},...A.map(a=>({a})));
+ return out;}
+function qkMark(s){const w=QK.q.trim().split(/\s+/)[0];if(!w||w.startsWith('>'))return esc(s);const i=s.toLowerCase().indexOf(w.toLowerCase());
+ return i<0?esc(s):esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+w.length))+'</mark>'+esc(s.slice(i+w.length));}
+function qkList(){const el=$('#qk-l');if(!el)return;const items=qkItems(),sel=items.filter(x=>!x.h);QK.i=Math.max(0,Math.min(QK.i,sel.length-1));let n=-1;
+ el.innerHTML=sel.length?items.map(x=>{if(x.h)return `<div class="qk-h" role="presentation">${x.h}</div>`;n++;const on=n===QK.i,k=n;
+  const attrs=`role="option" id="qk-o${k}" aria-selected="${on}" class="qk-o ${on?'on':''}" onmousedown="event.preventDefault();qkRun(${k},event.shiftKey)" onmousemove="if(QK.i!==${k}){QK.i=${k};qkList();}"`;
+  if(x.a)return `<div ${attrs}><span class="qk-ic">${x.a.ic}</span><span class="qk-t">${qkMark(x.a.l)}</span><span class="qk-m">${x.a.s||''}</span></div>`;
+  const t=x.t,s=st(t.status),tm=S.timer,live=tm.taskId===t.id,d=dayMs(t);
+  return `<div ${attrs}><span class="tid">${qkMark(t.id)}</span><span class="qk-t ${isDone(t)?'done':''}">${t.parentId?`<span class="qk-par">${esc(t.parentId)} ›</span>`:''}${qkMark(t.title)}</span>
+   <span class="qk-m">${live?`<span class="qk-live ${tm.running?'run':''}">${tm.running?'Tracking':'Paused'}</span>`:''}<span class="qk-st"><span class="sq" style="background:${s.color}"></span>${esc(s.name)}</span>${d>=60000?`<span class="qk-d">${fmtDur(d)} today</span>`:''}</span></div>`;}).join('')
+  :`<div class="qk-e">${QK.q.trim().startsWith('>')?'No actions match.':`No tasks match “${esc(QK.q.trim())}”. Try an ID like 412, or type &gt; for actions.`}</div>`;
+ const inp=$('#qk-q');if(inp)inp.setAttribute('aria-activedescendant',sel.length?'qk-o'+QK.i:'');
+ const o=$('#qk-o'+QK.i);if(o)o.scrollIntoView({block:'nearest'});}
+function qkKey(e){const n=qkItems().filter(x=>!x.h).length;
+ if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(QK.q){QK.q='';e.target.value='';QK.i=0;qkList();}else qkClose();return;}
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(n)QK.i=(QK.i+(e.key==='ArrowDown'?1:-1)+n)%n;qkList();return;}
+ if(e.key==='Enter'){e.preventDefault();qkRun(QK.i,e.shiftKey);return;}
+ if(e.key==='Tab'){e.preventDefault();}}
+function qkRun(k,open){const x=qkItems().filter(y=>!y.h)[k];if(!x)return;qkClose();
+ if(x.a)return x.a.run();const t=x.t;
+ if(open)return openTask(t.id);
+ const tm=S.timer;if(tm.taskId===t.id&&tm.running)return flash(`Already tracking ${t.id}`);
+ if(isDone(t))flash(`${t.id} is closed. Starting its timer anyway.`);startTimer(t.id);}
 document.addEventListener('keydown',e=>{const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||document.activeElement.isContentEditable;
+ if((e.metaKey||e.ctrlKey)&&!e.altKey&&!e.shiftKey&&(e.key==='k'||e.key==='K')){if(qkReady()){e.preventDefault();$('#qk').hidden?qkOpen():qkClose();}return;}
+ if(!$('#qk').hidden)return;
  if(e.key==='Escape'){if(DP){closeDP();return;}if(S.open&&!typing)closeTask();return;}
  if((e.key==='t'||e.key==='T')&&!typing&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&S.view==='list'&&SY.user&&$('#auth').style.display!=='grid'){e.preventDefault();newTask();}});
 /* ---------- date picker (ClickUp-style) ---------- */

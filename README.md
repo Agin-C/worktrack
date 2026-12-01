@@ -12,6 +12,7 @@ A personal task and time tracker in one page (`index.html`). You can browse your
 - **Timer:**
   - One timer runs at a time, with Start, Pause, Resume and Stop.
   - Starting it on another task stops the one that's running.
+  - **⌘K / Ctrl K** opens the quick switcher: find a task, press Enter to start its timer.
   - You can also add time by hand, as manual entries.
 - **Reports:** time by task, or as a timeline, over a date range.
 - **Settings:** statuses (fully customisable), automations, projects, appearance and a JSON export.
@@ -50,6 +51,13 @@ New accounts also get a **Paused** status.
 ## Changelog
 
 Add an entry here with every change: the date, what changed for users, and anything stored differently.
+
+### 2026-12-01: Quick switcher (`r2-quick-switcher`)
+- Press **⌘K** (Mac) or **Ctrl K**, or click the timer bar, to find a task by ID, title, tag or ClickUp link. **Enter** starts its timer and **Shift Enter** opens it.
+- With nothing typed, it lists the timer's task, the tasks you tracked most recently, then recently updated ones, and timer actions.
+- Type `>` for actions: pause, resume or stop the timer, new task, go to Tasks, Reports or Settings, and switch light or dark mode.
+- The task dropdown in the idle timer bar is replaced by the switcher, and the running timer gets a **Switch** button. Status rules run as they do from the buttons.
+- No storage change.
 
 ### 2026-12-01: Filters stay after a refresh (`persist-filters`)
 - Search, Status, Priority, Project, Tag and Due date filters are now remembered in the browser, next to the sort, grouping and layout it already kept. Before this, a refresh cleared them.
