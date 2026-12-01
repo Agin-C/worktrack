@@ -51,6 +51,12 @@ New accounts also get a **Paused** status.
 
 Add an entry here with every change: the date, what changed for users, and anything stored differently.
 
+### 2026-12-01: Parent task moved into Relationships (`r1-relationships`)
+- The task drawer no longer has a separate Parent task row. The parent is now the first group under Relationships, **Subtask of**, with **Move to top level** on its row. A task with subtasks shows a **Parent of** line that jumps to its Subtasks section.
+- The relationship type menu now lists Subtask of first, and only offers kinds the task can take.
+- Fixes the Parent task row overlapping Created and Last updated in the properties grid.
+- No storage change. The parent is still `tasks.parent_id`, logged as before.
+
 ### 2026-12-01: Filters stay after a refresh (`persist-filters`)
 - Search, Status, Priority, Project, Tag and Due date filters are now remembered in the browser, next to the sort, grouping and layout it already kept. Before this, a refresh cleared them.
 - After your data loads, a remembered filter is dropped if what it names no longer exists, such as a deleted status, a removed project or a tag no task has. This stops an old filter from hiding every task.

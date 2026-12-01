@@ -146,6 +146,7 @@ textarea{width:100%;border:1px solid var(--line);border-radius:6px;padding:8px 1
 .rel .rg{margin-bottom:4px}.rel .rg-h{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:calc(12px*var(--fs));font-weight:600;margin:4px 0 2px}
 .rel .rg-h.open{color:var(--red)}.rel .rg-n{font-weight:400;font-variant-numeric:tabular-nums}
 .rel .subs .icon{padding:3px}.rel-empty{padding:2px 0 8px}
+.rel-jump{display:inline-block;padding:4px 8px 6px;color:var(--acc2);cursor:pointer;font-size:calc(12.5px*var(--fs))}.rel-jump:hover{text-decoration:underline}
 .rp{display:flex;gap:6px;margin-top:4px}.rp .rp-k{flex:none;width:auto}.rp .rp-q{flex:1;min-width:0}
 .rp-l{margin-top:4px;border:1px solid var(--line);border-radius:8px;background:var(--surface);box-shadow:0 6px 18px rgba(0,0,0,.08);padding:4px}.rp-l:empty{display:none}
 .rp-o{display:flex;align-items:center;padding:5px 8px;border-radius:5px;cursor:pointer;white-space:nowrap;min-width:0}
@@ -766,7 +767,7 @@ function evText(e){const P=id=>{const s=st(id);return `<span class="badge" style
    return e.rel==='blocks'?`marked this task as blocking ${n}`:e.rel==='blocked_by'?`marked this task as waiting on ${n}`:`linked ${n}`;}}return e.type;}
 /* relationship picker: one per open drawer, kept outside S so it never lands in saved prefs */
 const RP={k:'link',q:'',i:0,open:false};
-const RP_KINDS=[['link','Related to'],['blocks','Blocks'],['blocked_by','Waiting on'],['parent','Subtask of'],['child','Parent of']];
+const RP_KINDS=[['parent','Subtask of'],['link','Related to'],['blocks','Blocks'],['blocked_by','Waiting on'],['child','Parent of']];
 function rpKinds(t){const ks=kids(t).length;return RP_KINDS.filter(([k])=>k==='parent'?!ks:k==='child'?!t.parentId:true);}
 function rpCands(t){const q=RP.q.trim().toLowerCase(),k=RP.k,rs=new Map(relsOf(t).map(r=>[r.id,r.rel]));
  return S.tasks.filter(x=>{if(x.id===t.id)return false;
@@ -795,6 +796,11 @@ function relGroups(t){const rs=relsOf(t),G=[['blocked_by','Waiting on',I.blocked
   const open=k==='blocked_by'?xs.filter(x=>!isDone(x)).length:0;
   return `<div class="rg"><div class="rg-h ${open?'open':''}">${ic}${lbl}<span class="rg-n">${open?`${open} open`:xs.length}</span></div>
   <table class="subs"><tbody>${xs.map(x=>`<tr><td class="nm" onclick="openTask('${x.id}')"><span class="sq" style="background:${st(x.status).color}"></span><span class="tid">${x.id}</span><span class="ttl ${isDone(x)?'done':''}">${esc(x.title)}</span></td><td><span class="badge" style="--c:${st(x.status).color}">${esc(st(x.status).name)}</span></td><td><button class="icon" title="Remove relationship with ${x.id}" aria-label="Remove relationship with ${x.id}" onclick="delRel('${t.id}','${x.id}')">${I.x}</button></td></tr>`).join('')}</tbody></table></div>`;}).join('');}
+// Hierarchy rows at the top of Relationships: the parent (with Move to top level), or a pointer to the Subtasks section.
+function hierGroups(t,par,ks){
+ if(par)return `<div class="rg"><div class="rg-h">↳ Subtask of</div><table class="subs"><tbody><tr><td class="nm" onclick="openTask('${par.id}')"><span class="sq" style="background:${st(par.status).color}"></span><span class="tid">${par.id}</span><span class="ttl ${isDone(par)?'done':''}">${esc(par.title)}</span></td><td><span class="badge" style="--c:${st(par.status).color}">${esc(st(par.status).name)}</span></td><td><button class="btn sm" title="Make ${t.id} a top-level task" onclick="setParent('${t.id}','');flash('${t.id} is now a top-level task')">Move to top level</button></td></tr></tbody></table></div>`;
+ if(ks.length)return `<div class="rg"><div class="rg-h">Parent of<span class="rg-n">${ks.length}</span></div><a class="rel-jump" onclick="$('#subs-sec').scrollIntoView({block:'start',behavior:'smooth'})">${ks.length} subtask${ks.length>1?'s':''}, listed under Subtasks ↑</a></div>`;
+ return '';}
 function blkTag(t){const b=blockersOf(t);if(!b.length)return '';
  return `<span class="blk" title="Waiting on ${esc(b.map(x=>x.id+' '+x.title).join(', '))}">${I.blocked}${b.length>1?b.length:'Blocked'}</span>`;}
 const FOC='input,select,textarea,button,a[href]';
@@ -808,6 +814,7 @@ function renderDrawer(){const ae=document.activeElement,inD=ae&&ae.closest&&ae.c
 function _renderDrawer(){const d=$('#drawer'),ov=$('#overlay');
  if(!S.open){d.classList.remove('open','full');ov.classList.remove('open');d.innerHTML='';return;}
  const t=task(S.open),tm=S.timer,mine=tm.taskId===t.id,ms=taskMs(t),ks=sortArr(kids(t)),par=parentOf(t),rels=relsOf(t);
+ if(!rpKinds(t).some(([k])=>k===RP.k))RP.k='link';
  if(!rpKinds(t).some(([k])=>k===RP.k))RP.k='link';
  d.classList.add('open');d.classList.toggle('full',S.full);ov.classList.add('open');
  const pct=t.estimate?Math.min(100,ms/(t.estimate*HOUR)*100):0;
@@ -841,17 +848,16 @@ function _renderDrawer(){const d=$('#drawer'),ov=$('#overlay');
    <span class="pl">Start date</span><button class="dbtn" data-dp data-f="dstart" onclick="openDP(event,'${t.id}','start')">📅 ${t.start?fmtDateLong(t.start):'<span class="muted">Empty</span>'}</button>
    <span class="pl">Due date</span><button class="dbtn ${t.due&&t.due<today()&&!isDone(t)?'overdue':''}" data-dp data-f="ddue" onclick="openDP(event,'${t.id}','due')">📅 ${t.due?fmtDateLong(t.due):'<span class="muted">Empty</span>'}</button>
    <span class="pl">Tracked</span><div><b data-tick="task:${t.id}">${fmtDur(ms)}</b>${ks.length?` <span class="muted small">own · <b data-tick="roll:${t.id}">${fmtDur(rollMs(t))}</b> incl. subtasks</span>`:''}</div>
-   <span class="pl">Parent task</span><div class="wide"><select class="inp" data-f="parent" style="flex:1" ${ks.length?'disabled title="This task has subtasks, so it can\'t become a subtask"':''} onchange="setParent('${t.id}',this.value)"><option value="">— None (top-level task) —</option>${S.tasks.filter(x=>!x.parentId&&x.id!==t.id).map(x=>`<option value="${x.id}" ${x.id===t.parentId?'selected':''}>${x.id} · ${esc(x.title)}</option>`).join('')}</select>${t.parentId?`<button class="btn sm" title="Make ${t.id} a top-level task" onclick="setParent('${t.id}','');flash('${t.id} is now a top-level task')">Move to top level</button>`:''}</div>
    <span class="pl">Created</span><span class="muted">${fmtDT(t.created)}</span>
    <span class="pl">Last updated</span><span class="muted">${fmtDT(t.updated)}</span>
   </div>
   <div class="sec"><div class="sec-h">Description</div><textarea class="desc" data-f="desc" placeholder="Add details…" onchange="setField('${t.id}','desc',this.value)">${esc(t.desc)}</textarea></div>
-  ${t.parentId?'':`<div class="sec"><div class="sec-h">Subtasks ${ks.length?`<span class="muted small">${ks.filter(isDone).length}/${ks.length} closed</span>`:''}</div>
+  ${t.parentId?'':`<div class="sec" id="subs-sec"><div class="sec-h">Subtasks ${ks.length?`<span class="muted small">${ks.filter(isDone).length}/${ks.length} closed</span>`:''}</div>
    ${ks.length?`<div class="prog"><i style="width:${ks.filter(isDone).length/ks.length*100}%;background:var(--green)"></i></div>
    <table class="subs"><tbody>${ks.map(k=>`<tr><td>${timerBtn(k)}</td><td class="nm" onclick="openTask('${k.id}')"><span class="sq" style="background:${st(k.status).color}"></span><span class="tid">${k.id}</span><span class="ttl ${isDone(k)?'done':''}">${esc(k.title)}</span>${k.comments.length?`<span class="cm">💬 ${k.comments.length}</span>`:''}</td><td>${statusSelect(k)}</td><td>${prioritySelect(k)}</td><td class="${k.due&&k.due<today()&&!isDone(k)?'overdue':'muted'}">${k.due?fmtDate(k.due):''}</td><td data-tick="task:${k.id}" class="muted">${fmtDur(taskMs(k))}</td></tr>`).join('')}</tbody></table>`:''}
    <div class="row"><input id="st-new" data-f="stnew" class="inp" style="flex:1" placeholder="+ Add a subtask and press Enter" onkeydown="if(event.key==='Enter')addSubtask('${t.id}')"><button class="btn" onclick="addSubtask('${t.id}')">Add</button></div></div>`}
-  <div class="sec rel"><div class="sec-h">Relationships${rels.length?` <span class="muted small">${rels.length}</span>`:''}</div>
-   ${rels.length?relGroups(t):`<div class="muted small rel-empty">Link related tasks, or mark what this task blocks and what it's waiting on.</div>`}
+  <div class="sec rel"><div class="sec-h">Relationships${rels.length+(par?1:0)?` <span class="muted small">${rels.length+(par?1:0)}</span>`:''}</div>
+   ${hierGroups(t,par,ks)}${rels.length?relGroups(t):par||ks.length?'':`<div class="muted small rel-empty">Set a parent, link related tasks, or mark what this task blocks and what it's waiting on.</div>`}
    <div class="rp"><select class="inp rp-k" data-f="rpk" aria-label="Relationship type" onchange="RP.k=this.value;RP.i=0;const q=$('#rp-q');q.focus();RP.open=true;rpList()">${rpKinds(t).map(([k,l])=>`<option value="${k}" ${k===RP.k?'selected':''}>${l}</option>`).join('')}</select>
     <input class="inp rp-q" id="rp-q" data-f="rpq" value="${esc(RP.q)}" placeholder="Search tasks by ID or name…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="rp-l" aria-expanded="false" aria-label="Task to relate"
      oninput="RP.q=this.value;RP.i=0;RP.open=true;rpList()" onfocus="RP.open=true;rpList()" onblur="RP.open=false;rpList()" onkeydown="rpKey(event,'${t.id}')"></div>
