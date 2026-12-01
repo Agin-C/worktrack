@@ -1,0 +1,11 @@
+{
+  "name": "worktrack-cli",
+  "version": "0.1.0",
+  "description": "Command-line client for WorkTrack (reads and writes its Supabase tables as the signed-in user)",
+  "type": "module",
+  "bin": { "wt": "./wt.mjs" },
+  "scripts": { "test": "node --test test/*.test.mjs" },
+  "dependencies": {
+    "@supabase/supabase-js": "2.119.2"
+  }
+}
