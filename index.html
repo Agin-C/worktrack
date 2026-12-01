@@ -239,6 +239,12 @@ select.prio:hover{background:color-mix(in srgb,var(--c) 10%,var(--surface))}
 .stbl td,.stbl th{padding:5px 6px;text-align:left;border-bottom:1px solid var(--line2)}.stbl th{color:var(--mut);font-weight:500;font-size:calc(11.5px*var(--fs))}
 input[type=color]{width:34px;height:26px;border:1px solid var(--line);border-radius:5px;padding:1px;background:var(--surface);cursor:pointer}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.stbl.rules td{vertical-align:middle}.stbl.rules td:first-child{width:28px}.stbl.rules tr.off .rule-s{opacity:.55}.nowrap{white-space:nowrap}
+.rule-s{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}.rule-s .rk{color:var(--mut)}.rule-s .inp{max-width:100%}
+.rule-s select.inp:has(option[disabled]:checked){border-color:#e5484d}
+@media(max-width:640px){.stbl.rules tr{display:grid;grid-template-columns:28px minmax(0,1fr) auto;border-bottom:1px solid var(--line2);padding:6px 0}.stbl.rules td{border:0;padding:3px 6px}.stbl.rules td:nth-child(2){grid-column:2/4}.stbl.rules td:nth-child(3){grid-column:2}.rule-s .inp{min-width:0;flex:1 1 140px}}
+.rule-help{margin:12px 0 4px}.rule-help summary{cursor:pointer;color:var(--mut);width:max-content}.rule-help summary:hover{color:inherit}.rule-help ul{margin:8px 0 0;padding-left:20px;line-height:1.6}
+.stop-row{margin-top:14px;padding-top:12px;border-top:1px solid var(--line2)}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--toast);color:#fff;padding:8px 16px;border-radius:8px;z-index:60;opacity:0;transition:.2s;pointer-events:none}
 .toast.show{opacity:1}
 /* columns */
@@ -384,6 +390,7 @@ const S={
  statuses:[
   {id:'s1',name:'To Do',color:'#87909e',done:false},
   {id:'s2',name:'In Progress',color:'#4194f6',done:false},
+  {id:'s6',name:'Paused',color:'#f5a623',done:false},
   {id:'s3',name:'In Review',color:'#f5a623',done:false},
   {id:'s4',name:'Blocked',color:'#e5484d',done:false},
   {id:'s5',name:'Done',color:'#2fb16c',done:true},
@@ -395,7 +402,7 @@ const S={
  projects:['Website Revamp','Mobile App','Internal Tools','Client – Acme'],
  tasks:[],
  timer:{taskId:null,running:false,segStart:null,session:0},
- auto:{on:true,from:'s1',to:'s2'},
+ auto:{on:true,from:'s1',to:'s2',rules:[{id:'r1',on:true,when:'start',from:'s1',to:'s2'},{id:'r4',on:false,when:'start',from:'s6',to:'s2'},{id:'r2',on:false,when:'pause',from:'s2',to:'s6'},{id:'r3',on:false,when:'daily',from:'',to:'s6'}],stopOn:false,stopAt:'19:00'},
  sbc:false,editTitle:null,views:{__all:{hidden:[]},__widths:{}},theme:'system',fs:1.15,
  view:'list',open:null,full:false,tab:'comments',editing:null,confirm:null,draft:{},
  list:{q:'',status:[],priority:[],project:'',tag:'',due:'',showDone:true,group:'status',sorts:[],subMode:'nested',collapsed:{},layout:'list',kcol:{},kmore:{}},
@@ -436,21 +443,44 @@ const todayMs=()=>{const a=sod(now());return S.tasks.reduce((s,t)=>s+msIn(t,a,a+
 const sessionMs=()=>S.timer.session+(S.timer.running?now()-S.timer.segStart:0);
 
 /* ---------- timer (Clockify-style, with pause/resume) ---------- */
-function closeSeg(){const tm=S.timer;if(tm.running&&tm.segStart){const t=task(tm.taskId),end=now();
- if(end-tm.segStart>=1000){t.time.push({id:uuid(),start:tm.segStart,end,note:''});log(t,{type:'time',mins:(end-tm.segStart)/MIN});}
- tm.session+=end-tm.segStart;}tm.running=false;tm.segStart=null;}
-function _stop(){closeSeg();S.timer.taskId=null;S.timer.session=0;}
-function startTimer(id){const tm=S.timer;
- if(tm.taskId&&tm.taskId!==id){flash('Stopped timer on '+tm.taskId);_stop();}
- if(tm.taskId===id){if(!tm.running)resumeTimer();return;}
+function closeSeg(end=now()){const tm=S.timer;if(tm.running&&tm.segStart){const t=task(tm.taskId);
+ if(t&&end-tm.segStart>=1000){t.time.push({id:uuid(),start:tm.segStart,end,note:'',manual:false});log(t,{type:'time',mins:(end-tm.segStart)/MIN,at:end});}
+ tm.session+=Math.max(0,end-tm.segStart);}tm.running=false;tm.segStart=null;}
+function _stop(end){closeSeg(end);S.timer.taskId=null;S.timer.session=0;}
+/* ---------- status rules: When <trigger> (and the task is in <status>) -> <action>. First enabled match wins; a rule's own change never sets off another rule. ---------- */
+const RULE_EV=[['start','The timer starts or resumes'],['pause','The timer is paused'],['stop','The timer is stopped'],['switch','You start a timer on another task'],['daily','The daily stop ends the timer'],['enter','The task moves to']];
+const RULE_ACT=[['start','start its timer'],['pause','pause its timer'],['stop','stop its timer']];
+const hasSt=id=>S.statuses.some(x=>x.id===id);
+const ruleList=()=>Array.isArray(S.auto.rules)?S.auto.rules:[];
+function runRule(ev,t,at){if(!t)return null;const r=ruleList().find(r=>r.on&&r.when===ev&&(!r.from||r.from===t.status)&&hasSt(r.to)&&r.to!==t.status&&!(ev==='start'&&st(r.to).done));
+ if(!r)return null;log(t,{type:'status',from:t.status,to:r.to,at});t.status=r.to;return r.to;}
+const movedTo=(id,m)=>m?` · ${id} moved to ${st(m).name}`:'';
+function startTimer(id,quiet){const tm=S.timer;let msg='';
+ if(tm.taskId&&tm.taskId!==id){const o=tm.taskId;_stop();msg=`Stopped timer on ${o}`+movedTo(o,runRule('switch',task(o)));}
+ if(tm.taskId===id){if(!tm.running)resumeTimer(quiet);return;}
  tm.taskId=id;tm.running=true;tm.segStart=now();tm.session=0;
- const t=task(id),A=S.auto;
- if(A.on&&t.status===A.from&&S.statuses.some(s=>s.id===A.to)){log(t,{type:'status',from:t.status,to:A.to});t.status=A.to;flash(`Timer started · ${id} moved to ${st(A.to).name}`);}
- refresh();}
-function pauseTimer(){closeSeg();refresh();}
-function resumeTimer(){S.timer.running=true;S.timer.segStart=now();refresh();}
-function stopTimer(){const id=S.timer.taskId,ms=sessionMs();_stop();flash(`Logged ${fmtDur(ms)} on ${id}`);refresh();}
-setInterval(()=>{if(!S.timer.running)return;updateTab();
+ const m=!quiet&&runRule('start',task(id));if(m)msg=(msg?msg+' · ':'')+`Timer started`+movedTo(id,m);
+ if(msg)flash(msg);refresh();}
+function pauseTimer(quiet){const tm=S.timer;if(!tm.running)return;closeSeg();const m=!quiet&&runRule('pause',task(tm.taskId));if(m)flash('Paused'+movedTo(tm.taskId,m));refresh();}
+function resumeTimer(quiet){const tm=S.timer;if(!tm.taskId||tm.running)return;tm.running=true;tm.segStart=now();const m=!quiet&&runRule('start',task(tm.taskId));if(m)flash('Resumed'+movedTo(tm.taskId,m));refresh();}
+function stopTimer(quiet){const id=S.timer.taskId;if(!id)return;const ms=sessionMs();_stop();const m=!quiet&&runRule('stop',task(id));flash(`Logged ${fmtDur(ms)} on ${id}`+movedTo(id,m));refresh();}
+/* a manual status move: closed statuses always stop the timer, then the first "The task moves to" rule for that status runs */
+function timerOnStatus(t,v){const tm=S.timer,mine=tm.taskId===t.id;
+ if(st(v).done){if(mine){const ms=sessionMs();_stop();flash(`Timer stopped · logged ${fmtDur(ms)} on ${t.id}`);}return;}
+ const r=ruleList().find(r=>r.on&&r.when==='enter'&&r.from===v);if(!r)return;
+ if(r.to==='start'&&!(mine&&tm.running))startTimer(t.id,true);
+ else if(r.to==='pause'&&mine&&tm.running)pauseTimer(true);
+ else if(r.to==='stop'&&mine)stopTimer(true);}
+/* daily stop: off by default; ends a running timer at the set hour (time logged stops there, even if the app was closed) */
+const cutoffAfter=(ms,hhmm)=>{const [h,m]=(/^\d\d:\d\d$/.test(hhmm)?hhmm:'19:00').split(':').map(Number),d=new Date(ms);d.setHours(h,m,0,0);if(d.getTime()<=ms)d.setDate(d.getDate()+1);return d.getTime();};
+const stopDue=()=>{const A=S.auto,tm=S.timer;return !!(A.stopOn&&tm.taskId&&tm.running&&tm.segStart&&now()>=cutoffAfter(tm.segStart,A.stopAt));};
+function applyStop(){if(!stopDue())return false;const tm=S.timer,id=tm.taskId,cut=cutoffAfter(tm.segStart,S.auto.stopAt);_stop(cut);
+ const m=runRule('daily',task(id),cut);flash(`Daily stop · timer on ${id} ended at ${new Date(cut).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}`+movedTo(id,m));return true;}
+let _ds=0,_dsT=0;
+async function dailyStop(){if(_ds||!stopDue()||now()-_dsT<30000||(SY.user&&SY.saving))return;_ds=1;
+ try{if(SY.user){await flush();if(diff().n){_dsT=now();return;}await loadAll();}if(applyStop())render();else if(SY.user)render();}
+ catch(e){console.error(e);_dsT=now();}finally{_ds=0;}}
+setInterval(()=>{dailyStop();if(!S.timer.running)return;updateTab();
  document.querySelectorAll('[data-tick]').forEach(el=>{const k=el.dataset.tick;
   if(k==='session')el.textContent=fmtClock(sessionMs());
   else if(k==='today')el.textContent=fmtDur(todayMs());
@@ -470,7 +500,7 @@ function setField(id,f,v){const t=task(id),old=t[f];
  t[f]=v;
  if(f==='project')kids(t).forEach(k=>k.project=v);
  if(f==='status'){log(t,{type:'status',from:old,to:v});
-  if(st(v).done&&S.timer.taskId===id){const ms=sessionMs();_stop();flash(`Timer stopped · logged ${fmtDur(ms)} on ${id}`);}}
+  timerOnStatus(t,v);}
  else log(t,{type:'field',field:FIELD_LABEL[f]||f,from:fmtVal(f,old),to:fmtVal(f,v)});
  setTimeout(refresh,0);}
 function newTask(o){const t={id:nextId(),parentId:null,title:'Untitled task',desc:'',status:S.statuses[0].id,priority:'normal',
@@ -917,9 +947,7 @@ function renderSettings(){
  <div class="card"><h3>Appearance</h3><div class="muted" style="margin-bottom:10px">Saved for this browser, so each monitor/device can have its own.</div>
   <div class="row" style="margin-bottom:10px"><span style="width:90px">Theme</span><div class="seg2">${[['system','System'],['light','Light'],['dark','Dark']].map(([v,l])=>`<button class="${S.theme===v?'on':''}" onclick="setTheme('${v}')">${l}</button>`).join('')}</div></div>
   <div class="row"><span style="width:90px">Text size</span><div class="seg2">${[[1,'Compact'],[1.15,'Large'],[1.3,'Larger'],[1.45,'Huge']].map(([v,l])=>`<button class="${S.fs===v?'on':''}" onclick="setFS(${v})">${l}</button>`).join('')}</div></div></div>
- <div class="card"><h3>Automations</h3><div class="row"><label class="chk"><input type="checkbox" ${S.auto.on?'checked':''} onchange="S.auto.on=this.checked;scheduleSave()">When I start a timer on a task in</label>
-  <select class="inp" onchange="S.auto.from=this.value;scheduleSave()">${S.statuses.map(x=>`<option value="${x.id}" ${x.id===S.auto.from?'selected':''}>${esc(x.name)}</option>`).join('')}</select> move it to
-  <select class="inp" onchange="S.auto.to=this.value;scheduleSave()">${S.statuses.map(x=>`<option value="${x.id}" ${x.id===S.auto.to?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div></div>
+ ${autoCard()}
  <div class="card"><h3>Projects / Lists</h3><table class="stbl"><tbody>${S.projects.map((p,i)=>{const n=S.tasks.filter(t=>t.project===p).length;return `<tr><td style="width:60%"><input class="inp" style="width:100%" value="${esc(p)}" onchange="renameProject(${i},this.value)"></td><td class="muted">${n} tasks</td><td>${n?'':`<button class="btn sm danger" onclick="S.projects.splice(${i},1);render()">Delete</button>`}</td></tr>`;}).join('')}</tbody></table>
   <div class="row"><input id="np" class="inp" placeholder="New project"><button class="btn primary" onclick="addProject()">+ Add project</button></div></div>
  <div class="card"><h3>Data & account</h3><div class="muted" style="margin-bottom:8px">Signed in as <b>${esc(SY.user?SY.user.email:'')}</b>. Everything saves automatically to your Supabase database.</div>
@@ -927,9 +955,58 @@ function renderSettings(){
  <div class="card"><h3>Priorities</h3><div class="muted" style="margin-bottom:8px">ClickUp-style fixed set (can be made customisable like statuses if you want).</div><div class="row">${S.priorities.map(p=>`<span class="chip" style="color:${p.color};font-weight:600">⚑ ${p.name}</span>`).join('')}</div></div>
  </div>`;}
 
+/* ---------- automations settings ---------- */
+const stOpts=(v,any)=>(any?`<option value="" ${v?'':'selected'}>${any}</option>`:(hasSt(v)?'':`<option value="" selected disabled>Pick a status</option>`))+S.statuses.map(x=>`<option value="${x.id}" ${x.id===v?'selected':''}>${esc(x.name)}</option>`).join('');
+function ruleRow(r,i,n){const enter=r.when==='enter';
+ const sel=(k,html,lbl)=>`<select class="inp" aria-label="${lbl}" onchange="setRule(${i},'${k}',this.value)">${html}</select>`;
+ const cond=enter?sel('from',stOpts(r.from),'Status the task moves to'):`<span>and the task is in</span>${sel('from',stOpts(r.from,'any status'),'Only when the task is in')}`;
+ const act=enter?sel('to',RULE_ACT.map(([k,l])=>`<option value="${k}" ${k===r.to?'selected':''}>${l}</option>`).join(''),'Then'):`<span>move it to</span>${sel('to',stOpts(r.to),'Move the task to')}`;
+ return `<tr class="${r.on?'':'off'}"><td><input type="checkbox" ${r.on?'checked':''} onchange="setRule(${i},'on',this.checked)" aria-label="Rule ${i+1} on"></td>
+  <td><div class="rule-s"><span class="rk">When</span>${sel('when',RULE_EV.map(([k,l])=>`<option value="${k}" ${k===r.when?'selected':''}>${l}</option>`).join(''),'When')}${cond}<span class="rk">then</span>${act}</div></td>
+  <td class="nowrap"><button class="icon" aria-label="Move rule up" onclick="moveRule(${i},-1)" ${i?'':'disabled'}>↑</button><button class="icon" aria-label="Move rule down" onclick="moveRule(${i},1)" ${i<n-1?'':'disabled'}>↓</button></td>
+  <td><button class="btn sm danger" onclick="delRule(${i})">Delete</button></td></tr>`;}
+function autoCard(){const A=S.auto,rs=ruleList();
+ return `<div class="card"><h3>Automations</h3>
+  <div class="muted">Rules move a task between statuses when its timer changes, or run the timer when a task changes status. Only one timer runs at a time. When several rules match, the first one in the list runs; a change made by a rule doesn't set off other rules.</div>
+  ${rs.length?`<table class="stbl rules"><tbody>${rs.map((r,i)=>ruleRow(r,i,rs.length)).join('')}</tbody></table>`:'<div class="muted" style="margin:10px 0">No rules yet. Timers and statuses stay independent.</div>'}
+  <div class="row"><button class="btn" onclick="addRule()">+ Add rule</button></div>
+  <details class="rule-help"><summary>What can rules do?</summary><ul>
+   <li><b>The timer starts or resumes</b>: move the task to a status, e.g. To Do → In Progress.</li>
+   <li><b>The timer is paused</b>: move the task to a status, e.g. In Progress → Paused.</li>
+   <li><b>The timer is stopped</b> (Stop button): move the task to a status, e.g. → In Review.</li>
+   <li><b>You start a timer on another task</b>: the running timer stops; move that task to a status, e.g. → Paused.</li>
+   <li><b>The daily stop ends the timer</b>: move the task to a status, e.g. → Paused.</li>
+   <li><b>The task moves to</b> a status: start, pause or stop its timer, e.g. moving to In Progress starts it.</li>
+   <li>Moving a task to a closed status (like Done) always stops its timer.</li></ul></details>
+  <div class="row stop-row"><label class="chk"><input type="checkbox" ${A.stopOn?'checked':''} onchange="S.auto.stopOn=this.checked;render()">Stop the timer every day at</label>
+   <input type="time" class="inp" aria-label="Daily stop time" value="${A.stopAt||'19:00'}" ${A.stopOn?'':'disabled'} onchange="S.auto.stopAt=this.value||'19:00';scheduleSave()">
+   <span class="muted">Logged time ends at that hour, even if WorkTrack was closed.</span></div></div>`;}
+function setRule(i,k,v){const r=ruleList()[i];if(!r)return;
+ if(k==='when'){const was=r.when==='enter',is=v==='enter';r.when=v;if(was!==is){r.from=is?'':r.from;r.to=is?'start':'';}if(!is&&was)r.from='';}
+ else r[k]=v;render();}
+function addRule(){if(!Array.isArray(S.auto.rules))S.auto.rules=[];S.auto.rules.push({id:uuid().slice(0,8),on:true,when:'start',from:'',to:''});render();}
+function moveRule(i,d){const a=ruleList(),j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];render();}
+function delRule(i){ruleList().splice(i,1);render();}
+/* one-time upgrade of settings saved by older versions: per-task timer map -> one timer, legacy auto -> rules, daily stop off */
+function migrate(s){const msgs=[];if(!s)return msgs;
+ const raw=s.timer;
+ if(raw&&raw.running&&typeof raw.running==='object'){const run=Object.entries(raw.running).map(([k,v])=>[k,+v]).filter(([k,v])=>task(k)&&v>0).sort((a,b)=>b[1]-a[1]);
+  S.timer={taskId:null,running:false,segStart:null,session:0};
+  run.slice(1).forEach(([k,v])=>{S.timer={taskId:k,running:true,segStart:v,session:0};_stop();});
+  if(run[0])S.timer={taskId:run[0][0],running:true,segStart:run[0][1],session:0};
+  if(run.length>1)msgs.push(`Only one timer runs now: kept ${run[0][0]}, logged and stopped ${run.slice(1).map(x=>x[0]).join(', ')}`);}
+ S.statuses.forEach(x=>{delete x.timer;});
+ const au=s.auto||{};
+ if(!Array.isArray(au.rules)){const pz=(S.statuses.find(x=>/^paused$/i.test(x.name))||{}).id,ip=hasSt(au.to)?au.to:'s2',rules=[];
+  if(hasSt(au.from)&&hasSt(au.to))rules.push({id:'r1',on:au.on!==false,when:'start',from:au.from,to:au.to});
+  if(pz){if(hasSt(ip))rules.push({id:'r4',on:false,when:'start',from:pz,to:ip});rules.push({id:'r2',on:false,when:'pause',from:hasSt(ip)?ip:'',to:hasSt(au.pauseTo)?au.pauseTo:pz});rules.push({id:'r3',on:false,when:'daily',from:'',to:hasSt(au.stopTo)?au.stopTo:pz});}
+  S.auto.rules=rules;S.auto.stopOn=false;}
+ ['pauseTo','stopTo'].forEach(k=>delete S.auto[k]);
+ return msgs;}
+
 /* ---------- seed data ---------- */
 function loadDemo(){
- const DEF=[{id:'s1',name:'To Do',color:'#87909e',done:false},{id:'s2',name:'In Progress',color:'#4194f6',done:false},{id:'s3',name:'In Review',color:'#f5a623',done:false},{id:'s4',name:'Blocked',color:'#e5484d',done:false},{id:'s5',name:'Done',color:'#2fb16c',done:true}];
+ const DEF=[{id:'s1',name:'To Do',color:'#87909e',done:false},{id:'s2',name:'In Progress',color:'#4194f6',done:false},{id:'s6',name:'Paused',color:'#f5a623',done:false},{id:'s3',name:'In Review',color:'#f5a623',done:false},{id:'s4',name:'Blocked',color:'#e5484d',done:false},{id:'s5',name:'Done',color:'#2fb16c',done:true}];
  DEF.forEach(d=>{if(!S.statuses.some(x=>x.id===d.id))S.statuses.push(d);});
  ['Website Revamp','Mobile App','Internal Tools','Client – Acme'].forEach(p=>{if(!S.projects.includes(p))S.projects.push(p);});
  const T0=sod(now()),cap=x=>Math.min(x,now()-5*MIN);
@@ -1076,7 +1153,8 @@ async function loadAll(){setSync('loading');
  if(S.timer.taskId&&!by[S.timer.taskId])S.timer={taskId:null,running:false,segStart:null,session:0};
  SY.saved=new Map();for(const [k,v] of snapshot())SY.saved.set(k,JSON.stringify(v.row));
  if(!s)SY.saved.delete('settings:'+SY.user.id);
- SY.lastLoad=now();setSync(s?'saved':'idle');if(!s)scheduleSave();}
+ const mm=migrate(s);if(mm.length)setTimeout(()=>flash(mm.join(' · ')),300);
+ const dirty=!s||diff().n>0;SY.lastLoad=now();setSync(dirty?'idle':'saved');if(dirty)scheduleSave();}
 function showAuth(msg='',isErr=false){$('#auth').style.display='grid';$('#auth-msg').textContent=msg;$('#auth-msg').style.color=isErr?'#e5484d':'#2fb16c';}
 async function doAuth(mode){const email=$('#au-e').value.trim(),password=$('#au-p').value;
  if(!email||password.length<6)return showAuth('Enter your email and a password of at least 6 characters.',true);
@@ -1088,13 +1166,13 @@ async function doAuth(mode){const email=$('#au-e').value.trim(),password=$('#au-
  await onSignedIn(data.session.user);}
 async function onSignedIn(user){SY.user=user;$('#auth').style.display='none';$('#boot').style.display='grid';
  try{await loadAll();}catch(e){console.error(e);$('#boot').innerHTML=`<div class="card" style="max-width:460px"><h3>Couldn't load your data</h3><p class="muted">${esc(e.message||e)}</p><p class="muted">If this says a table doesn't exist, run <b>worktrack-schema.sql</b> in the Supabase SQL Editor first.</p><button class="btn primary" onclick="location.reload()">Retry</button></div>`;return;}
- $('#boot').style.display='none';render();}
+ applyStop();$('#boot').style.display='none';render();}
 async function signOut(){await flush();await sb.auth.signOut();location.reload();}
 function exportJSON(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({exported:new Date().toISOString(),statuses:S.statuses,projects:S.projects,auto:S.auto,tasks:S.tasks},null,2)],{type:'application/json'}));a.download='worktrack-backup-'+today()+'.json';a.click();}
 function deleteAllTasks(){if(S.confirm!=='all'){S.confirm='all';renderSettings();return;}if(S.timer.taskId)_stop();S.tasks=[];S.open=null;S.confirm=null;render();flash('All tasks deleted');}
 setInterval(()=>{if(SY.user&&!SY.saving&&diff().n)flush();},10000);
 document.addEventListener('visibilitychange',async()=>{if(document.visibilityState!=='visible'||!SY.user||SY.saving||now()-SY.lastLoad<30000)return;
- if(diff().n)return flush();try{await loadAll();render();}catch(e){console.error(e);}});
+ if(diff().n)return flush();try{await loadAll();applyStop();render();}catch(e){console.error(e);}});
 window.addEventListener('beforeunload',e=>{if(SY.user&&(SY.saving||diff().n)){flush();e.preventDefault();e.returnValue='';}});
 loadPrefs();
 (async()=>{const {data:{session}}=await sb.auth.getSession();if(session)onSignedIn(session.user);else{$('#boot').style.display='none';showAuth();}
