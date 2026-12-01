@@ -144,6 +144,17 @@ textarea{width:100%;border:1px solid var(--line);border-radius:6px;padding:8px 1
 .act .when{color:var(--mut);font-size:calc(11.5px*var(--fs));white-space:nowrap;margin-left:auto;padding-left:8px}
 .ei{width:8px;height:8px;border-radius:50%;margin-top:5px;flex:none;background:#aab}
 .ei.status{background:#4194f6}.ei.comment_add,.ei.comment_edit{background:var(--acc)}.ei.comment_delete{background:var(--red)}
+.ei.linked{background:#0e9f9a}.ei.unlinked{background:var(--mut)}
+.blk{display:inline-flex;align-items:center;gap:3px;color:var(--red);font-size:calc(11px*var(--fs));font-weight:600;margin-left:6px;white-space:nowrap;vertical-align:1px}
+.kc-m .blk{margin-left:0}
+.rel .rg{margin-bottom:4px}.rel .rg-h{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:calc(12px*var(--fs));font-weight:600;margin:4px 0 2px}
+.rel .rg-h.open{color:var(--red)}.rel .rg-n{font-weight:400;font-variant-numeric:tabular-nums}
+.rel .subs .icon{padding:3px}.rel-empty{padding:2px 0 8px}
+.rp{display:flex;gap:6px;margin-top:4px}.rp .rp-k{flex:none;width:auto}.rp .rp-q{flex:1;min-width:0}
+.rp-l{margin-top:4px;border:1px solid var(--line);border-radius:8px;background:var(--surface);box-shadow:0 6px 18px rgba(0,0,0,.08);padding:4px}.rp-l:empty{display:none}
+.rp-o{display:flex;align-items:center;padding:5px 8px;border-radius:5px;cursor:pointer;white-space:nowrap;min-width:0}
+.rp-o .ttl{overflow:hidden;text-overflow:ellipsis;min-width:0}.rp-o.on{background:var(--hover2)}
+.rp-o .note{margin-left:auto;padding-left:10px;color:var(--mut);font-size:calc(11px*var(--fs))}.rp-e{padding:6px 8px;color:var(--mut)}
 .ei.time{background:var(--green)}.ei.field{background:#f5a623}.ei.created{background:#87909e}
 .badge{background:var(--c);color:#fff;font-weight:700;font-size:calc(10px*var(--fs));text-transform:uppercase;padding:2px 7px;border-radius:4px;white-space:nowrap}
 /* reports */
@@ -363,6 +374,9 @@ const I={
  sub:'<svg viewBox="0 0 24 24" width="12" height="12"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 4v10a4 4 0 0 0 4 4h8M14 14l4 4-4 4"/></svg>',
  cmt:'<svg viewBox="0 0 24 24" width="12" height="12"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 5h16v11H9l-5 4z"/></svg>',
  clock:'<svg viewBox="0 0 24 24" width="12" height="12"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 8v4l3 2"/></svg>',
+ blocked:'<svg viewBox="0 0 24 24" width="12" height="12"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M7 17L17 7"/></svg>',
+ rel:'<svg viewBox="0 0 24 24" width="12" height="12"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
+ arrow:'<svg viewBox="0 0 24 24" width="12" height="12"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>',
  chev:'<svg viewBox="0 0 24 24" width="14" height="14"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></svg>',
  plus:'<svg viewBox="0 0 24 24" width="13" height="13"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>',
  chart:'<svg viewBox="0 0 24 24" width="16" height="16"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
@@ -405,6 +419,22 @@ function entries(t){const a=[...t.time],s=S.timer.running[t.id];if(s)a.push({sta
 const taskMs=t=>entries(t).reduce((s,e)=>s+(e.end-e.start),0);
 const kids=t=>S.tasks.filter(x=>x.parentId===t.id);
 const parentOf=t=>t.parentId?task(t.parentId):null;
+/* Relationships live in the activity log: 'linked' {rel,other} / 'unlinked' {other}, written on both tasks.
+   One relationship per pair; the latest event for the pair wins. rel: link | blocks | blocked_by (as seen from the task it is on). */
+const REL_INV={link:'link',blocks:'blocked_by',blocked_by:'blocks'};
+let _rc={};
+function relAll(){let n=0;S.tasks.forEach(t=>n+=t.activity.length);const k=S.tasks.length+'|'+n;
+ if(_rc.a===S.tasks&&_rc.k===k)return _rc.v;
+ const ids=new Set(S.tasks.map(t=>t.id)),last=new Map(),out=new Map();
+ S.tasks.forEach(t=>t.activity.forEach(e=>{if((e.type!=='linked'&&e.type!=='unlinked')||!e.other||e.other===t.id)return;
+  const key=t.id<e.other?t.id+'|'+e.other:e.other+'|'+t.id,p=last.get(key);if(p&&p.at>e.at)return;
+  const rel=e.type==='linked'?(REL_INV[e.rel]?e.rel:'link'):null;
+  last.set(key,{at:e.at,a:t.id,b:e.other,rel});}));
+ const add=(x,y,rel)=>{if(!out.has(x))out.set(x,[]);out.get(x).push({id:y,rel});};
+ for(const r of last.values())if(r.rel&&ids.has(r.a)&&ids.has(r.b)){add(r.a,r.b,r.rel);add(r.b,r.a,REL_INV[r.rel]);}
+ _rc={a:S.tasks,k,v:out};return out;}
+const relsOf=t=>(t&&relAll().get(t.id))||[];
+const blockersOf=t=>relsOf(t).filter(r=>r.rel==='blocked_by').map(r=>task(r.id)).filter(x=>x&&!isDone(x));
 const rollMs=t=>taskMs(t)+kids(t).reduce((s,k)=>s+taskMs(k),0);
 const msIn=(t,a,b)=>entries(t).reduce((s,e)=>s+Math.max(0,Math.min(e.end,b)-Math.max(e.start,a)),0);
 const todayMs=()=>{const a=sod(now());return S.tasks.reduce((s,t)=>s+msIn(t,a,a+DAY),0);};
@@ -472,9 +502,15 @@ function setParent(id,v){const t=task(id),old=t.parentId;v=v||null;if(old===v)re
  log(t,{type:'field',field:'Parent task',from:old||'',to:v||''});
  if(old)log(task(old),{type:'field',field:'Subtasks',from:'',to:'Removed '+id});
  if(v){const p=task(v);t.project=p.project;log(p,{type:'field',field:'Subtasks',from:'',to:'Added '+id+' '+t.title});}refresh();}
+function addRel(id,other,rel){const a=task(id),b=task(other);if(!a||!b||id===other||!REL_INV[rel])return;
+ const cur=relsOf(a).find(r=>r.id===other);if(cur&&cur.rel===rel)return;
+ const at=now();log(a,{type:'linked',rel,other,title:b.title,at});log(b,{type:'linked',rel:REL_INV[rel],other:id,title:a.title,at});refresh();}
+function delRel(id,other){const at=now(),a=task(id),b=task(other);
+ if(a)log(a,{type:'unlinked',other,title:b?b.title:'',at});if(b)log(b,{type:'unlinked',other:id,title:a?a.title:'',at});refresh();}
 function delTask(id,ev){ev&&ev.stopPropagation();const t=task(id),ks=kids(t);
  if(S.confirm!=='del'+id){S.confirm='del'+id;refresh();setTimeout(()=>{if(S.confirm==='del'+id){S.confirm=null;refresh();}},4000);return;}
  const ids=[id,...ks.map(k=>k.id)],p=parentOf(t);ids.forEach(i=>closeSeg(i));
+ ids.forEach(i=>relsOf(task(i)).forEach(r=>{if(!ids.includes(r.id))log(task(r.id),{type:'unlinked',other:i,title:task(i).title});}));
  S.tasks=S.tasks.filter(x=>!ids.includes(x.id));if(p)log(p,{type:'field',field:'Subtasks',from:'',to:'Deleted '+id+' '+t.title});
  if(ids.includes(S.open)){S.open=null;S.full=false;}S.confirm=null;flash(`Deleted ${id}${ks.length?` and ${ks.length} subtask${ks.length>1?'s':''}`:''}`);render();}
 function addComment(id){const v=(S.draft[id]||'').trim();if(!v)return;const t=task(id);const c={id:uuid(),text:v,at:now(),edited:null};
@@ -497,7 +533,7 @@ function setEntryNote(id,eid,v){task(id).time.find(e=>e.id===eid).note=v;schedul
 /* ---------- navigation ---------- */
 function go(v){S.view=v;render();}
 function goProject(i){S.view='list';S.list.project=S.list.project===S.projects[i]?'':S.projects[i];render();}
-function openTask(id){S.open=id;S.tab='comments';S.editing=null;S.confirm=null;renderDrawer();if($('#listBody'))renderListBody();}
+function openTask(id){if(S.open!==id){RP.q='';RP.i=0;RP.open=false;}S.open=id;S.tab='comments';S.editing=null;S.confirm=null;renderDrawer();if($('#listBody'))renderListBody();}
 function closeTask(){S.open=null;S.full=false;renderDrawer();if($('#listBody'))renderListBody();}
 function render(){renderSidebar();renderTop();renderMain();renderDrawer();scheduleSave();}
 function renderMain(){$('#content').classList.toggle('boardmode',S.view==='list'&&S.list.layout==='board');({list:renderList,reports:renderReports,settings:renderSettings})[S.view]();}
@@ -616,7 +652,7 @@ function rowHTML(t,o={},VC=visCols()){const s=st(t.status),R=S.timer.running,ks=
  const subc=ks.length?`<span class="subc" title="Subtasks closed / total">⑂ ${ks.filter(isDone).length}/${ks.length}</span>`:'';
  const plbl=!o.nested&&t.parentId?`<span class="plbl">↳ ${esc(trunc(parentOf(t).title,30))}</span>`:'';
  const C={
-  title:()=>`<td class="c-title ${o.sub?'subt':''}">${caret}<button class="openbtn first" title="Open task details" onclick="openTask('${t.id}')">${I.expand}</button><span class="sq" style="background:${s.color}"></span><span class="tid lnk" onclick="openTask('${t.id}')" title="Open task">${t.id}</span>${S.editTitle===t.id?`<input class="te" id="te-${t.id}" value="${esc(t.title)}" onkeydown="if(event.key==='Enter')this.blur();if(event.key==='Escape'){S.editTitle=null;renderListBody();}" onblur="commitTitle('${t.id}',this.value)">`:`<span class="ttl ed ${s.done?'done':''}" title="${esc(t.title)} — click to rename" onclick="editTitle(event,'${t.id}')">${esc(t.title)}</span>`}${subc}${plbl}${t.tags.map(g=>`<span class="tag">${esc(g)}</span>`).join('')}${t.comments.length?`<span class="cm">💬 ${t.comments.length}</span>`:''}<button class="openbtn delbtn ${S.confirm==='del'+t.id?'warn':''}" title="Delete task" onclick="delTask('${t.id}',event)">${S.confirm==='del'+t.id?`Delete${ks.length?` + ${ks.length} subtask${ks.length>1?'s':''}`:''}?`:I.trash}</button></td>`,
+  title:()=>`<td class="c-title ${o.sub?'subt':''}">${caret}<button class="openbtn first" title="Open task details" onclick="openTask('${t.id}')">${I.expand}</button><span class="sq" style="background:${s.color}"></span><span class="tid lnk" onclick="openTask('${t.id}')" title="Open task">${t.id}</span>${S.editTitle===t.id?`<input class="te" id="te-${t.id}" value="${esc(t.title)}" onkeydown="if(event.key==='Enter')this.blur();if(event.key==='Escape'){S.editTitle=null;renderListBody();}" onblur="commitTitle('${t.id}',this.value)">`:`<span class="ttl ed ${s.done?'done':''}" title="${esc(t.title)} — click to rename" onclick="editTitle(event,'${t.id}')">${esc(t.title)}</span>`}${subc}${plbl}${t.tags.map(g=>`<span class="tag">${esc(g)}</span>`).join('')}${t.comments.length?`<span class="cm">💬 ${t.comments.length}</span>`:''}${blkTag(t)}<button class="openbtn delbtn ${S.confirm==='del'+t.id?'warn':''}" title="Delete task" onclick="delTask('${t.id}',event)">${S.confirm==='del'+t.id?`Delete${ks.length?` + ${ks.length} subtask${ks.length>1?'s':''}`:''}?`:I.trash}</button></td>`,
   status:()=>`<td>${statusSelect(t)}</td>`,
   priority:()=>`<td>${prioritySelect(t)}</td>`,
   project:()=>`<td class="muted">${esc(t.project)}</td>`,
@@ -663,7 +699,7 @@ const cardCol=t=>{const g=boardGroup();return g==='priority'?t.priority:g==='pro
 function cardHTML(t,o={}){const s=st(t.status),p=pr(t.priority),g=boardGroup(),R=S.timer.running,mine=!!R[t.id],ks=kids(t),nested=S.list.subMode==='nested';
  const roll=nested&&!t.parentId&&ks.length,ms=roll?rollMs(t):taskMs(t),td=today(),dn=s.done,kidRun=roll&&ks.some(k=>R[k.id]);
  const kd=ks.filter(isDone).length,par=!nested&&t.parentId?parentOf(t):null;
- const meta=[
+ const meta=[blkTag(t),
   g!=='priority'&&t.priority!=='none'?`<span class="pf" style="--c:${p.color}" title="${p.name} priority">${I.flag}${p.name}</span>`:'',
   t.due?`<span class="${!dn&&t.due<td?'overdue':!dn&&t.due===td?'duetoday':''}" title="Due ${fmtDate(t.due)}">${I.cal}${fmtDate(t.due)}</span>`:'',
   ks.length?`<span class="${kd===ks.length?'sd':''}" title="${kd} of ${ks.length} subtasks closed">${I.sub}${kd}/${ks.length}</span>`:'',
@@ -715,16 +751,55 @@ function evText(e){const P=id=>{const s=st(id);return `<span class="badge" style
   case 'comment_add':return `commented: “${esc(trunc(e.text))}”`;
   case 'comment_edit':return `edited a comment → “${esc(trunc(e.text))}”`;
   case 'comment_delete':return `deleted a comment: “${esc(trunc(e.text,50))}”`;
-  case 'time':return `${e.manual?'added a manual time entry of':'tracked'} <b>${fmtDur(e.mins*MIN)}</b>`;}return e.type;}
+  case 'time':return `${e.manual?'added a manual time entry of':'tracked'} <b>${fmtDur(e.mins*MIN)}</b>`;
+  case 'linked':case 'unlinked':{const o=task(e.other),nm=esc(trunc(e.title||(o?o.title:''),40)),n=(o?`<a class="lk" onclick="openTask('${esc(o.id)}')">${esc(o.id)}</a>`:`<b>${esc(e.other)}</b>`)+(nm?' '+nm:'');
+   if(e.type==='unlinked')return `removed the relationship with ${n}`;
+   return e.rel==='blocks'?`marked this task as blocking ${n}`:e.rel==='blocked_by'?`marked this task as waiting on ${n}`:`linked ${n}`;}}return e.type;}
+/* relationship picker: one per open drawer, kept outside S so it never lands in saved prefs */
+const RP={k:'link',q:'',i:0,open:false};
+const RP_KINDS=[['link','Related to'],['blocks','Blocks'],['blocked_by','Waiting on'],['parent','Subtask of'],['child','Parent of']];
+function rpKinds(t){const ks=kids(t).length;return RP_KINDS.filter(([k])=>k==='parent'?!ks:k==='child'?!t.parentId:true);}
+function rpCands(t){const q=RP.q.trim().toLowerCase(),k=RP.k,rs=new Map(relsOf(t).map(r=>[r.id,r.rel]));
+ return S.tasks.filter(x=>{if(x.id===t.id)return false;
+  if(k==='parent'&&(x.parentId||x.id===t.parentId))return false;
+  if(k==='child'&&(x.parentId===t.id||kids(x).length))return false;
+  if(REL_INV[k]&&rs.get(x.id)===k)return false;
+  return !q||(x.id+' '+x.title).toLowerCase().includes(q);})
+  .sort((a,b)=>(isDone(a)-isDone(b))||idNum(b.id)-idNum(a.id)).slice(0,7);}
+const RP_NOTE={link:'related',blocks:'blocking',blocked_by:'waiting on'};
+function rpList(){const t=task(S.open),el=$('#rp-l'),inp=$('#rp-q');if(!t||!el)return;
+ if(!RP.open){el.innerHTML='';inp&&inp.setAttribute('aria-expanded','false');return;}
+ const c=rpCands(t),rs=new Map(relsOf(t).map(r=>[r.id,r.rel]));RP.i=Math.max(0,Math.min(RP.i,c.length-1));
+ el.innerHTML=c.length?c.map((x,i)=>{const was=REL_INV[RP.k]&&rs.get(x.id);
+  return `<div class="rp-o ${i===RP.i?'on':''}" role="option" id="rp-o${i}" aria-selected="${i===RP.i}" onmousedown="event.preventDefault();rpPick('${t.id}','${x.id}')" onmousemove="if(RP.i!==${i}){RP.i=${i};rpList();}"><span class="sq" style="background:${st(x.status).color}"></span><span class="tid">${x.id}</span><span class="ttl ${isDone(x)?'done':''}">${esc(x.title)}</span>${was?`<span class="note">now ${RP_NOTE[was]}</span>`:x.parentId?`<span class="note">subtask</span>`:''}</div>`;}).join('')
+  :`<div class="rp-e">${RP.q.trim()?`No tasks match “${esc(RP.q.trim())}”`:'No tasks to pick from'}</div>`;
+ if(inp){inp.setAttribute('aria-expanded','true');inp.setAttribute('aria-activedescendant',c.length?'rp-o'+RP.i:'');}}
+function rpKey(e,tid){const t=task(tid);
+ if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(RP.open||RP.q){RP.q='';RP.open=false;e.target.value='';rpList();}else e.target.blur();return;}
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();RP.open=true;RP.i+=e.key==='ArrowDown'?1:-1;rpList();return;}
+ if(e.key==='Enter'){e.preventDefault();const c=rpCands(t)[RP.i];if(RP.open&&c)rpPick(tid,c.id);}}
+function rpPick(tid,cid){const k=RP.k;RP.q='';RP.i=0;
+ if(k==='parent')setParent(tid,cid);else if(k==='child')setParent(cid,tid);else addRel(tid,cid,k);
+ flash(k==='parent'?`Moved under ${cid}`:k==='child'?`${cid} is now a subtask`:'Relationship added');}
+function relGroups(t){const rs=relsOf(t),G=[['blocked_by','Waiting on',I.blocked],['blocks','Blocking',I.arrow],['link','Related',I.rel]];
+ return G.map(([k,lbl,ic])=>{const xs=rs.filter(r=>r.rel===k).map(r=>task(r.id)).filter(Boolean).sort((a,b)=>(isDone(a)-isDone(b))||idNum(a.id)-idNum(b.id));if(!xs.length)return '';
+  const open=k==='blocked_by'?xs.filter(x=>!isDone(x)).length:0;
+  return `<div class="rg"><div class="rg-h ${open?'open':''}">${ic}${lbl}<span class="rg-n">${open?`${open} open`:xs.length}</span></div>
+  <table class="subs"><tbody>${xs.map(x=>`<tr><td class="nm" onclick="openTask('${x.id}')"><span class="sq" style="background:${st(x.status).color}"></span><span class="tid">${x.id}</span><span class="ttl ${isDone(x)?'done':''}">${esc(x.title)}</span></td><td><span class="badge" style="--c:${st(x.status).color}">${esc(st(x.status).name)}</span></td><td><button class="icon" title="Remove relationship with ${x.id}" aria-label="Remove relationship with ${x.id}" onclick="delRel('${t.id}','${x.id}')">${I.x}</button></td></tr>`).join('')}</tbody></table></div>`;}).join('');}
+function blkTag(t){const b=blockersOf(t);if(!b.length)return '';
+ return `<span class="blk" title="Waiting on ${esc(b.map(x=>x.id+' '+x.title).join(', '))}">${I.blocked}${b.length>1?b.length:'Blocked'}</span>`;}
 const FOC='input,select,textarea,button,a[href]';
 function renderDrawer(){const ae=document.activeElement,inD=ae&&ae.closest&&ae.closest('#drawer'),key=inD&&ae.dataset.f,idx=inD&&!key?[...$('#drawer').querySelectorAll(FOC)].indexOf(ae):-1;
  let a0,a1;try{a0=ae.selectionStart;a1=ae.selectionEnd;}catch(e){}
- _renderDrawer();
+ const was=$('#drawer').dataset.t,sc=[...$('#drawer').querySelectorAll('.d-body,.d-main,.d-side')].map(x=>x.scrollTop);
+ _renderDrawer();$('#drawer').dataset.t=S.open||'';
+ if(S.open&&was===S.open)$('#drawer').querySelectorAll('.d-body,.d-main,.d-side').forEach((x,i)=>{if(sc[i]!=null)x.scrollTop=sc[i];});
  if(key){const el=$(`#drawer [data-f="${key}"]`);if(el){el.focus();try{if(a0!=null)el.setSelectionRange(a0,a1);}catch(e){}}}
  else if(idx>=0){const el=$('#drawer').querySelectorAll(FOC)[idx];el&&el.focus();}}
 function _renderDrawer(){const d=$('#drawer'),ov=$('#overlay');
  if(!S.open){d.classList.remove('open','full');ov.classList.remove('open');d.innerHTML='';return;}
- const t=task(S.open),seg=S.timer.running[t.id],mine=!!seg,ms=taskMs(t),ks=sortArr(kids(t)),par=parentOf(t);
+ const t=task(S.open),seg=S.timer.running[t.id],mine=!!seg,ms=taskMs(t),ks=sortArr(kids(t)),par=parentOf(t),rels=relsOf(t);
+ if(!rpKinds(t).some(([k])=>k===RP.k))RP.k='link';
  d.classList.add('open');d.classList.toggle('full',S.full);ov.classList.add('open');
  const pct=t.estimate?Math.min(100,ms/(t.estimate*HOUR)*100):0;
  const btns=mine?`<button class="btn big" onclick="pauseTimer('${t.id}')">${I.pause} Pause</button>`:`<button class="btn primary big" onclick="startTimer('${t.id}')">${I.play} Start timer</button>`;
@@ -754,7 +829,7 @@ function _renderDrawer(){const d=$('#drawer'),ov=$('#overlay');
    <span class="pl">Start date</span><button class="dbtn" data-dp data-f="dstart" onclick="openDP(event,'${t.id}','start')">📅 ${t.start?fmtDateLong(t.start):'<span class="muted">Empty</span>'}</button>
    <span class="pl">Due date</span><button class="dbtn ${t.due&&t.due<today()&&!isDone(t)?'overdue':''}" data-dp data-f="ddue" onclick="openDP(event,'${t.id}','due')">📅 ${t.due?fmtDateLong(t.due):'<span class="muted">Empty</span>'}</button>
    <span class="pl">Tracked</span><div><b data-tick="task:${t.id}">${fmtDur(ms)}</b>${ks.length?` <span class="muted small">own · <b data-tick="roll:${t.id}">${fmtDur(rollMs(t))}</b> incl. subtasks</span>`:''}</div>
-   <span class="pl">Parent task</span><div class="wide"><select class="inp" data-f="parent" style="flex:1" ${ks.length?'disabled title="This task has subtasks, so it can\'t become a subtask"':''} onchange="setParent('${t.id}',this.value)"><option value="">— None (top-level task) —</option>${S.tasks.filter(x=>!x.parentId&&x.id!==t.id).map(x=>`<option value="${x.id}" ${x.id===t.parentId?'selected':''}>${x.id} · ${esc(x.title)}</option>`).join('')}</select></div>
+   <span class="pl">Parent task</span><div class="wide"><select class="inp" data-f="parent" style="flex:1" ${ks.length?'disabled title="This task has subtasks, so it can\'t become a subtask"':''} onchange="setParent('${t.id}',this.value)"><option value="">— None (top-level task) —</option>${S.tasks.filter(x=>!x.parentId&&x.id!==t.id).map(x=>`<option value="${x.id}" ${x.id===t.parentId?'selected':''}>${x.id} · ${esc(x.title)}</option>`).join('')}</select>${t.parentId?`<button class="btn sm" title="Make ${t.id} a top-level task" onclick="setParent('${t.id}','');flash('${t.id} is now a top-level task')">Move to top level</button>`:''}</div>
    <span class="pl">Created</span><span class="muted">${fmtDT(t.created)}</span>
    <span class="pl">Last updated</span><span class="muted">${fmtDT(t.updated)}</span>
   </div>
@@ -763,6 +838,12 @@ function _renderDrawer(){const d=$('#drawer'),ov=$('#overlay');
    ${ks.length?`<div class="prog"><i style="width:${ks.filter(isDone).length/ks.length*100}%;background:var(--green)"></i></div>
    <table class="subs"><tbody>${ks.map(k=>`<tr><td>${timerBtn(k)}</td><td class="nm" onclick="openTask('${k.id}')"><span class="sq" style="background:${st(k.status).color}"></span><span class="tid">${k.id}</span><span class="ttl ${isDone(k)?'done':''}">${esc(k.title)}</span>${k.comments.length?`<span class="cm">💬 ${k.comments.length}</span>`:''}</td><td>${statusSelect(k)}</td><td>${prioritySelect(k)}</td><td class="${k.due&&k.due<today()&&!isDone(k)?'overdue':'muted'}">${k.due?fmtDate(k.due):''}</td><td data-tick="task:${k.id}" class="muted">${fmtDur(taskMs(k))}</td></tr>`).join('')}</tbody></table>`:''}
    <div class="row"><input id="st-new" data-f="stnew" class="inp" style="flex:1" placeholder="+ Add a subtask and press Enter" onkeydown="if(event.key==='Enter')addSubtask('${t.id}')"><button class="btn" onclick="addSubtask('${t.id}')">Add</button></div></div>`}
+  <div class="sec rel"><div class="sec-h">Relationships${rels.length?` <span class="muted small">${rels.length}</span>`:''}</div>
+   ${rels.length?relGroups(t):`<div class="muted small rel-empty">Link related tasks, or mark what this task blocks and what it's waiting on.</div>`}
+   <div class="rp"><select class="inp rp-k" data-f="rpk" aria-label="Relationship type" onchange="RP.k=this.value;RP.i=0;const q=$('#rp-q');q.focus();RP.open=true;rpList()">${rpKinds(t).map(([k,l])=>`<option value="${k}" ${k===RP.k?'selected':''}>${l}</option>`).join('')}</select>
+    <input class="inp rp-q" id="rp-q" data-f="rpq" value="${esc(RP.q)}" placeholder="Search tasks by ID or name…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="rp-l" aria-expanded="false" aria-label="Task to relate"
+     oninput="RP.q=this.value;RP.i=0;RP.open=true;rpList()" onfocus="RP.open=true;rpList()" onblur="RP.open=false;rpList()" onkeydown="rpKey(event,'${t.id}')"></div>
+   <div id="rp-l" class="rp-l" role="listbox" aria-label="Matching tasks"></div></div>
   <div class="sec timecard"><div class="tc-top"><div><div class="muted small">Total time tracked</div><div class="bigclock" data-tick="clock:${t.id}">${fmtClock(ms)}</div></div><div class="tc-btns">${btns}</div></div>
    <table class="entries"><thead><tr><th>Date</th><th>Time</th><th>Duration</th><th>Note</th><th></th></tr></thead><tbody>${entRows||'<tr><td colspan="5" class="muted">No time tracked yet.</td></tr>'}</tbody></table>
    <div class="manual"><span class="muted small">Add time manually:</span><input type="date" id="me-d" value="${today()}"><input type="time" id="me-a"><span>–</span><input type="time" id="me-b"><input class="inp" id="me-n" placeholder="Note" style="flex:1;min-width:100px"><button class="btn" onclick="addManual('${t.id}')">Add</button></div>
@@ -915,6 +996,9 @@ function loadDemo(){
  k=sub(p1,{title:'FAQ accordion',estimate:1,due:dd(2)},at(11,10,10));
  k=sub(p4,{title:'Permission prompt copy (legal sign-off)',priority:'high',due:dd(1)},at(7,9,10));ss(k,'s4',at(2,16));
  k=sub(p4,{title:'Opt-in screen UI',tags:['ux'],estimate:3},at(7,9,15));ss(k,'s2',at(6,10));tm(k,at(6,10),110,'Screens v1');ss(k,'s3',at(4,15));
+ {const by=s=>S.tasks.find(x=>x.title.startsWith(s)),lk=(a,b,rel,w)=>{if(!a||!b)return;a.activity.push({type:'linked',rel,other:b.id,at:w});b.activity.push({type:'linked',rel:REL_INV[rel],other:a.id,at:w});};
+  lk(by('Homepage hero'),by('Redesign pricing'),'blocked_by',at(3,11));lk(by('Onboarding email'),by('Push notification'),'link',at(2,15));
+  lk(by('Migrate CI'),by('Update dependencies'),'blocks',at(4,10));}
  S.tasks.forEach(t=>{t.activity.forEach(e=>e.id=e.id||uuid());t.activity.sort((a,b)=>a.at-b.at);t.updated=t.activity[t.activity.length-1].at;});
  render();flash('Sample data loaded');}
 
