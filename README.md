@@ -67,6 +67,13 @@ Open **Reminders** in the sidebar, press **R**, or use the Reminders section of 
 
 Add an entry here with every change: the date, what changed for users, and anything stored differently.
 
+### 2026-12-01: `wt` gets the timer, status rules and relationships (`r6-cli-timer`)
+- **Timer:** `wt timer`, `wt timer start <id>`, `pause`, `resume`, `stop` and `stop-at HH:MM|off`, with one timer at a time and the daily stop, as in the app.
+- **Status rules:** `wt status` and the timer commands run the rules from Settings > Automations and print what a rule did. A closed status always stops the timer.
+- **Relationships:** `wt link <id> <other> [--blocks | --waiting-on]` and `wt unlink` write the same activity rows as the task drawer, and `wt show` lists them.
+- **Also new:** `wt search`, `wt edit`, `wt delete`, `wt list --due`, and `--description`, `--start-date`, `--due` and `--url` on `wt add` and `wt edit`.
+- No change to the app or to storage. Tests cover the timer, rule and relationship logic (`npm test` in `cli/`).
+
 ### 2026-12-01: Reminders (`reminders`)
 - New **Reminders** page, bell in the top bar, **R** shortcut, a Reminders section in the task drawer, a bell on list rows and board cards, and quick-switcher actions (*Go to Reminders*, *New reminder*).
 - Reminders fire while WorkTrack is open: desktop notification, chime, a card with Snooze and Done. Repeats, snooze, and reminders that follow a task's due date.
@@ -99,7 +106,7 @@ Add an entry here with every change: the date, what changed for users, and anyth
   - The "Timer runs" status flag is removed.
   - The old `pauseTo` and `stopTo` settings become rules that start turned off, and the daily stop is turned off.
   - A Paused status that already exists is kept.
-- **CLI:** the `wt timer` commands and the rule handling live in the author's local copy of `wt` for now. The `cli/` folder in this repo has no timer commands, so this change doesn't affect it.
+- **CLI:** the `wt timer` commands and the rule handling were added to `cli/` later (`r6-cli-timer`, above).
 
 ### 2026-12-01: Task relationships (PR #4)
 - Related to, Blocks and Waiting on links, set from the task drawer.
