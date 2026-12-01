@@ -67,6 +67,17 @@ Open **Reminders** in the sidebar, press **R**, or use the Reminders section of 
 
 Add an entry here with every change: the date, what changed for users, and anything stored differently.
 
+### 2026-12-01: New look (`r5-new-look`)
+- **Colours:** a neutral base with one ink-blue accent for buttons, selection, filter chips and focus rings, in light and dark. The purple is gone.
+- **Timer colours:** green means a timer is running and amber means it's paused, on the timer bar, the task's row or board card, its tracked time and the row's timer button. Nothing else uses them: due today is now bold text, the unsaved-view dot is blue, the saving dot is grey, the subtask progress bar and Done reminders are blue and grey, and the Resume button is green.
+- **Type:** Fira Sans for text and Fira Code for task IDs, the timer clock, tracked time, time-entry durations and counts, loaded from Google Fonts. If they're blocked, the system fonts are used.
+- **Sidebar:** a light grey tint (dark grey in dark mode) sets it apart from the page.
+- **Logo:** a clock on a dark tile replaces the purple-to-pink diamond. A dot on it shows the timer state (grey, green or amber) in the sidebar, and the tab icon now has a paused state too.
+- **Contrast:** secondary text is darker (5.6:1 in light, 7.3:1 in dark, up from 3.6:1). All text the app colours itself passes 4.5:1 in both themes; priority labels are lightened in dark mode. Status pills use the colours you set in Settings, and some of the defaults (white on In Progress blue, Done green, Paused amber) are still below 4.5:1.
+- **Phones (640px and below):** the sidebar becomes a menu button that slides it over the page. Tapping a link, the backdrop or Esc closes it, and it can't be tabbed into while closed. The timer bar takes its own row, and Pause, Resume and Stop become icon buttons.
+- **Defaults:** priority colours changed for everyone (Urgent red, High orange, Normal ink blue, Low and None grey), since priorities aren't saved. New accounts get a teal In Review status. Existing accounts keep the status colours they set.
+- No storage change.
+
 ### 2026-12-01: Saved views and filter chips (`r3-saved-views`)
 - **View tabs** above the list: All tasks, your saved views, and **+ View**. A view keeps its search, filters, grouping, sort, subtask mode and List/Board choice.
 - Changing an open saved view shows a dot on its tab and **Unsaved changes** with Save and Revert. The ⋯ menu renames, reorders or deletes it (delete asks for a second click).
