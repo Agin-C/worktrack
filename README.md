@@ -51,9 +51,9 @@ New accounts also get a **Paused** status.
 
 ## Reminders
 
-Open **Reminders** in the sidebar, press **R**, or use the Reminders section of a task's detail panel.
+Open **Reminders** in the sidebar or press **R**. For a task, use the **Reminder** field in its detail panel (or press **R** while the panel is open).
 
-- **General or task-linked.** A task reminder with no title of its own shows the task's name.
+- **General or task-linked.** A task has **one live reminder**: setting a new one, from the task panel or the Reminders page, replaces it. A task reminder with no title of its own shows the task's name.
 - **When:** presets (in 30 min, in 1 hour, this evening, tomorrow 9 am, next Monday 9 am) or any date and time. From a task you can also pick *On due date, 9 am* or *1 day before due*; these follow the due date when it moves.
 - **Repeat:** daily, weekdays, weekly or monthly. **Done** on a repeating reminder moves it to the next time.
 - **When it's due:** a desktop notification (once you allow them), a short chime (can be turned off), a card in the corner with Snooze (10 min / 1 h / tomorrow 9 am) and Done, a red count on the bell in the top bar and in the sidebar, and the count in the tab title.
@@ -66,6 +66,11 @@ Open **Reminders** in the sidebar, press **R**, or use the Reminders section of 
 ## Changelog
 
 Add an entry here with every change: the date, what changed for users, and anything stored differently.
+
+### 2026-12-01: One reminder per task, set from the task panel (`task-reminder`)
+- The task drawer's Reminders section is replaced by a **Reminder** field under the dates. It opens a picker with due-date presets, quick times, a custom date and time, repeat and a note, plus Update and Remove. **R** in an open task opens it.
+- A task now has at most one pending reminder. Setting another (from the panel or the Reminders page) replaces it; the Reminders page says so before you save.
+- No change to how reminders are stored.
 
 ### 2026-12-01: Reminders (`reminders`)
 - New **Reminders** page, bell in the top bar, **R** shortcut, a Reminders section in the task drawer, a bell on list rows and board cards, and quick-switcher actions (*Go to Reminders*, *New reminder*).
