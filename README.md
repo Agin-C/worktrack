@@ -52,6 +52,11 @@ New accounts also get a **Paused** status.
 
 Add an entry here with every change: the date, what changed for users, and anything stored differently.
 
+### 2026-12-01: Parent task moved into Relationships (`r1-relationships`)
+- The task drawer no longer has a separate Parent task row. The parent is now the first group under Relationships, **Subtask of**, with **Move to top level** on its row. A task with subtasks shows a **Parent of** line that jumps to its Subtasks section.
+- The relationship type menu now lists Subtask of first, and only offers kinds the task can take.
+- Fixes the Parent task row overlapping Created and Last updated in the properties grid.
+- No storage change. The parent is still `tasks.parent_id`, logged as before.
 ### 2026-12-01: Quick switcher (`r2-quick-switcher`)
 - Press **⌘K** (Mac) or **Ctrl K**, or click the timer bar, to find a task by ID, title, tag or ClickUp link. **Enter** starts its timer and **Shift Enter** opens it.
 - With nothing typed, it lists the timer's task, the tasks you tracked most recently, then recently updated ones, and timer actions.
