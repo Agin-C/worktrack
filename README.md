@@ -7,7 +7,7 @@ A personal task and time tracker in one page (`index.html`). You can browse your
 ## What it does
 
 - **Tasks:** subtasks, priorities, projects, tags, start and due dates, estimates, a description and a URL. Comments and an activity history are kept on each task.
-- **Views:** a list with grouping, sorting, filters and column layouts, and a board you can drag cards across.
+- **Views:** a list with grouping, sorting, filters and column layouts, and a board you can drag cards across. Filters show as chips; save a set of filters, grouping, sort and layout as a named view, shown as a tab and in the sidebar and synced to your account.
 - **Relationships:** link tasks as *Related to*, *Blocks* or *Waiting on*. You can also move a task under a parent or back to the top level. A task waiting on an open task shows a **Blocked** tag.
 - **Timer:**
   - One timer runs at a time, with Start, Pause, Resume and Stop.
@@ -51,9 +51,9 @@ New accounts also get a **Paused** status.
 
 ## Reminders
 
-Open **Reminders** in the sidebar, press **R**, or use the Reminders section of a task's detail panel.
+Open **Reminders** in the sidebar or press **R**. For a task, use the **Reminder** field in its detail panel (or press **R** while the panel is open).
 
-- **General or task-linked.** A task reminder with no title of its own shows the task's name.
+- **General or task-linked.** A task has **one live reminder**: setting a new one, from the task panel or the Reminders page, replaces it. A task reminder with no title of its own shows the task's name.
 - **When:** presets (in 30 min, in 1 hour, this evening, tomorrow 9 am, next Monday 9 am) or any date and time. From a task you can also pick *On due date, 9 am* or *1 day before due*; these follow the due date when it moves.
 - **Repeat:** daily, weekdays, weekly or monthly. **Done** on a repeating reminder moves it to the next time.
 - **When it's due:** a desktop notification (once you allow them), a short chime (can be turned off), a card in the corner with Snooze (10 min / 1 h / tomorrow 9 am) and Done, a red count on the bell in the top bar and in the sidebar, and the count in the tab title.
@@ -73,6 +73,28 @@ Add an entry here with every change: the date, what changed for users, and anyth
 - **Relationships:** `wt link <id> <other> [--blocks | --waiting-on]` and `wt unlink` write the same activity rows as the task drawer, and `wt show` lists them.
 - **Also new:** `wt search`, `wt edit`, `wt delete`, `wt list --due`, and `--description`, `--start-date`, `--due` and `--url` on `wt add` and `wt edit`.
 - No change to the app or to storage. Tests cover the timer, rule and relationship logic (`npm test` in `cli/`).
+### 2026-12-01: New look (`r5-new-look`)
+- **Colours:** a neutral base with one ink-blue accent for buttons, selection, filter chips and focus rings, in light and dark. The purple is gone.
+- **Timer colours:** green means a timer is running and amber means it's paused, on the timer bar, the task's row or board card, its tracked time and the row's timer button. Nothing else uses them: due today is now bold text, the unsaved-view dot is blue, the saving dot is grey, the subtask progress bar and Done reminders are blue and grey, and the Resume button is green.
+- **Type:** Fira Sans for text and Fira Code for task IDs, the timer clock, tracked time, time-entry durations and counts, loaded from Google Fonts. If they're blocked, the system fonts are used.
+- **Sidebar:** a light grey tint (dark grey in dark mode) sets it apart from the page.
+- **Logo:** a clock on a dark tile replaces the purple-to-pink diamond. A dot on it shows the timer state (grey, green or amber) in the sidebar, and the tab icon now has a paused state too.
+- **Contrast:** secondary text is darker (5.6:1 in light, 7.3:1 in dark, up from 3.6:1). All text the app colours itself passes 4.5:1 in both themes; priority labels are lightened in dark mode. Status pills use the colours you set in Settings, and some of the defaults (white on In Progress blue, Done green, Paused amber) are still below 4.5:1.
+- **Phones (640px and below):** the sidebar becomes a menu button that slides it over the page. Tapping a link, the backdrop or Esc closes it, and it can't be tabbed into while closed. The timer bar takes its own row, and Pause, Resume and Stop become icon buttons.
+- **Defaults:** priority colours changed for everyone (Urgent red, High orange, Normal ink blue, Low and None grey), since priorities aren't saved. New accounts get a teal In Review status. Existing accounts keep the status colours they set.
+- No storage change.
+
+### 2026-12-01: Saved views and filter chips (`r3-saved-views`)
+- **View tabs** above the list: All tasks, your saved views, and **+ View**. A view keeps its search, filters, grouping, sort, subtask mode and List/Board choice.
+- Changing an open saved view shows a dot on its tab and **Unsaved changes** with Save and Revert. The ⋯ menu renames, reorders or deletes it (delete asks for a second click).
+- All tasks remembers its own filters while you're in a saved view. On All tasks, **Save as view** appears once a filter is set.
+- **Filter chips** replace the five filter dropdowns and the Show closed checkbox. **+ Filter** adds Status, Priority, Project, Tag, Due date or Hide closed tasks; each chip opens to edit and ✕ removes it.
+- Saved views also appear in the sidebar under **Views**, and in the quick switcher as "Open view: …".
+- **Stored as** `settings.auto.savedViews` = `[{ id, name, state: { q, status, priority, project, tag, due, showDone, group, sorts, subMode, layout } }]`, synced with your account. Older copies of the page and `wt` keep the key when they save. The open view and All tasks' filters are kept per browser in `wt-prefs` (`view`, `allState`).
+### 2026-12-01: One reminder per task, set from the task panel (`task-reminder`)
+- The task drawer's Reminders section is replaced by a **Reminder** field under the dates. It opens a picker with due-date presets, quick times, a custom date and time, repeat and a note, plus Update and Remove. **R** in an open task opens it.
+- A task now has at most one pending reminder. Setting another (from the panel or the Reminders page) replaces it; the Reminders page says so before you save.
+- No change to how reminders are stored.
 
 ### 2026-12-01: Reminders (`reminders`)
 - New **Reminders** page, bell in the top bar, **R** shortcut, a Reminders section in the task drawer, a bell on list rows and board cards, and quick-switcher actions (*Go to Reminders*, *New reminder*).
