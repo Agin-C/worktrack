@@ -67,6 +67,12 @@ Open **Reminders** in the sidebar or press **R**. For a task, use the **Reminder
 
 Add an entry here with every change: the date, what changed for users, and anything stored differently.
 
+### 2026-12-01: `wt` gets the timer, status rules and relationships (`r6-cli-timer`)
+- **Timer:** `wt timer`, `wt timer start <id>`, `pause`, `resume`, `stop` and `stop-at HH:MM|off`, with one timer at a time and the daily stop, as in the app.
+- **Status rules:** `wt status` and the timer commands run the rules from Settings > Automations and print what a rule did. A closed status always stops the timer.
+- **Relationships:** `wt link <id> <other> [--blocks | --waiting-on]` and `wt unlink` write the same activity rows as the task drawer, and `wt show` lists them.
+- **Also new:** `wt search`, `wt edit`, `wt delete`, `wt list --due`, and `--description`, `--start-date`, `--due` and `--url` on `wt add` and `wt edit`.
+- No change to the app or to storage. Tests cover the timer, rule and relationship logic (`npm test` in `cli/`).
 ### 2026-12-01: New look (`r5-new-look`)
 - **Colours:** a neutral base with one ink-blue accent for buttons, selection, filter chips and focus rings, in light and dark. The purple is gone.
 - **Timer colours:** green means a timer is running and amber means it's paused, on the timer bar, the task's row or board card, its tracked time and the row's timer button. Nothing else uses them: due today is now bold text, the unsaved-view dot is blue, the saving dot is grey, the subtask progress bar and Done reminders are blue and grey, and the Resume button is green.
@@ -122,7 +128,7 @@ Add an entry here with every change: the date, what changed for users, and anyth
   - The "Timer runs" status flag is removed.
   - The old `pauseTo` and `stopTo` settings become rules that start turned off, and the daily stop is turned off.
   - A Paused status that already exists is kept.
-- **CLI:** the `wt timer` commands and the rule handling live in the author's local copy of `wt` for now. The `cli/` folder in this repo has no timer commands, so this change doesn't affect it.
+- **CLI:** the `wt timer` commands and the rule handling were added to `cli/` later (`r6-cli-timer`, above).
 
 ### 2026-12-01: Task relationships (PR #4)
 - Related to, Blocks and Waiting on links, set from the task drawer.
