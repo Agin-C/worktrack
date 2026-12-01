@@ -88,7 +88,34 @@ button,input,select,textarea{font:inherit;color:inherit}
 .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px}
 .toolbar select,.toolbar .search,.inp,input[type=date],input[type=time],input[type=number]{border:1px solid var(--line);border-radius:6px;padding:5px 8px;background:var(--surface);outline:none}
 .inp:focus,.search:focus,textarea:focus,input:focus{border-color:var(--acc)}
-.search{width:220px}.sp{flex:1}.chk{display:flex;align-items:center;gap:5px;color:var(--txt2);cursor:pointer}
+.search{width:220px}.sp{flex:1}
+/* view tabs */
+.vbar{display:flex;align-items:flex-end;gap:12px;border-bottom:1px solid var(--line);margin:-4px 0 12px;min-width:0}
+.vtabs{display:flex;align-items:flex-end;gap:2px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}.vtabs::-webkit-scrollbar{display:none}
+.vt{display:inline-flex;align-items:center;gap:7px;border:0;border-bottom:2px solid transparent;background:transparent;padding:8px 12px 9px;color:var(--txt2);cursor:pointer;white-space:nowrap;margin-bottom:-1px}
+.vt:hover{color:var(--txt)}.vt.on{color:var(--txt);font-weight:600;border-bottom-color:var(--acc)}
+.vt .n{font-size:calc(11px*var(--fs));color:var(--mut);font-weight:500;font-variant-numeric:tabular-nums}
+.vt.add{color:var(--mut);gap:5px}.vt.add:hover{color:var(--acc2)}
+.vt:focus-visible,.fx:focus-visible,.fchip summary:focus-visible{outline:2px solid var(--acc);outline-offset:-2px;border-radius:5px}
+.vt-dot{width:6px;height:6px;border-radius:50%;background:#f5a623}
+.vb-in{border:1px solid var(--acc);border-radius:5px;padding:2px 6px;width:calc(150px*var(--fs));background:var(--surface);outline:none;font-weight:500}
+.vb-act{display:flex;align-items:center;gap:6px;padding-bottom:6px;flex:none}
+.vb-dirty{color:var(--mut);font-size:calc(12px*var(--fs));margin-right:2px}
+.vb-more summary.icon{padding:4px 8px;border:0;background:transparent;font-weight:700;letter-spacing:.05em}.vb-more summary::after{content:none}
+.dd-menu .mi{display:flex;width:100%;border:0;background:transparent;text-align:left;padding:6px 8px;border-radius:5px;cursor:pointer;white-space:nowrap;color:var(--txt)}
+.dd-menu .mi:hover{background:var(--hover2)}.dd-menu .mi.on{font-weight:600;color:var(--acc2)}.dd-menu .mi.danger{color:var(--red)}
+/* filter chips */
+.search-w{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:6px;padding:0 8px;background:var(--surface);color:var(--mut)}
+.search-w:focus-within{border-color:var(--acc)}.toolbar .search-w .search{border:0;padding:5px 0;width:calc(190px*var(--fs));background:transparent}
+.fchips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+.fchip{display:inline-flex;align-items:center;border:1px solid var(--ab2);background:var(--at4);border-radius:999px;padding:0 3px 0 0;max-width:100%}
+.fchip .dd{min-width:0}.fchip summary,.fchip .fc-s{border:0!important;background:transparent!important;padding:4px 4px 4px 11px!important;border-radius:999px;color:var(--txt2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.fchip summary::after{content:none}.fchip b{color:var(--txt);font-weight:600}
+.fx{display:grid;place-items:center;width:20px;height:20px;border:0;border-radius:50%;background:transparent;color:var(--mut);cursor:pointer;flex:none}.fx:hover{background:var(--hover);color:var(--txt)}.fx svg{width:11px;height:11px}
+.fadd summary{border-style:dashed!important;border-radius:999px!important;color:var(--mut);display:inline-flex;align-items:center;gap:5px;padding:4px 11px!important}.fadd summary::after{content:none}.fadd summary:hover{color:var(--acc2);border-color:var(--ab)!important}
+.dd.vb-more summary::after,.fchip .dd summary::after,.dd.fadd summary::after{content:none}
+.dd.vb-more summary{display:grid;place-items:center;line-height:1}
+@media (max-width:640px){.vbar{flex-wrap:wrap}.vb-act{width:100%;justify-content:flex-end}.toolbar .search-w{flex:1}.toolbar .search-w .search{width:100%}}.chk{display:flex;align-items:center;gap:5px;color:var(--txt2);cursor:pointer}
 .dd{position:relative}.dd summary{list-style:none;border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer;background:var(--surface);user-select:none}
 .dd summary::-webkit-details-marker{display:none}.dd summary::after{content:" ▾";color:var(--mut)}
 .dd-menu{position:absolute;top:110%;left:0;z-index:20;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.1);padding:6px;min-width:180px}
@@ -415,6 +442,7 @@ const I={
  gear:'<svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>',
  search:'<svg viewBox="0 0 24 24" width="15" height="15"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 16l4.5 4.5"/></svg>',
  bolt:'<svg viewBox="0 0 24 24" width="14" height="14"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></svg>',
+ flt:'<svg viewBox="0 0 24 24" width="14" height="14"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 6h16M7 12h10M10 18h4"/></svg>',
 };
 const MOD=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent)?'⌘':'Ctrl ';
 
@@ -438,7 +466,7 @@ const S={
  auto:{on:true,from:'s1',to:'s2',rules:[{id:'r1',on:true,when:'start',from:'s1',to:'s2'},{id:'r4',on:false,when:'start',from:'s6',to:'s2'},{id:'r2',on:false,when:'pause',from:'s2',to:'s6'},{id:'r3',on:false,when:'daily',from:'',to:'s6'}],stopOn:false,stopAt:'19:00'},
  sbc:false,editTitle:null,views:{__all:{hidden:[]},__widths:{}},theme:'system',fs:1.15,
  view:'list',open:null,full:false,tab:'comments',editing:null,confirm:null,draft:{},
- list:{q:'',status:[],priority:[],project:'',tag:'',due:'',showDone:true,group:'status',sorts:[],subMode:'nested',collapsed:{},layout:'list',kcol:{},kmore:{}},
+ list:{q:'',status:[],priority:[],project:'',tag:'',due:'',showDone:true,group:'status',sorts:[],subMode:'nested',collapsed:{},layout:'list',kcol:{},kmore:{},view:'',allState:{}},
  report:{preset:'7d',from:'',to:'',mode:'task',expanded:{},toStatus:[],
    types:{status:true,comment_add:true,comment_edit:true,comment_delete:true,field:true,time:true,created:true}},
 };
@@ -576,7 +604,7 @@ function setEntryNote(id,eid,v){task(id).time.find(e=>e.id===eid).note=v;schedul
 
 /* ---------- navigation ---------- */
 function go(v){S.view=v;render();}
-function goProject(i){S.view='list';S.list.project=S.list.project===S.projects[i]?'':S.projects[i];savePrefs();render();}
+function goProject(i){S.view='list';const p=S.projects[i],was=!S.list.view&&S.list.project===p;toAllTasks();S.list.project=was?'':p;savePrefs();render();}
 function openTask(id){if(S.open!==id){RP.q='';RP.i=0;RP.open=false;}S.open=id;S.tab='comments';S.editing=null;S.confirm=null;renderDrawer();if($('#listBody'))renderListBody();}
 function closeTask(){S.open=null;S.full=false;renderDrawer();if($('#listBody'))renderListBody();}
 function render(){renderSidebar();renderTop();renderMain();renderDrawer();scheduleSave();}
@@ -586,11 +614,12 @@ function refresh(){scheduleSave();renderSidebar();renderTop();if(S.view==='list'
 /* ---------- sidebar & top bar ---------- */
 function renderSidebar(){const v=S.view;setTimeout(()=>setSync(SY.status,SY.err));document.querySelector('.app').classList.toggle('sbc',S.sbc);
  $('#sb').innerHTML=`<div class="brand"><span class="logo">◆</span><span class="lbl">WorkTrack</span><button class="sb-tg" title="Collapse / expand sidebar" onclick="toggleSB()">${S.sbc?'»':'«'}</button></div>
- <a class="${v==='list'?'on':''}" title="Tasks" onclick="S.list.project='';savePrefs();go('list')">${I.tasks}<span class="lbl">Tasks</span></a>
+ <a class="${v==='list'?'on':''}" title="Tasks" onclick="toAllTasks();S.list.project='';savePrefs();go('list')">${I.tasks}<span class="lbl">Tasks</span></a>
  <a class="${v==='reports'?'on':''}" title="Reports" onclick="go('reports')">${I.chart}<span class="lbl">Reports</span></a>
  <a class="${v==='settings'?'on':''}" title="Settings" onclick="go('settings')">${I.gear}<span class="lbl">Settings</span></a>
  <div class="sb-h">Projects</div>
- ${S.projects.map((p,i)=>`<a class="sub ${v==='list'&&S.list.project===p?'on':''}" onclick="goProject(${i})"><span class="dot"></span>${esc(p)}<span class="cnt">${S.tasks.filter(t=>t.project===p&&!isDone(t)).length}</span></a>`).join('')}
+ ${S.projects.map((p,i)=>`<a class="sub ${v==='list'&&!S.list.view&&S.list.project===p?'on':''}" onclick="goProject(${i})"><span class="dot"></span>${esc(p)}<span class="cnt">${S.tasks.filter(t=>t.project===p&&!isDone(t)).length}</span></a>`).join('')}
+ ${svs().length?`<div class="sb-h">Views</div>${svs().map(x=>`<a class="sub ${v==='list'&&S.list.view===x.id?'on':''}" onclick="S.view='list';selectView('${x.id}')">${I.flt}<span class="lbl">${esc(x.name)}</span><span class="cnt">${countFor(x.state)}</span></a>`).join('')}`:''}
  <div class="sb-foot"><div class="row" style="justify-content:space-between;gap:4px"><div id="sync"></div><button class="sb-tg" title="Switch to ${curTheme()==='dark'?'light':'dark'} mode" onclick="quickTheme()">${curTheme()==='dark'?I.sun:I.moon}</button></div><div class="ft" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(SY.user?SY.user.email:'')}</div><a class="ft" style="padding:4px 0;color:var(--acc2)" onclick="signOut()">Sign out</a></div>`;}
 function renderTop(){updateTab();const tm=S.timer;let h;
  if(tm.taskId){const t=task(tm.taskId),s=st(t.status);
@@ -609,34 +638,101 @@ function renderTop(){updateTab();const tm=S.timer;let h;
 
 /* ---------- list view ---------- */
 const allTags=()=>[...new Set(S.tasks.flatMap(t=>t.tags))].sort();
-function multiDD(key,label,opts){const sel=S.list[key];
- return `<details class="dd"><summary id="dd-${key}">${label}${sel.length?` <b>(${sel.length})</b>`:''}</summary><div class="dd-menu">
- ${opts.map(o=>`<label><input type="checkbox" ${sel.includes(o.v)?'checked':''} onchange="toggleF('${key}','${o.v}',this.checked)"><span class="dot" style="background:${o.c}"></span>${esc(o.l)}</label>`).join('')}</div></details>`;}
+/* ---------- saved views (settings.auto.savedViews, synced) and filter chips ---------- */
+// A view stores these list settings. All tasks keeps its own copy in prefs (allState) while a saved view is open.
+const VIEW_KEYS=['q','status','priority','project','tag','due','showDone','group','sorts','subMode','layout'];
+// Read without writing: an account with no views keeps no savedViews key, so loading never triggers a settings save.
+const svs=()=>Array.isArray(S.auto.savedViews)?S.auto.savedViews:[];
+// Apply fn to every stored list state (saved views and All tasks' copy), e.g. after a project rename.
+function eachState(fn){svs().forEach(x=>x.state&&fn(x.state));if(S.list.allState)fn(S.list.allState);}
+const svOf=id=>svs().find(x=>x.id===id);
+const viewState=(L=S.list)=>JSON.parse(JSON.stringify(Object.fromEntries(VIEW_KEYS.map(k=>[k,L[k]]))));
+const sameState=(a,b)=>JSON.stringify(viewState(a))===JSON.stringify(viewState({...viewState(S.list),...b}));
+const countFor=st=>filtered({...viewState(S.list),...st},1).length;
+function setState(st){const base={q:'',status:[],priority:[],project:'',tag:'',due:'',showDone:true,group:'status',sorts:[],subMode:'nested',layout:S.list.layout};
+ Object.assign(S.list,base,JSON.parse(JSON.stringify(st||{})));}
+function toAllTasks(){if(!S.list.view)return;S.list.view='';setState(S.list.allState);}
+function selectView(id){const L=S.list;if(id===L.view){render();return;}
+ if(!L.view)L.allState=viewState();
+ if(!id){toAllTasks();}else{const x=svOf(id);if(!x)return;L.view=id;setState(x.state);}
+ VB.edit=null;PEND=null;cleanFilters();S.editTitle=null;render();}
+const viewDirty=()=>{const x=S.list.view&&svOf(S.list.view);return !!x&&!sameState(S.list,x.state);};
+const hasFilters=(L=S.list)=>!!(L.q||L.status.length||L.priority.length||L.project||L.tag||L.due||!L.showDone);
+const VB={edit:null,del:null};
+function saveView(){const x=svOf(S.list.view);if(!x)return;x.state=viewState();flash(`Saved “${x.name}”`);render();}
+function revertView(){const x=svOf(S.list.view);if(!x)return;setState(x.state);cleanFilters();render();}
+function newViewName(v){if(VB.edit!=='new')return;v=v.trim();if(!v){VB.edit=null;return renderViewBar();}
+ if(svs().some(x=>x.name.toLowerCase()===v.toLowerCase())){flash(`A view called “${v}” already exists`);return;}
+ const L=S.list;if(!L.view)L.allState=viewState();
+ const x={id:'v'+Date.now().toString(36),name:v.slice(0,40),state:viewState()};S.auto.savedViews=[...svs(),x];L.view=x.id;VB.edit=null;savePrefs();flash(`Saved view “${x.name}”`);render();}
+function renameView(id,v){if(VB.edit!==id)return;const x=svOf(id);v=v.trim();VB.edit=null;if(x&&v&&!svs().some(y=>y!==x&&y.name.toLowerCase()===v.toLowerCase()))x.name=v.slice(0,40);render();}
+function delView(id){if(VB.del!==id){VB.del=id;return renderViewBar();}
+ const i=svs().findIndex(x=>x.id===id);if(i<0)return;const nm=svs()[i].name;svs().splice(i,1);VB.del=null;
+ if(S.list.view===id){S.list.view='';setState(S.list.allState);}savePrefs();flash(`Deleted view “${nm}”`);render();}
+function moveView(id,d){const a=svs(),i=a.findIndex(x=>x.id===id),j=i+d;if(i<0||j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];render();}
+function vbEdit(id){VB.edit=id;VB.del=null;renderViewBar();const el=$('#vb-in');if(el){el.focus();el.select();}}
+function vbKey(e,id){if(e.key==='Enter'){e.preventDefault();id==='new'?newViewName(e.target.value):renameView(id,e.target.value);}
+ if(e.key==='Escape'){e.preventDefault();e.stopPropagation();VB.edit=null;renderViewBar();}}
+function renderViewBar(){const el=$('#vbar');if(!el)return;const L=S.list,bd=L.layout==='board',dirty=viewDirty();
+ const tab=(id,name,st)=>{const on=L.view===id;
+  if(VB.edit===id)return `<span class="vt on"><input id="vb-in" class="vb-in" value="${esc(name)}" maxlength="40" aria-label="View name" onkeydown="vbKey(event,'${id}')" onblur="renameView('${id}',this.value)"></span>`;
+  return `<button class="vt ${on?'on':''}" role="tab" aria-selected="${on}" onclick="selectView('${id}')">${esc(name)}${on&&dirty?'<i class="vt-dot" title="Unsaved changes"></i>':''}<span class="n">${on?filtered(L,1).length:countFor(st)}</span></button>`;};
+ const cur=L.view&&svOf(L.view);
+ el.innerHTML=`<div class="vtabs" role="tablist" aria-label="Views">${tab('','All tasks',L.view?L.allState:null)}${svs().map(x=>tab(x.id,x.name,x.state)).join('')}
+  ${VB.edit==='new'?`<span class="vt on"><input id="vb-in" class="vb-in" placeholder="Name this view" maxlength="40" aria-label="New view name" onkeydown="vbKey(event,'new')" onblur="newViewName(this.value)"></span>`
+   :`<button class="vt add" onclick="vbEdit('new')" title="Save the current filters, grouping and layout as a view">${I.plus} View</button>`}</div>
+  <div class="vb-act">${cur?(dirty?`<span class="vb-dirty">Unsaved changes</span><button class="btn sm primary" onclick="saveView()">Save</button><button class="btn sm" onclick="revertView()">Revert</button>`:'')
+    +`<details class="dd vb-more"><summary class="icon" aria-label="View options" title="View options">⋯</summary><div class="dd-menu" style="right:0;left:auto">
+     <button class="mi" onclick="vbEdit('${cur.id}')">Rename</button><button class="mi" onclick="moveView('${cur.id}',-1)">Move left</button><button class="mi" onclick="moveView('${cur.id}',1)">Move right</button>
+     <button class="mi danger" onclick="event.stopPropagation();delView('${cur.id}')">${VB.del===cur.id?'Click again to delete':'Delete view'}</button></div></details>`
+   :hasFilters()?`<button class="btn sm ghost" onclick="vbEdit('new')">Save as view</button>`:''}
+  <div class="seg2 lay" role="group" aria-label="Layout"><button class="${bd?'':'on'}" aria-pressed="${!bd}" onclick="setLayout('list')">${I.tasks} List</button><button class="${bd?'on':''}" aria-pressed="${bd}" onclick="setLayout('board')">${I.board} Board</button></div></div>`;
+ if(VB.del&&!el.querySelector('.vb-more'))VB.del=null;else if(VB.del){const d=el.querySelector('.vb-more');if(d)d.open=true;}}
+// Filter chips. PEND is a field just picked from + Filter that has no value yet.
+let PEND=null;
+const DUE_OPTS=[['today','Due today'],['tilltoday','Due till today'],['overdue','Overdue'],['week','Due in next 7 days'],['none','No due date']];
+const FIELDS=[['status','Status'],['priority','Priority'],['project','Project'],['tag','Tag'],['due','Due date'],['closed','Closed tasks']];
+const fActive=f=>{const L=S.list;return f==='closed'?!L.showDone:Array.isArray(L[f])?L[f].length>0:!!L[f];};
+function chipVal(f){const L=S.list,nm=(arr,ids)=>ids.map(id=>(arr.find(x=>x.id===id)||{}).name).filter(Boolean);
+ if(f==='status'||f==='priority'){const n=nm(f==='status'?S.statuses:S.priorities,L[f]);return n.length?(n.length>2?`${n.slice(0,2).join(', ')} +${n.length-2}`:n.join(', ')):'any';}
+ if(f==='due')return (DUE_OPTS.find(x=>x[0]===L.due)||[0,'any'])[1];if(f==='closed')return 'hidden';return L[f]||'any';}
+function chipMenu(f){const L=S.list;
+ if(f==='status'||f==='priority')return (f==='status'?S.statuses:S.priorities).map(o=>`<label><input type="checkbox" ${L[f].includes(o.id)?'checked':''} onchange="toggleF('${f}','${o.id}',this.checked)"><span class="dot" style="background:${o.color}"></span>${esc(o.name)}</label>`).join('');
+ const one=(v,l,on)=>`<button class="mi ${on?'on':''}" onclick="setF('${f}',${JSON.stringify(v).replace(/"/g,'&quot;')})">${esc(l)}${on?' ✓':''}</button>`;
+ if(f==='project')return S.projects.map(p=>one(p,p,L.project===p)).join('');
+ if(f==='tag'){const g=allTags();return g.length?g.map(t=>one(t,t,L.tag===t)).join(''):'<div class="muted small" style="padding:6px 8px">No tags on any task yet.</div>';}
+ if(f==='due')return DUE_OPTS.map(([v,l])=>one(v,l,L.due===v)).join('');
+ return '';}
+function chipHTML(f){const lbl=FIELDS.find(x=>x[0]===f)[1],open=PEND===f;
+ if(f==='closed')return `<span class="fchip"><span class="fc-s">${lbl} <b>hidden</b></span><button class="fx" aria-label="Show closed tasks" onclick="clearF('closed')">${I.x}</button></span>`;
+ return `<span class="fchip"><details class="dd" ${open?'open':''} ontoggle="if(!this.open&&PEND==='${f}'){PEND=null;if(!fActive('${f}'))renderFilterChips();}"><summary class="fc-s" id="fc-${f}">${lbl} <b>${esc(chipVal(f))}</b></summary><div class="dd-menu">${chipMenu(f)}</div></details><button class="fx" aria-label="Remove ${lbl} filter" onclick="clearF('${f}')">${I.x}</button></span>`;}
+function renderFilterChips(){const el=$('#fchips');if(!el)return;const act=FIELDS.map(x=>x[0]).filter(f=>fActive(f)||PEND===f),rest=FIELDS.filter(([f])=>!act.includes(f));
+ el.innerHTML=act.map(chipHTML).join('')+(rest.length?`<details class="dd fadd"><summary>${I.plus} Filter</summary><div class="dd-menu">${rest.map(([f,l])=>`<button class="mi" onclick="addF('${f}')">${f==='closed'?'Hide closed tasks':l}</button>`).join('')}</div></details>`:'')
+  +(hasFilters()?`<button class="btn sm ghost" onclick="clearFilters()">Clear</button>`:'');}
+function addF(f){if(f==='closed'){S.list.showDone=false;return filtersChanged();}PEND=f;renderFilterChips();}
+function setF(f,v){S.list[f]=S.list[f]===v?'':v;PEND=null;if(f==='project'){savePrefs();renderList();renderSidebar();return;}filtersChanged();}
+function clearF(f){const L=S.list;if(f==='closed')L.showDone=true;else L[f]=Array.isArray(L[f])?[]:'';if(PEND===f)PEND=null;
+ if(f==='project'){savePrefs();renderList();renderSidebar();return;}filtersChanged();}
+function filtersChanged(){savePrefs();renderFilterChips();renderListBody();}
 function toggleF(k,v,on){const a=S.list[k],i=a.indexOf(v);if(on&&i<0)a.push(v);if(!on&&i>=0)a.splice(i,1);savePrefs();
- $('#dd-'+k).innerHTML=(k==='status'?'Status':'Priority')+(a.length?` <b>(${a.length})</b>`:'');renderListBody();}
-function clearFilters(){Object.assign(S.list,{q:'',status:[],priority:[],project:'',tag:'',due:'',showDone:true});savePrefs();render();}
+ const s=$('#fc-'+k);if(s)s.innerHTML=`${k==='status'?'Status':'Priority'} <b>${esc(chipVal(k))}</b>`;renderListBody();}
+function clearFilters(){Object.assign(S.list,{q:'',status:[],priority:[],project:'',tag:'',due:'',showDone:true});PEND=null;savePrefs();render();}
 // Filters restored from the browser can name a status, priority, project or tag that is gone; drop those so they can't hide every task.
 function cleanFilters(){const L=S.list,has=(a,v)=>a.some(x=>x.id===v);
  L.status=L.status.filter(v=>has(S.statuses,v));L.priority=L.priority.filter(v=>has(S.priorities,v));
- if(L.project&&!S.projects.includes(L.project))L.project='';if(L.tag&&!allTags().includes(L.tag))L.tag='';savePrefs();}
+ if(L.project&&!S.projects.includes(L.project))L.project='';if(L.tag&&!allTags().includes(L.tag))L.tag='';
+ if(L.view&&!svOf(L.view)){L.view='';setState(L.allState);}savePrefs();}
 function renderList(){const L=S.list,bd=L.layout==='board';
- $('#content').innerHTML=`<div class="toolbar">
-  <div class="seg2 lay" role="group" aria-label="Layout"><button class="${bd?'':'on'}" aria-pressed="${!bd}" onclick="setLayout('list')">${I.tasks} List</button><button class="${bd?'on':''}" aria-pressed="${bd}" onclick="setLayout('board')">${I.board} Board</button></div>
-  <input class="search" placeholder="Search tasks, IDs, tags…" value="${esc(L.q)}" oninput="S.list.q=this.value;savePrefs();renderListBody()">
-  ${multiDD('status','Status',S.statuses.map(s=>({v:s.id,l:s.name,c:s.color})))}
-  ${multiDD('priority','Priority',S.priorities.map(p=>({v:p.id,l:p.name,c:p.color})))}
-  <select onchange="S.list.project=this.value;savePrefs();renderList();renderSidebar()"><option value="">All projects</option>${S.projects.map(p=>`<option ${L.project===p?'selected':''}>${esc(p)}</option>`).join('')}</select>
-  <select onchange="S.list.tag=this.value;savePrefs();renderListBody()"><option value="">All tags</option>${allTags().map(g=>`<option ${L.tag===g?'selected':''}>${esc(g)}</option>`).join('')}</select>
-  <select onchange="S.list.due=this.value;savePrefs();renderListBody()">${[['','Any due date'],['today','Due today'],['tilltoday','Due till today (incl. today)'],['overdue','Overdue'],['week','Due in next 7 days'],['none','No due date']].map(([v,l])=>`<option value="${v}" ${L.due===v?'selected':''}>${l}</option>`).join('')}</select>
-  <label class="chk"><input type="checkbox" ${L.showDone?'checked':''} onchange="S.list.showDone=this.checked;savePrefs();renderListBody()">Show closed</label>
+ $('#content').innerHTML=`<div class="vbar" id="vbar"></div><div class="toolbar">
+  <label class="search-w">${I.search}<input class="search" placeholder="Search tasks, IDs, tags…" aria-label="Search tasks" value="${esc(L.q)}" oninput="S.list.q=this.value;savePrefs();renderListBody()"></label>
+  <div class="fchips" id="fchips"></div>
   <span class="sp"></span>
   <label class="chk">Subtasks <select onchange="S.list.subMode=this.value;savePrefs();renderListBody()">${[['nested','Nested'],['flat','As separate rows']].map(([v,l])=>`<option value="${v}" ${L.subMode===v?'selected':''}>${l}</option>`).join('')}</select></label>
   <label class="chk">${bd?'Columns by':'Group by'} <select onchange="S.list.group=this.value;savePrefs();renderListBody()">${[['status','Status'],['priority','Priority'],['project','Project'],...(bd?[]:[['none','None']])].map(([v,l])=>`<option value="${v}" ${(bd?boardGroup():L.group)===v?'selected':''}>${l}</option>`).join('')}</select></label>
   ${bd?'':colsDD()}
-  <button class="btn ghost" onclick="clearFilters()">Clear</button>
   <button class="btn primary" onclick="newTask()" title="Shortcut: T">+ New task <kbd>T</kbd></button></div><div id="listBody"></div>`;
- renderListBody();}
-function filtered(){const L=S.list,q=L.q.toLowerCase(),td=today(),wk=dstr(now()+7*DAY);
+ renderFilterChips();renderListBody();}
+function filtered(L=S.list,noSort){const q=(L.q||'').toLowerCase(),td=today(),wk=dstr(now()+7*DAY);
  const arr=S.tasks.filter(t=>{
   if(q&&!(t.id+' '+t.title+' '+t.desc+' '+t.tags.join(' ')+' '+t.url).toLowerCase().includes(q))return false;
   if(L.status.length&&!L.status.includes(t.status))return false;
@@ -649,7 +745,7 @@ function filtered(){const L=S.list,q=L.q.toLowerCase(),td=today(),wk=dstr(now()+
   if(L.due==='week'&&!(t.due&&t.due>=td&&t.due<=wk))return false;
   if(L.due==='none'&&t.due)return false;
   if(!L.showDone&&isDone(t))return false;return true;});
- return sortArr(arr);}
+ return noSort?arr:sortArr(arr);}
 function sortArr(arr){const L=S.list,sorts=L.sorts.length?L.sorts:[{k:'updated',dir:-1}];
  const val=(t,k)=>{switch(k){case 'status':return S.statuses.findIndex(s=>s.id===t.status);case 'priority':return t.priority==='none'?null:-pr(t.priority).rank;
   case 'tracked':return L.subMode==='nested'?rollMs(t):taskMs(t);case 'start':case 'due':return t[k]||null;
@@ -703,7 +799,7 @@ function rowHTML(t,o={},VC=visCols()){const s=st(t.status),tm=S.timer,ks=kids(t)
   url:()=>`<td>${t.url?`<a class="urlic" href="${esc(t.url)}" target="_blank" rel="noopener" title="${esc(t.url)}">${I.link}</a>`:''}</td>`,
   updated:()=>`<td class="muted" title="${fmtDT(t.updated)}">${rel(t.updated)}</td>`};
  return `<tr class="${S.open===t.id?'sel':''} ${mine?'tracking':''} ${o.sub?'subrow':''} ${o.ctx?'ctx':''}"><td class="c-timer">${timerBtn(t)}</td>${VC.map(([k])=>C[k]()).join('')}</tr>`;}
-function renderListBody(){if(S.list.layout==='board')return renderBoard();const L=S.list,match=filtered(),nested=L.subMode==='nested';let arr=match,mset=new Set(match.map(t=>t.id));
+function renderListBody(){if(!VB.edit)renderViewBar();if(S.list.layout==='board')return renderBoard();const L=S.list,match=filtered(),nested=L.subMode==='nested';let arr=match,mset=new Set(match.map(t=>t.id));
  if(nested){const ids=new Set();match.forEach(t=>ids.add(t.parentId||t.id));arr=sortArr(S.tasks.filter(t=>ids.has(t.id)));}
  const rows=(items,VC)=>items.map(t=>{if(!nested)return rowHTML(t,{},VC);
   const ks=sortArr(kids(t).filter(k=>mset.has(k.id)));
@@ -972,8 +1068,8 @@ function moveStatus(i,d){const a=S.statuses,j=i+d;[a[i],a[j]]=[a[j],a[i]];render
 function addStatus(){const n=$('#ns-name').value.trim();if(!n)return flash('Enter a status name');S.statuses.push({id:nid('s'),name:n,color:$('#ns-color').value,done:false});render();flash('Status added');}
 function delStatus(i){const s=S.statuses[i];if(S.statuses.length<2)return;if(S.confirm!=='st'+s.id){S.confirm='st'+s.id;renderSettings();return;}
  const fb=S.statuses.find(x=>x.id!==s.id);S.tasks.filter(t=>t.status===s.id).forEach(t=>{log(t,{type:'status',from:s.id,to:fb.id});t.status=fb.id;});
- S.statuses.splice(i,1);S.list.status=S.list.status.filter(x=>x!==s.id);savePrefs();S.confirm=null;render();}
-function renameProject(i,v){v=v.trim();if(!v)return render();const o=S.projects[i];S.projects[i]=v;if(S.views[o]){S.views[v]=S.views[o];delete S.views[o];}S.tasks.forEach(t=>{if(t.project===o)t.project=v;});if(S.list.project===o){S.list.project=v;savePrefs();}render();}
+ S.statuses.splice(i,1);S.list.status=S.list.status.filter(x=>x!==s.id);eachState(x=>{if(Array.isArray(x.status))x.status=x.status.filter(y=>y!==s.id);});savePrefs();S.confirm=null;render();}
+function renameProject(i,v){v=v.trim();if(!v)return render();const o=S.projects[i];S.projects[i]=v;if(S.views[o]){S.views[v]=S.views[o];delete S.views[o];}S.tasks.forEach(t=>{if(t.project===o)t.project=v;});if(S.list.project===o){S.list.project=v;savePrefs();}eachState(x=>{if(x.project===o)x.project=v;});savePrefs();render();}
 function addProject(){const v=$('#np').value.trim();if(!v)return;S.projects.push(v);render();}
 function renderSettings(){
  $('#content').innerHTML=`<div class="settings">
@@ -989,7 +1085,7 @@ function renderSettings(){
   <div class="row" style="margin-bottom:10px"><span style="width:90px">Theme</span><div class="seg2">${[['system','System'],['light','Light'],['dark','Dark']].map(([v,l])=>`<button class="${S.theme===v?'on':''}" onclick="setTheme('${v}')">${l}</button>`).join('')}</div></div>
   <div class="row"><span style="width:90px">Text size</span><div class="seg2">${[[1,'Compact'],[1.15,'Large'],[1.3,'Larger'],[1.45,'Huge']].map(([v,l])=>`<button class="${S.fs===v?'on':''}" onclick="setFS(${v})">${l}</button>`).join('')}</div></div></div>
  ${autoCard()}
- <div class="card"><h3>Projects / Lists</h3><table class="stbl"><tbody>${S.projects.map((p,i)=>{const n=S.tasks.filter(t=>t.project===p).length;return `<tr><td style="width:60%"><input class="inp" style="width:100%" value="${esc(p)}" onchange="renameProject(${i},this.value)"></td><td class="muted">${n} tasks</td><td>${n?'':`<button class="btn sm danger" onclick="S.projects.splice(${i},1);cleanFilters();render()">Delete</button>`}</td></tr>`;}).join('')}</tbody></table>
+ <div class="card"><h3>Projects / Lists</h3><table class="stbl"><tbody>${S.projects.map((p,i)=>{const n=S.tasks.filter(t=>t.project===p).length;return `<tr><td style="width:60%"><input class="inp" style="width:100%" value="${esc(p)}" onchange="renameProject(${i},this.value)"></td><td class="muted">${n} tasks</td><td>${n?'':`<button class="btn sm danger" onclick="const gone=S.projects.splice(${i},1)[0];eachState(x=>{if(x.project===gone)x.project='';});cleanFilters();render()">Delete</button>`}</td></tr>`;}).join('')}</tbody></table>
   <div class="row"><input id="np" class="inp" placeholder="New project"><button class="btn primary" onclick="addProject()">+ Add project</button></div></div>
  <div class="card"><h3>Data & account</h3><div class="muted" style="margin-bottom:8px">Signed in as <b>${esc(SY.user?SY.user.email:'')}</b>. Everything saves automatically to your Supabase database.</div>
   <div class="row"><button class="btn" onclick="exportJSON()">⬇ Export JSON backup</button><button class="btn ${S.confirm==='all'?'primary':'danger'}" onclick="deleteAllTasks()">${S.confirm==='all'?'Click again to delete all '+S.tasks.length+' tasks':'Delete all tasks'}</button><button class="btn" onclick="signOut()">Sign out</button></div></div>
@@ -1092,7 +1188,7 @@ function loadDemo(){
  S.tasks.forEach(t=>{t.activity.forEach(e=>e.id=e.id||uuid());t.activity.sort((a,b)=>a.at-b.at);t.updated=t.activity[t.activity.length-1].at;});
  render();flash('Sample data loaded');}
 
-document.addEventListener('click',e=>{document.querySelectorAll('details.dd[open]').forEach(d=>{if(!d.contains(e.target))d.open=false;});});
+document.addEventListener('click',e=>{if(!document.contains(e.target))return;/* the click re-rendered its menu (e.g. + Filter): leave the new one open */document.querySelectorAll('details.dd[open]').forEach(d=>{if(!d.contains(e.target))d.open=false;});});
 /* ---------- quick switcher (Cmd/Ctrl+K): find a task and start its timer, or run an action ---------- */
 const QK={q:'',i:0,ret:null};
 const qkReady=()=>SY.user&&$('#auth').style.display!=='grid';
@@ -1110,7 +1206,7 @@ function qkActions(){const tm=S.timer,cur=tm.taskId&&task(tm.taskId),A=[];
  if(cur&&!tm.running)A.push({ic:I.play,l:'Resume the timer',s:cur.id,run:()=>resumeTimer()});
  if(cur)A.push({ic:I.stop,l:'Stop the timer',s:cur.id,run:()=>stopTimer()});
  A.push({ic:I.plus,l:'New task',run:()=>{if(S.view!=='list'){S.view='list';render();}newTask();}},
-  {ic:I.tasks,l:'Go to Tasks',run:()=>go('list')},{ic:I.chart,l:'Go to Reports',run:()=>go('reports')},{ic:I.gear,l:'Go to Settings',run:()=>go('settings')},
+  {ic:I.tasks,l:'Go to Tasks',run:()=>go('list')},...svs().map(x=>({ic:I.flt,l:'Open view: '+x.name,run:()=>{S.view='list';selectView(x.id);}})),{ic:I.chart,l:'Go to Reports',run:()=>go('reports')},{ic:I.gear,l:'Go to Settings',run:()=>go('settings')},
   {ic:curTheme()==='dark'?I.sun:I.moon,l:curTheme()==='dark'?'Switch to light mode':'Switch to dark mode',run:()=>quickTheme()});
  return A;}
 // Results as [{h:section}, {t:task} | {a:action}, ...]. Empty query: the timer's task, recently tracked, recently updated, then timer actions.
@@ -1195,7 +1291,7 @@ function editTitle(ev,id){ev.stopPropagation();S.editTitle=id;renderListBody();c
 function commitTitle(id,v){if(S.editTitle!==id)return;S.editTitle=null;const t=task(id);if(v.trim()&&v.trim()!==t.title)setField(id,'title',v);else renderListBody();}
 /* ---------- prefs (per browser) ---------- */
 // Per-browser view preferences, filters included. Filters are checked against the loaded data by cleanFilters().
-const PREF_KEYS=['sorts','group','subMode','showDone','layout','kcol','q','status','priority','project','tag','due'];
+const PREF_KEYS=['sorts','group','subMode','showDone','layout','kcol','q','status','priority','project','tag','due','view','allState'];
 function savePrefs(){try{const p={sbc:S.sbc,theme:S.theme,fs:S.fs};PREF_KEYS.forEach(k=>p[k]=S.list[k]);localStorage.setItem('wt-prefs',JSON.stringify(p));}catch(e){}}
 function loadPrefs(){try{const p=JSON.parse(localStorage.getItem('wt-prefs')||'{}'),d=S.list;if(p.sbc!=null)S.sbc=p.sbc;if(p.theme)S.theme=p.theme;if(p.fs)S.fs=p.fs;
  PREF_KEYS.forEach(k=>{if(p[k]!=null&&Array.isArray(p[k])===Array.isArray(d[k])&&typeof p[k]===typeof d[k])S.list[k]=p[k];});}catch(e){}applyAppearance();}
