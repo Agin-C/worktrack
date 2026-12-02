@@ -220,24 +220,90 @@ textarea{width:100%;border:1px solid var(--line);border-radius:6px;padding:8px 1
 /* reports */
 .card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
 .card h3{margin:0 0 4px;font-size:calc(14px*var(--fs))}
-.rf{display:grid;grid-template-columns:130px 1fr;gap:10px 14px;align-items:start}
-.rf>label{color:var(--mut);font-size:calc(12px*var(--fs));padding-top:5px}
-.rf .opts{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
 .chip{border:1px solid var(--line);border-radius:14px;padding:3px 10px;cursor:pointer;background:var(--surface);display:inline-flex;align-items:center;gap:6px;font-size:calc(12px*var(--fs))}
 .chip.on{border-color:var(--c,var(--acc));background:color-mix(in srgb,var(--c,var(--acc)) 14%,var(--surface));font-weight:600}
 .chip:disabled{opacity:.4;cursor:default}
-.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:14px}
-.kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
-.kpi .v{font-size:calc(22px*var(--fs));font-weight:700}.kpi .l{color:var(--mut);font-size:calc(12px*var(--fs))}
-.chart{display:flex;gap:4px;align-items:flex-end;padding-top:6px}
-.bar-w{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center}
-.bar-area{height:110px;width:100%;display:flex;align-items:flex-end;justify-content:center}
-.bar{width:70%;max-width:34px;background:var(--acc);border-radius:4px 4px 0 0;min-height:1px}
-.bar-v{font-size:calc(10.5px*var(--fs));color:var(--mut);height:14px}.bar-l{font-size:calc(10px*var(--fs));color:var(--mut);margin-top:4px;white-space:nowrap}
 .ch{display:inline-block;font-size:calc(11px*var(--fs));border-radius:4px;padding:1px 7px;margin:1px 4px 1px 0;background:var(--chip);color:var(--txt2)}
 .ch.done{background:var(--dn-bg);color:var(--dn-tx);font-weight:600}
+.ch.done{display:inline-flex;align-items:center;gap:4px}
+.rep{display:flex;flex-direction:column;gap:14px;max-width:1240px}
+.rep-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.rep-presets{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 auto;min-width:0}
+.rep-pre{border:1px solid var(--line);background:var(--surface);color:var(--txt2);border-radius:999px;padding:5px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.rep-pre:hover{background:var(--hover2);color:var(--txt)}
+.rep-pre[aria-pressed=true]{background:var(--at1);border-color:var(--ab);color:var(--acc2);font-weight:600}
+.rep-pre.cust[aria-expanded=true]{border-color:var(--ab)}
+.rep-period{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rep-period select{border:1px solid var(--line);border-radius:6px;padding:5px 8px;background:var(--surface);outline:none}
+.rep-step{border:1px solid var(--line);background:var(--surface);border-radius:6px;width:30px;height:30px;display:inline-grid;place-items:center;cursor:pointer;color:var(--txt2)}
+.rep-step:hover:not(:disabled){background:var(--hover2);color:var(--txt)}.rep-step:disabled{opacity:.35;cursor:default}
+.rep-step.nx svg{transform:rotate(180deg)}
+.rep-range{color:var(--mut);font-size:calc(12px*var(--fs));white-space:nowrap}
+.rep-cust{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px 28px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.rep-cust fieldset{border:0;margin:0;padding:0;min-width:0}
+.rep-cust legend{font-weight:600;padding:0;margin-bottom:8px}
+.rep-cust .opts{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.rep-cust .hint{color:var(--mut);font-size:calc(12px*var(--fs));margin-top:8px}
+.rep-sum{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.rep-lead{padding:16px 18px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:14px}
+.rep-k{color:var(--mut);font-size:calc(12px*var(--fs))}
+.rep-big{font-size:calc(30px*var(--fs));font-weight:600;line-height:1.1;letter-spacing:-.02em;margin-top:2px}
+.rep-sub{color:var(--txt2);font-size:calc(12px*var(--fs));margin-top:4px}
+.rep-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;margin:0;padding-top:14px;border-top:1px solid var(--line2)}
+.rep-stats div{min-width:0}.rep-stats dt{color:var(--mut);font-size:calc(11.5px*var(--fs))}
+.rep-stats dd{margin:2px 0 0;font-size:calc(17px*var(--fs));font-weight:600}
+.rep-chart{padding:14px 26px 12px 18px;min-width:0;display:flex;flex-direction:column}
+.rep-ch-h{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}.rep-ch-h h3{margin:0;font-size:calc(13px*var(--fs))}
+.rep-ch-h .rep-k{margin-left:auto}
+.rep-plot{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 8px;flex:1}
+.rep-y{display:flex;flex-direction:column;justify-content:space-between;height:140px;font-size:calc(10.5px*var(--fs));color:var(--mut);text-align:right;transform:translateY(-.5em)}
+.rep-bars{position:relative;height:140px;display:flex;align-items:flex-end;gap:3px;background:linear-gradient(var(--line2),var(--line2)) 0 0/100% 1px no-repeat,linear-gradient(var(--line2),var(--line2)) 0 50%/100% 1px no-repeat;border-bottom:1px solid var(--line)}
+.rep-b{flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;justify-content:center;position:relative}
+.rep-b i{display:block;width:72%;max-width:30px;min-height:0;background:var(--acc);border-radius:3px 3px 0 0;opacity:.85}
+.rep-b:hover i{opacity:1}.rep-b.today i{opacity:1}
+.rep-b.zero i{height:2px!important;background:var(--line);border-radius:0}
+.rep-b .v{position:absolute;bottom:calc(var(--h) + 3px);font-size:calc(10px*var(--fs));color:var(--mut);white-space:nowrap}
+.rep-x{display:flex;gap:3px;grid-column:2;margin-top:5px}
+.rep-x span{flex:1;min-width:0;text-align:center;font-size:calc(10px*var(--fs));color:var(--mut);white-space:nowrap;overflow:visible}
+.rep-x span.today{color:var(--txt);font-weight:600}
+.rep-res-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rep-res-h h2{margin:0;font-size:calc(15px*var(--fs));font-weight:600;margin-right:auto}
+.rep-res-h h2 span{color:var(--mut);font-weight:400;font-size:calc(12.5px*var(--fs))}
+.rep-tbl td{vertical-align:top;padding-top:9px;padding-bottom:9px}
+.rep-tbl .c-tg{width:34px;padding-right:0}
+.rep-tg{transition:transform .15s ease-out}.rep-tg svg{transform:rotate(180deg)}.rep-tg[aria-expanded=true] svg{transform:rotate(-90deg)}
+.rep-tbl .c-task{white-space:normal;min-width:220px}
+.rep-tbl .c-task .meta{color:var(--mut);font-size:calc(12px*var(--fs));margin-top:2px}
+.rep-tbl .c-task .tid{color:var(--mut);font-size:calc(11.5px*var(--fs));margin-right:6px}
+.rep-tbl .c-what{white-space:normal;min-width:200px}
+.rep-tbl .c-time{text-align:right;font-weight:600}.rep-tbl th.r{text-align:right}
+.rep-tbl .c-last{color:var(--mut)}
+.rep-tbl tr.det td{background:var(--subtle);white-space:normal;padding-top:4px}
+.rep-tbl tr.det .act:last-child{border-bottom:0}
+.rep-tbl tbody tr.det{cursor:default}.rep-tbl tbody tr.det:hover{background:var(--subtle)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .rt-ev{padding:4px 0 4px 44px;font-size:calc(12.5px*var(--fs));color:var(--txt2)}
-.tl-day{font-weight:700;margin:14px 0 4px}
+.tl-day{display:flex;align-items:baseline;gap:10px;font-weight:600;margin:16px 0 6px}.tl-day:first-child{margin-top:0}
+.tl-day span{color:var(--mut);font-weight:400;font-size:calc(12px*var(--fs))}
+.rep-empty{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:40px 16px;color:var(--mut);background:var(--surface);border:1px dashed var(--line);border-radius:10px}
+.rep-empty b{color:var(--txt);font-weight:600}.rep-empty .row{justify-content:center}
+@media (max-width:900px){.rep-sum{grid-template-columns:1fr}.rep-lead{border-right:0;border-bottom:1px solid var(--line)}.rep-stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:1180px){.rep-tbl .c-last,.rep-tbl th.c-last{display:none}}
+@media (max-width:640px){.rep-stats{grid-template-columns:1fr 1fr}.rep-period{width:100%}.rep-period select{flex:1 1 140px;min-width:0}.rep-range{flex-basis:100%;order:5}.rep-period input[type=date]{flex:1 1 40%;min-width:0}.rep-ch-h{flex-direction:column;gap:2px}.rep-ch-h .rep-k{margin-left:0}}
+@media (max-width:900px){
+ .rep-tbl thead{display:none}.rep-tbl,.rep-tbl tbody{display:block}
+ .rep-tbl tr{display:grid;grid-template-columns:30px minmax(0,1fr) auto;border-bottom:1px solid var(--line2)}
+ .rep-tbl td{border:0;padding:4px 8px}.rep-tbl .c-tg{grid-row:1/4;padding:8px 0 0 4px}
+ .rep-tbl .c-task{min-width:0;padding-top:9px;grid-column:2;grid-row:1}.rep-tbl .c-time{padding-top:9px;grid-column:3;grid-row:1}
+ .rep-tbl .c-st,.rep-tbl .c-what{grid-column:2/4;min-width:0}.rep-tbl .c-st{grid-row:2}.rep-tbl .c-what{grid-row:3}.rep-tbl .c-what{padding-bottom:10px}.rep-tbl .c-last{display:none}
+ .rep-tbl tr.det{display:block}.rep-tbl tr.det td{display:block}.rep-tbl tr.det td:first-child{display:none}}
+@media (prefers-reduced-motion:reduce){.rep-tg{transition:none}}
+/* saved views: delete from the sidebar */
+.sb a.sub .sb-x{display:none;margin-left:auto;border:0;background:transparent;color:var(--mut);border-radius:4px;padding:2px 4px;cursor:pointer;font:inherit;font-size:calc(11px*var(--fs));line-height:1}
+.sb a.sub:hover .sb-x,.sb a.sub .sb-x:focus-visible,.sb a.sub .sb-x.warn{display:inline-grid;place-items:center}
+.sb a.sub:hover .sb-x+.cnt,.sb a.sub .sb-x:focus-visible+.cnt,.sb a.sub .sb-x.warn+.cnt{display:none}
+.sb a.sub .sb-x:hover{color:var(--red);background:var(--sbh)}
+.sb a.sub .sb-x.warn{background:var(--red);color:var(--surface);font-weight:600;padding:2px 6px}
 .tl-ev{display:flex;gap:10px;padding:6px 10px;background:var(--surface);border:1px solid var(--line);border-radius:6px;margin-bottom:4px;align-items:flex-start}
 .tl-ev .t{color:var(--mut);font-family:var(--mono);font-size:calc(12px*var(--fs));padding-top:1px}
 a.lk{color:var(--acc2);cursor:pointer;font-weight:600;text-decoration:none}a.lk:hover{text-decoration:underline}
@@ -508,6 +574,9 @@ const I={
  arrow:'<svg viewBox="0 0 24 24" width="12" height="12"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>',
  chev:'<svg viewBox="0 0 24 24" width="14" height="14"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></svg>',
  plus:'<svg viewBox="0 0 24 24" width="13" height="13"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>',
+ check:'<svg viewBox="0 0 24 24" width="12" height="12"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ dl:'<svg viewBox="0 0 24 24" width="14" height="14"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
+ sliders:'<svg viewBox="0 0 24 24" width="14" height="14"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
  chart:'<svg viewBox="0 0 24 24" width="16" height="16"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
  gear:'<svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>',
  search:'<svg viewBox="0 0 24 24" width="15" height="15"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 16l4.5 4.5"/></svg>',
@@ -537,7 +606,7 @@ const S={
  sbc:false,editTitle:null,reminders:[],rf:{title:'',note:'',at:null,repeat:'none',taskId:'',edit:null,anchor:null},rconf:null,remShowDone:false,remSound:true,views:{__all:{hidden:[]},__widths:{}},theme:'system',fs:1.15,
  view:'list',open:null,full:false,tab:'comments',editing:null,confirm:null,draft:{},
  list:{q:'',status:[],priority:[],project:'',tag:'',due:'',showDone:true,group:'status',sorts:[],subMode:'nested',collapsed:{},layout:'list',kcol:{},kmore:{},view:'',allState:{}},
- report:{preset:'7d',from:'',to:'',mode:'task',expanded:{},toStatus:[],
+ report:{preset:'7d',from:'',to:'',unit:'',cust:null,mode:'task',expanded:{},toStatus:[],
    types:{status:true,comment_add:true,comment_edit:true,comment_delete:true,field:true,time:true,created:true}},
 };
 const FIELD_LABEL={title:'Title',desc:'Description',priority:'Priority',project:'Project',tags:'Tags',url:'URL',start:'Start date',due:'Due date',estimate:'Estimate'};
@@ -693,7 +762,7 @@ function renderSidebar(){const v=S.view;setTimeout(()=>setSync(SY.status,SY.err)
  <a class="${v==='settings'?'on':''}" title="Settings" onclick="go('settings')">${I.gear}<span class="lbl">Settings</span></a>
  <div class="sb-h">Projects</div>
  ${S.projects.map((p,i)=>`<a class="sub ${v==='list'&&!S.list.view&&S.list.project===p?'on':''}" onclick="goProject(${i})"><span class="dot"></span>${esc(p)}<span class="cnt">${S.tasks.filter(t=>t.project===p&&!isDone(t)).length}</span></a>`).join('')}
- ${svs().length?`<div class="sb-h">Views</div>${svs().map(x=>`<a class="sub ${v==='list'&&S.list.view===x.id?'on':''}" onclick="S.view='list';selectView('${x.id}')">${I.flt}<span class="lbl">${esc(x.name)}</span><span class="cnt">${countFor(x.state)}</span></a>`).join('')}`:''}
+ ${svs().length?`<div class="sb-h">Views</div>${svs().map(x=>{const arm=S.confirm==='sv'+x.id;return `<a class="sub ${v==='list'&&S.list.view===x.id?'on':''}" onclick="S.view='list';selectView('${x.id}')">${I.flt}<span class="lbl">${esc(x.name)}</span><button class="sb-x ${arm?'warn':''}" title="${arm?'Click again to delete':'Delete view'}" aria-label="${arm?'Confirm delete view':'Delete view'} ${esc(x.name)}" onclick="event.stopPropagation();armDelView('${x.id}')">${arm?'Delete?':I.trash}</button><span class="cnt">${countFor(x.state)}</span></a>`;}).join('')}`:''}
  <div class="sb-foot"><div class="row" style="justify-content:space-between;gap:4px"><div id="sync"></div><button class="sb-tg" title="Switch to ${curTheme()==='dark'?'light':'dark'} mode" onclick="quickTheme()">${curTheme()==='dark'?I.sun:I.moon}</button></div><div class="ft" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(SY.user?SY.user.email:'')}</div><a class="ft" style="padding:4px 0;color:var(--acc2)" onclick="signOut()">Sign out</a></div>`;}
 function renderTop(){updateTab();const tm=S.timer;let h;
  if(tm.taskId){const t=task(tm.taskId),s=st(t.status);
@@ -740,9 +809,11 @@ function newViewName(v){if(VB.edit!=='new')return;v=v.trim();if(!v){VB.edit=null
  const L=S.list;if(!L.view)L.allState=viewState();
  const x={id:'v'+Date.now().toString(36),name:v.slice(0,40),state:viewState()};S.auto.savedViews=[...svs(),x];L.view=x.id;VB.edit=null;savePrefs();flash(`Saved view “${x.name}”`);render();}
 function renameView(id,v){if(VB.edit!==id)return;const x=svOf(id);v=v.trim();VB.edit=null;if(x&&v&&!svs().some(y=>y!==x&&y.name.toLowerCase()===v.toLowerCase()))x.name=v.slice(0,40);render();}
-function delView(id){if(VB.del!==id){VB.del=id;return renderViewBar();}
- const i=svs().findIndex(x=>x.id===id);if(i<0)return;const nm=svs()[i].name;svs().splice(i,1);VB.del=null;
+function delView(id){if(VB.del!==id){VB.del=id;return renderViewBar();}deleteView(id);}
+function deleteView(id){const i=svs().findIndex(x=>x.id===id);if(i<0)return;const nm=svs()[i].name;svs().splice(i,1);VB.del=null;if(S.confirm==='sv'+id)S.confirm=null;
  if(S.list.view===id){S.list.view='';setState(S.list.allState);}savePrefs();flash(`Deleted view “${nm}”`);render();}
+// Sidebar and Settings ask once: the first click arms the button, a second click within 4 s deletes.
+function armDelView(id){const redraw=()=>{renderSidebar();if(S.view==='settings')renderSettings();};if(S.confirm==='sv'+id)return deleteView(id);S.confirm='sv'+id;redraw();setTimeout(()=>{if(S.confirm==='sv'+id){S.confirm=null;redraw();}},4000);}
 function moveView(id,d){const a=svs(),i=a.findIndex(x=>x.id===id),j=i+d;if(i<0||j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];render();}
 function vbEdit(id){VB.edit=id;VB.del=null;renderViewBar();const el=$('#vb-in');if(el){el.focus();el.select();}}
 function vbKey(e,id){if(e.key==='Enter'){e.preventDefault();id==='new'?newViewName(e.target.value):renameView(id,e.target.value);}
@@ -1088,7 +1159,7 @@ function range(){const R=S.report,t0=sod(now());
 function matchEv(e){const T=S.report.types;
  if(e.type==='status')return T.status&&(!S.report.toStatus.length||S.report.toStatus.includes(e.to));
  return !!T[e.type];}
-function rpPreset(k){const R=S.report,T=R.types;Object.keys(T).forEach(x=>T[x]=false);R.toStatus=[];
+function repPreset(k){const R=S.report,T=R.types;Object.keys(T).forEach(x=>T[x]=false);R.toStatus=[];
  if(k==='completed'){T.status=true;R.toStatus=S.statuses.filter(s=>s.done).map(s=>s.id);}
  if(k==='all')Object.keys(T).forEach(x=>T[x]=true);
  if(k==='comments'){T.comment_add=T.comment_edit=T.comment_delete=true;}
@@ -1096,6 +1167,26 @@ function rpPreset(k){const R=S.report,T=R.types;Object.keys(T).forEach(x=>T[x]=f
  if(k==='time')T.time=true;renderReports();}
 function toggleTo(id){const a=S.report.toStatus,i=a.indexOf(id);i<0?a.push(id):a.splice(i,1);renderReports();}
 function setRange(which,v){const R=S.report,[a,b]=range();if(R.preset!=='custom'){R.from=dstr(a);R.to=dstr(b-DAY);}R[which]=v;R.preset='custom';renderReports();}
+const REP_PRESETS=[['completed','Completed work'],['all','Everything'],['status','Status moves'],['comments','Comments'],['time','Time logged']];
+const REP_PERIODS=[['today','Today'],['yesterday','Yesterday'],['week','This week'],['lastweek','Last week'],['7d','Last 7 days'],['month','This month'],['30d','Last 30 days'],['custom','Custom range']];
+// The quick preset that the current "count as work" settings equal, or 'custom'.
+function repActive(){const R=S.report,T=R.types,on=Object.keys(T).filter(k=>T[k]).sort().join(),to=[...R.toStatus].sort().join(),done=S.statuses.filter(s=>s.done).map(s=>s.id).sort().join();
+ if(to)return on==='status'&&to===done?'completed':'custom';
+ if(on===Object.keys(T).sort().join())return 'all';
+ if(on==='comment_add,comment_delete,comment_edit')return 'comments';
+ return on==='status'?'status':on==='time'?'time':'custom';}
+const addDays=(ts,n)=>{const d=new Date(ts);d.setDate(d.getDate()+n);return d.getTime();};
+// Previous/next period: whole weeks and months step as such, other ranges by their own length. Never runs past today.
+function repStep(d){const R=S.report,[a,b]=range(),unit=R.preset==='month'?'month':R.preset==='week'||R.preset==='lastweek'?'week':R.preset==='custom'?R.unit:'';let x,y;
+ if(unit==='month'){const m=new Date(a);m.setDate(1);m.setMonth(m.getMonth()+d);x=m.getTime();const n=new Date(x);n.setMonth(n.getMonth()+1);y=n.getTime();}
+ else if(unit==='week'){const dow=(new Date(a).getDay()+6)%7;x=addDays(a,-dow+7*d);y=addDays(x,7);}
+ else{const n=Math.max(1,Math.round((b-a)/DAY));x=addDays(a,n*d);y=addDays(x,n);}
+ const lim=sod(now())+DAY;if(y>lim)y=lim;if(x>=y)return;
+ R.from=dstr(x);R.to=dstr(y-DAY);R.preset='custom';R.unit=unit;renderReports();}
+function repPeriod(v){const R=S.report;if(v==='custom'){const [a,b]=range();R.from=dstr(a);R.to=dstr(b-DAY);}R.preset=v;R.unit='';renderReports();}
+function repRangeLabel(a,b){const o={day:'numeric',month:'short'},y=new Date(b-1).getFullYear(),f=(t,yr)=>new Date(t).toLocaleDateString('en-GB',yr?{...o,year:'numeric'}:o);
+ return b-a<=DAY?f(a,true):f(a,new Date(a).getFullYear()!==y)+' – '+f(b-1,true);}
+function repToggle(id){S.report.expanded[id]=!S.report.expanded[id];renderReports();}
 function renderReports(){const R=S.report,[a,b]=range();
  const evs=[];S.tasks.forEach(t=>t.activity.forEach(e=>{if(e.at>=a&&e.at<b&&matchEv(e))evs.push(Object.assign({task:t},e));}));
  evs.sort((x,y)=>y.at-x.at);lastEvs=evs;
@@ -1103,37 +1194,57 @@ function renderReports(){const R=S.report,[a,b]=range();
  const totalMs=S.tasks.reduce((s,t)=>s+msIn(t,a,b),0);
  const completed=new Set(evs.filter(e=>e.type==='status'&&st(e.to).done).map(e=>e.task.id)).size;
  const ncom=evs.filter(e=>e.type.startsWith('comment')).length;
- const fromS=R.preset==='custom'?R.from:dstr(a),toS=R.preset==='custom'?R.to:dstr(b-DAY);
- const T=R.types;const ck=(k,l)=>`<label class="chk"><input type="checkbox" ${T[k]?'checked':''} onchange="S.report.types.${k}=this.checked;renderReports()">${l}</label>`;
- // daily chart
- const days=[];for(let x=a;x<b&&days.length<62;x+=DAY)days.push({x,ms:S.tasks.reduce((s,t)=>s+msIn(t,x,x+DAY),0)});
- const max=Math.max(HOUR,...days.map(d=>d.ms)),every=Math.ceil(days.length/14);
- const chart=`<div class="chart">${days.map((d,i)=>`<div class="bar-w" title="${fmtDate(dstr(d.x))}: ${fmtDur(d.ms)}"><div class="bar-v">${d.ms?(d.ms/HOUR).toFixed(1)+'h':''}</div><div class="bar-area"><div class="bar" style="height:${d.ms/max*100}%"></div></div><div class="bar-l">${i%every===0?new Date(d.x).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'&nbsp;'}</div></div>`).join('')}</div>`;
+ const T=R.types,act=repActive(),showCust=R.cust==null?act==='custom':R.cust,t0=sod(now());
+ const ck=(k,l)=>`<label class="chk"><input type="checkbox" ${T[k]?'checked':''} onchange="S.report.types.${k}=this.checked;renderReports()">${l}</label>`;
+ // hours per day
+ const allDays=[];for(let x=a;x<b;x=addDays(x,1))allDays.push({x,ms:S.tasks.reduce((s,t)=>s+msIn(t,x,addDays(x,1)),0)});
+ const days=allDays.slice(-62),cut=allDays.length>days.length,worked=allDays.filter(d=>d.ms).length;
+ const peakMs=Math.max(0,...days.map(d=>d.ms)),top=Math.max(1,Math.ceil(peakMs/HOUR/2)*2);
+ // About one date label per 52px of plot width (the summary sits beside the chart above 900px).
+ const cw=$('#content').clientWidth||900,plotW=Math.min(cw,1240)-(innerWidth>900?360:90),every=Math.ceil(days.length/Math.max(2,Math.min(12,Math.floor(plotW/52))));
+ const peak=days.find(d=>d.ms===peakMs&&peakMs>0),dlbl=(x,o)=>new Date(x).toLocaleDateString('en-GB',o||{day:'numeric',month:'short'});
+ const showV=days.length<=14;
+ const chart=`<div class="rep-plot" role="img" aria-label="Hours tracked per day, ${esc(repRangeLabel(a,b))}. ${peak?'Most on '+dlbl(peak.x,{weekday:'long',day:'numeric',month:'long'})+', '+fmtDur(peakMs)+'.':'No time tracked.'}">
+  <div class="rep-y num" aria-hidden="true"><span>${top}h</span><span>${top/2}h</span><span>0</span></div>
+  <div class="rep-bars" aria-hidden="true">${days.map(d=>{const h=d.ms/HOUR/top*100;return `<div class="rep-b ${d.ms?'':'zero'} ${d.x===t0?'today':''}" style="--h:${h}%" title="${dlbl(d.x,{weekday:'short',day:'numeric',month:'short'})}: ${fmtDur(d.ms)}">${showV&&d.ms?`<span class="v num">${(d.ms/HOUR).toFixed(1)}</span>`:''}<i style="height:${h}%"></i></div>`;}).join('')}</div>
+  <div class="rep-x" aria-hidden="true">${days.map((d,i)=>`<span class="${d.x===t0?'today':''}">${(days.length-1-i)%every===0?(days.length<=7?dlbl(d.x,{weekday:'short'}):dlbl(d.x)):''}</span>`).join('')}</div></div>`;
  const chips=g=>{const c={};g.evs.forEach(e=>c[e.type]=(c[e.type]||0)+1);const L={status:'status change',comment_add:'comment',comment_edit:'comment edit',comment_delete:'comment deleted',field:'field edit',time:'time log',created:'created'};
   const done=g.evs.some(e=>e.type==='status'&&st(e.to).done);
-  return (done?'<span class="ch done">✓ Completed</span>':'')+Object.entries(c).map(([k,n])=>`<span class="ch">${k==='created'?'Created':n+' '+L[k]+(n>1&&!k.endsWith('deleted')?'s':'')}</span>`).join('');};
+  return (done?`<span class="ch done">${I.check}Completed</span>`:'')+Object.entries(c).map(([k,n])=>`<span class="ch">${k==='created'?'Created':n+' '+L[k]+(n>1&&!k.endsWith('deleted')?'s':'')}</span>`).join('');};
  let body;
- if(!evs.length)body=`<div class="empty">No work matches these filters in this timeframe.</div>`;
- else if(R.mode==='task')body=`<table class="tbl"><thead><tr><th></th><th>Task</th><th>Project</th><th>Current status</th><th>What happened</th><th>Time in range</th><th>Last activity</th></tr></thead><tbody>
-  ${groups.map(g=>{const s=st(g.t.status),open=R.expanded[g.t.id];return `<tr onclick="S.report.expanded['${g.t.id}']=!S.report.expanded['${g.t.id}'];renderReports()"><td class="muted">${open?'▾':'▸'}</td>
-   <td style="white-space:normal"><span class="tid">${g.t.id}</span><a class="lk" onclick="event.stopPropagation();openTask('${g.t.id}')">${esc(g.t.title)}</a>${g.t.parentId?`<div class="plbl" style="margin:0">↳ subtask of ${esc(parentOf(g.t).title)}</div>`:''}</td><td class="muted">${esc(g.t.project)}</td>
-   <td><span class="badge" style="--c:${s.color}">${esc(s.name)}</span></td><td style="white-space:normal;min-width:240px">${chips(g)}</td><td><b>${fmtDur(msIn(g.t,a,b))}</b></td><td class="muted">${fmtDT(g.evs[0].at)}</td></tr>
-   ${open?`<tr><td></td><td colspan="6" style="white-space:normal;background:var(--subtle)">${g.evs.map(e=>`<div class="act"><span class="ei ${e.type}"></span><div>${evText(e)}</div><span class="when">${fmtDT(e.at)}</span></div>`).join('')}</td></tr>`:''}`;}).join('')}</tbody></table>`;
- else{let cur='';body=evs.map(e=>{const day=new Date(e.at).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});const h=day!==cur?`<div class="tl-day">${day}</div>`:'';cur=day;
-  return h+`<div class="tl-ev"><span class="t">${hm(e.at)}</span><span class="ei ${e.type}"></span><div><a class="lk" onclick="openTask('${e.task.id}')">${e.task.id} · ${esc(e.task.title)}</a> — ${evText(e)}</div></div>`;}).join('');}
- $('#content').innerHTML=`<div class="card"><div class="rf">
-  <label>Timeframe</label><div class="opts"><select onchange="S.report.preset=this.value;renderReports()">${[['today','Today'],['yesterday','Yesterday'],['week','This week'],['lastweek','Last week'],['7d','Last 7 days'],['month','This month'],['30d','Last 30 days'],['custom','Custom range']].map(([v,l])=>`<option value="${v}" ${R.preset===v?'selected':''}>${l}</option>`).join('')}</select>
-   <input type="date" value="${fromS}" onchange="setRange('from',this.value)"> → <input type="date" value="${toS}" onchange="setRange('to',this.value)"></div>
-  <label>Quick presets</label><div class="opts"><button class="chip" onclick="rpPreset('completed')">✓ Completed work</button><button class="chip" onclick="rpPreset('all')">Everything I touched</button><button class="chip" onclick="rpPreset('status')">Status movement</button><button class="chip" onclick="rpPreset('comments')">Comments only</button><button class="chip" onclick="rpPreset('time')">Time logged only</button></div>
-  <label>Count as work</label><div class="opts">${ck('status','Status changes')}${ck('comment_add','Comment added')}${ck('comment_edit','Comment edited')}${ck('comment_delete','Comment deleted')}${ck('field','Other field edits')}${ck('time','Time logged')}${ck('created','Task created')}</div>
-  <label>…only when moved to</label><div class="opts">${S.statuses.map(s=>`<button class="chip ${R.toStatus.includes(s.id)?'on':''}" style="--c:${s.color}" ${T.status?'':'disabled'} onclick="toggleTo('${s.id}')"><span class="dot" style="background:${s.color}"></span>${esc(s.name)}</button>`).join('')}<span class="muted small">${R.toStatus.length?'Only status changes into the selected statuses count.':'None selected = any status change counts.'}</span></div>
- </div></div>
- <div class="kpis"><div class="kpi"><div class="v">${groups.length}</div><div class="l">Tasks completed / modified</div></div><div class="kpi"><div class="v">${evs.length}</div><div class="l">Matching events</div></div>
-  <div class="kpi"><div class="v">${completed}</div><div class="l">Moved to a closed status</div></div><div class="kpi"><div class="v">${ncom}</div><div class="l">Comment actions</div></div>
-  <div class="kpi"><div class="v">${fmtDur(totalMs)}</div><div class="l">Time tracked (all tasks)</div></div></div>
- <div class="card"><h3>Hours tracked per day</h3>${chart}</div>
- <div class="row" style="margin-bottom:10px"><div class="seg"><button class="${R.mode==='task'?'on':''}" onclick="S.report.mode='task';renderReports()">By task</button><button class="${R.mode==='timeline'?'on':''}" onclick="S.report.mode='timeline';renderReports()">Timeline</button></div><span class="sp"></span><button class="btn" onclick="exportCSV()">⬇ Export CSV</button></div>
- ${body}`;}
+ if(!evs.length)body=`<div class="rep-empty"><b>Nothing counts as work in ${esc(repRangeLabel(a,b))}</b><span>Try a longer period, or count more kinds of activity.</span><div class="row">${act!=='all'?`<button class="btn sm" onclick="repPreset('all')">Count everything</button>`:''}${R.preset!=='30d'?`<button class="btn sm" onclick="repPeriod('30d')">Last 30 days</button>`:''}</div></div>`;
+ else if(R.mode==='task')body=`<div class="tblwrap"><table class="tbl rep-tbl"><thead><tr><th class="c-tg"><span class="sr">Details</span></th><th>Task</th><th>Status now</th><th>What happened</th><th class="r">Time in range</th><th class="c-last">Last activity</th></tr></thead><tbody>
+  ${groups.map(g=>{const s=st(g.t.status),open=!!R.expanded[g.t.id],ms=msIn(g.t,a,b);return `<tr onclick="repToggle('${g.t.id}')"><td class="c-tg"><button class="icon rep-tg" aria-expanded="${open}" aria-label="${open?'Hide':'Show'} ${g.evs.length} event${g.evs.length>1?'s':''} for ${g.t.id}" onclick="event.stopPropagation();repToggle('${g.t.id}')">${I.chev}</button></td>
+   <td class="c-task"><span class="tid">${g.t.id}</span><a class="lk" onclick="event.stopPropagation();openTask('${g.t.id}')">${esc(g.t.title)}</a><div class="meta">${esc(g.t.project||'No project')}${g.t.parentId?` · subtask of ${esc(parentOf(g.t).title)}`:''}</div></td>
+   <td class="c-st"><span class="badge" style="--c:${s.color}">${esc(s.name)}</span></td><td class="c-what">${chips(g)}</td><td class="c-time num">${ms?fmtDur(ms):'<span class="muted">—</span>'}</td><td class="c-last">${fmtDT(g.evs[0].at)}</td></tr>
+   ${open?`<tr class="det"><td></td><td colspan="5">${g.evs.map(e=>`<div class="act"><span class="ei ${e.type}"></span><div>${evText(e)}</div><span class="when">${fmtDT(e.at)}</span></div>`).join('')}</td></tr>`:''}`;}).join('')}</tbody></table></div>`;
+ else{const byDay={};evs.forEach(e=>{const k=dstr(e.at);(byDay[k]=byDay[k]||[]).push(e);});
+  body='<div class="rep-tl">'+Object.keys(byDay).map(k=>{const es=byDay[k];return `<div class="tl-day">${new Date(k+'T00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}<span>${es.length} event${es.length>1?'s':''}</span></div>`+
+   es.map(e=>`<div class="tl-ev"><span class="t">${hm(e.at)}</span><span class="ei ${e.type}"></span><div><a class="lk" onclick="openTask('${e.task.id}')">${e.task.id} · ${esc(e.task.title)}</a> — ${evText(e)}</div></div>`).join('');}).join('')+'</div>';}
+ const perDay=worked?totalMs/worked:0;
+ $('#content').innerHTML=`<div class="rep">
+ <div class="rep-bar">
+  <div class="rep-presets" role="group" aria-label="What counts as work">${REP_PRESETS.map(([k,l])=>`<button class="rep-pre" aria-pressed="${act===k}" onclick="S.report.cust=null;repPreset('${k}')">${k==='completed'?I.check:''}${l}</button>`).join('')}
+   <button class="rep-pre cust" aria-pressed="${act==='custom'}" aria-expanded="${showCust}" aria-controls="rep-cust" onclick="S.report.cust=!${showCust};renderReports()">${I.sliders}${act==='custom'?'Custom':'Customize'}</button></div>
+  <div class="rep-period"><button class="rep-step" aria-label="Previous period" onclick="repStep(-1)">${I.chev}</button>
+   <select aria-label="Period" onchange="repPeriod(this.value)">${REP_PERIODS.map(([v,l])=>`<option value="${v}" ${R.preset===v?'selected':''}>${l}</option>`).join('')}</select>
+   <button class="rep-step nx" aria-label="Next period" onclick="repStep(1)" ${b>=t0+DAY?'disabled':''}>${I.chev}</button>
+   ${R.preset==='custom'?`<input type="date" aria-label="From" value="${R.from}" max="${R.to}" onchange="setRange('from',this.value);S.report.unit=''"><span class="muted">–</span><input type="date" aria-label="To" value="${R.to}" min="${R.from}" onchange="setRange('to',this.value);S.report.unit=''">`:`<span class="rep-range num">${esc(repRangeLabel(a,b))}</span>`}</div>
+ </div>
+ ${showCust?`<div class="rep-cust" id="rep-cust">
+  <fieldset><legend>Count as work</legend><div class="opts">${ck('status','Status changes')}${ck('comment_add','Comment added')}${ck('comment_edit','Comment edited')}${ck('comment_delete','Comment deleted')}${ck('field','Other field edits')}${ck('time','Time logged')}${ck('created','Task created')}</div></fieldset>
+  <fieldset ${T.status?'':'disabled'}><legend>Only status changes into</legend><div class="opts">${S.statuses.map(s=>`<button class="chip ${R.toStatus.includes(s.id)?'on':''}" style="--c:${s.color}" aria-pressed="${R.toStatus.includes(s.id)}" ${T.status?'':'disabled'} onclick="toggleTo('${s.id}')"><span class="dot" style="background:${s.color}"></span>${esc(s.name)}</button>`).join('')}</div>
+   <div class="hint">${!T.status?'Turn on Status changes to pick statuses.':R.toStatus.length?'Only moves into the selected statuses count.':'None selected: any status change counts.'}</div></fieldset></div>`:''}
+ <section class="rep-sum" aria-label="Summary">
+  <div class="rep-lead"><div><div class="rep-k">Time tracked, all tasks</div><div class="rep-big num">${fmtDur(totalMs)}</div>
+   <div class="rep-sub">${worked?`${fmtDur(perDay)} a day over ${worked} day${worked>1?'s':''} worked`:'No time tracked in this period'}</div></div>
+   <dl class="rep-stats"><div><dt>Tasks</dt><dd class="num">${groups.length}</dd></div><div><dt>Closed</dt><dd class="num">${completed}</dd></div><div><dt>Events</dt><dd class="num">${evs.length}</dd></div><div><dt>Comments</dt><dd class="num">${ncom}</dd></div></dl></div>
+  <div class="rep-chart"><div class="rep-ch-h"><h3>Hours per day${cut?' <span class="muted" style="font-weight:400">(last 62 days)</span>':''}</h3><span class="rep-k">${peak?`Most on ${dlbl(peak.x,{weekday:'short',day:'numeric',month:'short'})}`:''}</span></div>${chart}</div>
+ </section>
+ <div class="rep-res-h"><h2>${groups.length} task${groups.length===1?'':'s'} <span>· ${evs.length} event${evs.length===1?'':'s'}</span></h2>
+  <div class="seg2" role="group" aria-label="Layout"><button class="${R.mode==='task'?'on':''}" aria-pressed="${R.mode==='task'}" onclick="S.report.mode='task';renderReports()">By task</button><button class="${R.mode==='timeline'?'on':''}" aria-pressed="${R.mode==='timeline'}" onclick="S.report.mode='timeline';renderReports()">Timeline</button></div>
+  <button class="btn" onclick="exportCSV()" ${evs.length?'':'disabled'}>${I.dl} Export CSV</button></div>
+ ${body}</div>`;}
 function exportCSV(){const strip=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent;};
  const rows=[['Date','Time','Task ID','Task','Project','Event','Details']].concat(lastEvs.map(e=>[dstr(e.at),hm(e.at),e.task.id,e.task.title,e.task.project,e.type,strip(evText(e))]));
  const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
@@ -1161,10 +1272,12 @@ function renderSettings(){
   <div class="row" style="margin-bottom:10px"><span style="width:90px">Theme</span><div class="seg2">${[['system','System'],['light','Light'],['dark','Dark']].map(([v,l])=>`<button class="${S.theme===v?'on':''}" onclick="setTheme('${v}')">${l}</button>`).join('')}</div></div>
   <div class="row"><span style="width:90px">Text size</span><div class="seg2">${[[1,'Compact'],[1.15,'Large'],[1.3,'Larger'],[1.45,'Huge']].map(([v,l])=>`<button class="${S.fs===v?'on':''}" onclick="setFS(${v})">${l}</button>`).join('')}</div></div></div>
  ${autoCard()}
+ <div class="card"><h3>Saved views</h3><div class="muted" style="margin-bottom:8px">Views are saved filter, grouping, sort and layout sets, shown as tabs on Tasks and in the sidebar. Make one on Tasks with <b>+ View</b>.</div>
+  ${svs().length?`<table class="stbl"><tbody>${svs().map(x=>{const arm=S.confirm==='sv'+x.id;return `<tr><td style="width:60%"><a class="lk" onclick="S.view='list';selectView('${x.id}')">${esc(x.name)}</a></td><td class="muted num">${(n=>n+' task'+(n===1?'':'s'))(countFor(x.state))}</td><td style="text-align:right"><button class="btn sm ${arm?'primary':'danger'}" onclick="armDelView('${x.id}')">${arm?'Confirm delete':'Delete'}</button></td></tr>`;}).join('')}</tbody></table>`:'<div class="muted">No saved views yet.</div>'}</div>
  <div class="card"><h3>Projects / Lists</h3><table class="stbl"><tbody>${S.projects.map((p,i)=>{const n=S.tasks.filter(t=>t.project===p).length;return `<tr><td style="width:60%"><input class="inp" style="width:100%" value="${esc(p)}" onchange="renameProject(${i},this.value)"></td><td class="muted">${n} tasks</td><td>${n?'':`<button class="btn sm danger" onclick="const gone=S.projects.splice(${i},1)[0];eachState(x=>{if(x.project===gone)x.project='';});cleanFilters();render()">Delete</button>`}</td></tr>`;}).join('')}</tbody></table>
   <div class="row"><input id="np" class="inp" placeholder="New project"><button class="btn primary" onclick="addProject()">+ Add project</button></div></div>
  <div class="card"><h3>Data & account</h3><div class="muted" style="margin-bottom:8px">Signed in as <b>${esc(SY.user?SY.user.email:'')}</b>. Everything saves automatically to your Supabase database.</div>
-  <div class="row"><button class="btn" onclick="exportJSON()">⬇ Export JSON backup</button><button class="btn ${S.confirm==='all'?'primary':'danger'}" onclick="deleteAllTasks()">${S.confirm==='all'?'Click again to delete all '+S.tasks.length+' tasks':'Delete all tasks'}</button><button class="btn" onclick="signOut()">Sign out</button></div></div>
+  <div class="row"><button class="btn" onclick="exportJSON()">${I.dl} Export JSON backup</button><button class="btn ${S.confirm==='all'?'primary':'danger'}" onclick="deleteAllTasks()">${S.confirm==='all'?'Click again to delete all '+S.tasks.length+' tasks':'Delete all tasks'}</button><button class="btn" onclick="signOut()">Sign out</button></div></div>
  <div class="card"><h3>Priorities</h3><div class="muted" style="margin-bottom:8px">ClickUp-style fixed set (can be made customisable like statuses if you want).</div><div class="row">${S.priorities.map(p=>`<span class="chip prc" style="--c:${p.color}">⚑ ${p.name}</span>`).join('')}</div></div>
  </div>`;}
 
