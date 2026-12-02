@@ -7,7 +7,7 @@ A personal task and time tracker in one page (`index.html`). You can browse your
 ## What it does
 
 - **Tasks:** subtasks, priorities, projects, tags, start and due dates, estimates, a description and a URL. Comments and an activity history are kept on each task.
-- **Views:** a list with grouping, sorting, filters and column layouts, and a board you can drag cards across. Filters show as chips; save a set of filters, grouping, sort and layout as a named view, shown as a tab and in the sidebar and synced to your account.
+- **Views:** a list with grouping, sorting, filters and column layouts, and a board you can drag cards across. Filters show as chips; save a set of filters, grouping, sort and layout as a named view, shown as a tab and in the sidebar and synced to your account. Delete a view from its ⋯ menu, from the trash button on its sidebar row, or under Settings → Saved views.
 - **Relationships:** link tasks as *Related to*, *Blocks* or *Waiting on*. You can also move a task under a parent or back to the top level. A task waiting on an open task shows a **Blocked** tag.
 - **Timer:**
   - One timer runs at a time, with Start, Pause, Resume and Stop.
@@ -15,7 +15,7 @@ A personal task and time tracker in one page (`index.html`). You can browse your
   - **⌘K / Ctrl K** opens the quick switcher: find a task, press Enter to start its timer.
   - You can also add time by hand, as manual entries.
 - **Reminders:** general reminders, or reminders linked to a task, with snooze, repeats and an optional link to the task's due date. They fire while WorkTrack is open in a tab. See [Reminders](#reminders).
-- **Reports:** time by task, or as a timeline, over a date range.
+- **Reports:** pick what counts as work (Completed work, Everything, Status moves, Comments, Time logged, or your own mix) and a period you can step back and forward through. See time tracked, hours per day, and the matching tasks or a timeline, and export it as CSV.
 - **Settings:** statuses (fully customisable), automations, projects, appearance and a JSON export.
 
 ## Automations (Settings → Automations)
@@ -66,6 +66,16 @@ Open **Reminders** in the sidebar or press **R**. For a task, use the **Reminder
 ## Changelog
 
 Add an entry here with every change: the date, what changed for users, and anything stored differently.
+
+### 2026-12-02: Reports redesign and easier view delete (`reports-redesign`)
+- **Reports:**
+  - The quick presets now show which one is active. The count-as-work boxes and status picks moved under **Customize**, which opens on its own when your settings match no preset.
+  - **‹ ›** step to the previous or next period; weeks and months step whole. The range shows next to the period.
+  - A summary panel shows time tracked, the average per day worked, and task, closed, event and comment counts beside a labelled hours-per-day chart.
+  - The task table folds project and parent under the title, expands from a keyboard-reachable button, and stacks into rows on narrow screens.
+  - The quick presets work again: the reminder panel's own `rpPreset` had replaced the Reports one, so they did nothing.
+- **Saved views:** delete one from the trash button on its sidebar row (click twice) or from the new **Settings → Saved views** list, as well as from the ⋯ menu.
+- Nothing is stored differently.
 
 ### 2026-12-02: New tasks are due today (`due-today`)
 - A task created with **New task**, **T**, a board column's **New task** or the quick switcher starts with today as its due date. Change or clear it in the task panel. Subtasks and `wt add` are unchanged (no due date unless given).
