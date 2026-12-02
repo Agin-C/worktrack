@@ -637,7 +637,7 @@ function setField(id,f,v){const t=task(id),old=t[f];
  else log(t,{type:'field',field:FIELD_LABEL[f]||f,from:fmtVal(f,old),to:fmtVal(f,v)});
  setTimeout(refresh,0);}
 function newTask(o){const t={id:nextId(),parentId:null,title:'Untitled task',desc:'',status:S.statuses[0].id,priority:'normal',
- project:S.list.project||S.projects[0],tags:[],url:'',start:'',due:'',estimate:0,comments:[],time:[],activity:[],created:now(),updated:now()};
+ project:S.list.project||S.projects[0],tags:[],url:'',start:'',due:today(),estimate:0,comments:[],time:[],activity:[],created:now(),updated:now()};
  if(o)Object.assign(t,o);log(t,{type:'created'});S.tasks.push(t);openTask(t.id);refresh();setTimeout(()=>{const el=$('.d-title');if(el){el.focus();el.select();}},60);}
 function addSubtask(pid){const el=$('#st-new'),v=el.value.trim();if(!v)return flash('Type a subtask name');const p=task(pid);
  const k={id:nextId(),parentId:pid,title:v,desc:'',status:S.statuses[0].id,priority:'normal',project:p.project,tags:[],url:'',start:'',due:'',estimate:0,comments:[],time:[],activity:[],created:now(),updated:now()};

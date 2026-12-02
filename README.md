@@ -67,6 +67,9 @@ Open **Reminders** in the sidebar or press **R**. For a task, use the **Reminder
 
 Add an entry here with every change: the date, what changed for users, and anything stored differently.
 
+### 2026-12-02: New tasks are due today (`due-today`)
+- A task created with **New task**, **T**, a board column's **New task** or the quick switcher starts with today as its due date. Change or clear it in the task panel. Subtasks and `wt add` are unchanged (no due date unless given).
+
 ### 2026-12-01: `wt` gets the timer, status rules and relationships (`r6-cli-timer`)
 - **Timer:** `wt timer`, `wt timer start <id>`, `pause`, `resume`, `stop` and `stop-at HH:MM|off`, with one timer at a time and the daily stop, as in the app.
 - **Status rules:** `wt status` and the timer commands run the rules from Settings > Automations and print what a rule did. A closed status always stops the timer.
