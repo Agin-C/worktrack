@@ -51,6 +51,20 @@ New accounts also get a **Paused** status.
 
 Add an entry here with every change: the date, what changed for users, and anything stored differently.
 
+### 2026-12-03: Easier to read, and works with the keyboard and screen readers
+- **Status pills** (in the drawer, the list and the board) now use a soft tint of the status colour with darker text, instead of white on a solid colour. This works for custom status colours too.
+- **Contrast:**
+  - Grey labels, red "overdue" and "Waiting on" text, amber "due today" text, priority text, placeholders and the purple buttons now all reach 4.5:1 in light and dark.
+  - An overdue due date also says **Overdue**, so the colour isn't the only signal.
+- **Keyboard and screen readers:**
+  - The task drawer is announced as a dialog named after the task. Opening it moves focus into it, the page behind it can't be reached while it's open, and closing it returns focus to where you were.
+  - Esc in a drawer field leaves the field; a second Esc closes the drawer.
+  - Subtask rows, related tasks, the parent link and activity links open with Enter.
+  - Section titles are real headings, the "saved/moved" notices are read out, and timer and subtask controls name their task.
+  - Every button and link shows a focus ring.
+- **Phones:** subtask and time-log rows stack (title on one line, details below), so the drawer no longer scrolls sideways.
+- Nothing is stored differently.
+
 ### 2026-12-03: Roomier task view
 - **New layout for the task drawer:** the title, description, subtasks, relationships and time log sit in the main column. The timer and the task details (status, priority, project, tags, dates, parent) move to a side panel on the right. Comments and activity sit below the main column.
 - **Adapts to width:**
