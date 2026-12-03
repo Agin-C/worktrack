@@ -1,19 +1,21 @@
 # WorkTrack
 
-A personal task and time tracker in one page (`index.html`). You can browse your tasks as a list or as a board, track time on them, and see reports. Data is stored per account in Supabase (`settings`, `tasks`, `comments`, `time_entries`, `activity`), and the page runs straight from GitHub Pages.
+A personal task and time tracker in one page (`index.html`). You can browse your tasks as a list or as a board, track time on them, and see reports. Data is stored per account in Supabase (`settings`, `tasks`, `comments`, `time_entries`, `activity`, `reminders`), and the page runs straight from GitHub Pages.
 
 `cli/` holds `wt`, a command-line client that reads and writes the same tables. See [cli/README.md](cli/README.md).
 
 ## What it does
 
 - **Tasks:** subtasks, priorities, projects, tags, start and due dates, estimates, a description and a URL. Comments and an activity history are kept on each task.
-- **Views:** a list with grouping, sorting, filters and column layouts, and a board you can drag cards across.
+- **Views:** a list with grouping, sorting, filters and column layouts, and a board you can drag cards across. Filters show as chips; save a set of filters, grouping, sort and layout as a named view, shown as a tab and in the sidebar and synced to your account. Delete a view from its ⋯ menu, from the trash button on its sidebar row, or under Settings → Saved views.
 - **Relationships:** link tasks as *Related to*, *Blocks* or *Waiting on*. You can also move a task under a parent or back to the top level. A task waiting on an open task shows a **Blocked** tag.
 - **Timer:**
   - One timer runs at a time, with Start, Pause, Resume and Stop.
   - Starting it on another task stops the one that's running.
+  - **⌘K / Ctrl K** opens the quick switcher: find a task, press Enter to start its timer.
   - You can also add time by hand, as manual entries.
-- **Reports:** time by task, or as a timeline, over a date range.
+- **Reminders:** general reminders, or reminders linked to a task, with snooze, repeats and an optional link to the task's due date. They fire while WorkTrack is open in a tab. See [Reminders](#reminders).
+- **Reports:** pick what counts as work (Completed work, Everything, Status moves, Comments, Time logged, or your own mix) and a period you can step back and forward through. See time tracked, hours per day, and the matching tasks or a timeline, and export it as CSV.
 - **Settings:** statuses (fully customisable), automations, projects, appearance and a JSON export.
 
 ## Automations (Settings → Automations)
@@ -47,9 +49,29 @@ New accounts also get a **Paused** status.
 - For the other triggers, `from` is the status the task must be in (`''` means any status), and `to` is the status to move it to.
 - The older `on / from / to` keys are kept, so older copies of the page still work.
 
+## Reminders
+
+Open **Reminders** in the sidebar or press **R**. For a task, use the **Reminder** field in its detail panel (or press **R** while the panel is open).
+
+- **General or task-linked.** A task has **one live reminder**: setting a new one, from the task panel or the Reminders page, replaces it. A task reminder with no title of its own shows the task's name.
+- **When:** presets (in 30 min, in 1 hour, this evening, tomorrow 9 am, next Monday 9 am) or any date and time. From a task you can also pick *On due date, 9 am* or *1 day before due*; these follow the due date when it moves.
+- **Repeat:** daily, weekdays, weekly or monthly. **Done** on a repeating reminder moves it to the next time.
+- **When it's due:** a desktop notification (once you allow them), a short chime (can be turned off), a card in the corner with Snooze (10 min / 1 h / tomorrow 9 am) and Done, a red count on the bell in the top bar and in the sidebar, and the count in the tab title.
+- **Only while WorkTrack is open**, in any tab, including background tabs. Reminders that came due while it was closed show as overdue the next time you open it.
+- Each reminder notifies **once**, even with several tabs or devices open: the tab that sets `fired_at` first shows it.
+- Closing a task (moving it to a closed status) marks its pending reminders done. Deleting a task deletes its reminders.
+
+**Stored in** the `reminders` table (create it once with [`reminders.sql`](reminders.sql)): `remind_at` is the scheduled time (the next occurrence for repeats), `snooze_until` overrides it while snoozed, `anchor = 'due'` with `anchor_days` / `anchor_time` links it to the task's due date, `fired_at` is when it last notified. If the table is missing, the rest of the app works as before and the Reminders page says how to add it.
+
 ## Changelog
 
 Add an entry here with every change: the date, what changed for users, and anything stored differently.
+
+### 2026-12-03: Task drawer layout in the new look (`task-view-layout` merged with main)
+- The roomier drawer and its keyboard and screen-reader access now use the new ink-blue look, Fira fonts and timer colours (green running, amber paused on the timer card).
+- **Details** in the side panel gain the **Reminder** field. The parent task is no longer a Details row: it sits under **Relationships** as **Subtask of**, with **Move to top level**, and opens with Enter like the other related tasks.
+- Status pills and badges keep the soft tint in the new palette; red text, the Overdue tag and the delete confirmations keep 4.5:1 in light and dark.
+- Nothing is stored differently.
 
 ### 2026-12-03: Easier to read, and works with the keyboard and screen readers
 - **Status pills** (in the drawer, the list and the board) now use a soft tint of the status colour with darker text, instead of white on a solid colour. This works for custom status colours too.
@@ -78,6 +100,71 @@ Add an entry here with every change: the date, what changed for users, and anyth
   - The breadcrumb always keeps the task IDs visible.
 - Nothing is stored differently.
 
+### 2026-12-02: Reports redesign and easier view delete (`reports-redesign`)
+- **Reports:**
+  - The quick presets now show which one is active. The count-as-work boxes and status picks moved under **Customize**, which opens on its own when your settings match no preset.
+  - **‹ ›** step to the previous or next period; weeks and months step whole. The range shows next to the period.
+  - A summary panel shows time tracked, the average per day worked, and task, closed, event and comment counts beside a labelled hours-per-day chart.
+  - The task table folds project and parent under the title, expands from a keyboard-reachable button, and stacks into rows on narrow screens.
+  - The quick presets work again: the reminder panel's own `rpPreset` had replaced the Reports one, so they did nothing.
+- **Saved views:** delete one from the trash button on its sidebar row (click twice) or from the new **Settings → Saved views** list, as well as from the ⋯ menu.
+- Nothing is stored differently.
+
+### 2026-12-02: New tasks are due today (`due-today`)
+- A task created with **New task**, **T**, a board column's **New task** or the quick switcher starts with today as its due date. Change or clear it in the task panel. Subtasks and `wt add` are unchanged (no due date unless given).
+
+### 2026-12-01: `wt` gets the timer, status rules and relationships (`r6-cli-timer`)
+- **Timer:** `wt timer`, `wt timer start <id>`, `pause`, `resume`, `stop` and `stop-at HH:MM|off`, with one timer at a time and the daily stop, as in the app.
+- **Status rules:** `wt status` and the timer commands run the rules from Settings > Automations and print what a rule did. A closed status always stops the timer.
+- **Relationships:** `wt link <id> <other> [--blocks | --waiting-on]` and `wt unlink` write the same activity rows as the task drawer, and `wt show` lists them.
+- **Also new:** `wt search`, `wt edit`, `wt delete`, `wt list --due`, and `--description`, `--start-date`, `--due` and `--url` on `wt add` and `wt edit`.
+- No change to the app or to storage. Tests cover the timer, rule and relationship logic (`npm test` in `cli/`).
+### 2026-12-01: New look (`r5-new-look`)
+- **Colours:** a neutral base with one ink-blue accent for buttons, selection, filter chips and focus rings, in light and dark. The purple is gone.
+- **Timer colours:** green means a timer is running and amber means it's paused, on the timer bar, the task's row or board card, its tracked time and the row's timer button. Nothing else uses them: due today is now bold text, the unsaved-view dot is blue, the saving dot is grey, the subtask progress bar and Done reminders are blue and grey, and the Resume button is green.
+- **Type:** Fira Sans for text and Fira Code for task IDs, the timer clock, tracked time, time-entry durations and counts, loaded from Google Fonts. If they're blocked, the system fonts are used.
+- **Sidebar:** a light grey tint (dark grey in dark mode) sets it apart from the page.
+- **Logo:** a clock on a dark tile replaces the purple-to-pink diamond. A dot on it shows the timer state (grey, green or amber) in the sidebar, and the tab icon now has a paused state too.
+- **Contrast:** secondary text is darker (5.6:1 in light, 7.3:1 in dark, up from 3.6:1). All text the app colours itself passes 4.5:1 in both themes; priority labels are lightened in dark mode. Status pills use the colours you set in Settings, and some of the defaults (white on In Progress blue, Done green, Paused amber) are still below 4.5:1.
+- **Phones (640px and below):** the sidebar becomes a menu button that slides it over the page. Tapping a link, the backdrop or Esc closes it, and it can't be tabbed into while closed. The timer bar takes its own row, and Pause, Resume and Stop become icon buttons.
+- **Defaults:** priority colours changed for everyone (Urgent red, High orange, Normal ink blue, Low and None grey), since priorities aren't saved. New accounts get a teal In Review status. Existing accounts keep the status colours they set.
+- No storage change.
+
+### 2026-12-01: Saved views and filter chips (`r3-saved-views`)
+- **View tabs** above the list: All tasks, your saved views, and **+ View**. A view keeps its search, filters, grouping, sort, subtask mode and List/Board choice.
+- Changing an open saved view shows a dot on its tab and **Unsaved changes** with Save and Revert. The ⋯ menu renames, reorders or deletes it (delete asks for a second click).
+- All tasks remembers its own filters while you're in a saved view. On All tasks, **Save as view** appears once a filter is set.
+- **Filter chips** replace the five filter dropdowns and the Show closed checkbox. **+ Filter** adds Status, Priority, Project, Tag, Due date or Hide closed tasks; each chip opens to edit and ✕ removes it.
+- Saved views also appear in the sidebar under **Views**, and in the quick switcher as "Open view: …".
+- **Stored as** `settings.auto.savedViews` = `[{ id, name, state: { q, status, priority, project, tag, due, showDone, group, sorts, subMode, layout } }]`, synced with your account. Older copies of the page and `wt` keep the key when they save. The open view and All tasks' filters are kept per browser in `wt-prefs` (`view`, `allState`).
+### 2026-12-01: One reminder per task, set from the task panel (`task-reminder`)
+- The task drawer's Reminders section is replaced by a **Reminder** field under the dates. It opens a picker with due-date presets, quick times, a custom date and time, repeat and a note, plus Update and Remove. **R** in an open task opens it.
+- A task now has at most one pending reminder. Setting another (from the panel or the Reminders page) replaces it; the Reminders page says so before you save.
+- No change to how reminders are stored.
+
+### 2026-12-01: Reminders (`reminders`)
+- New **Reminders** page, bell in the top bar, **R** shortcut, a Reminders section in the task drawer, a bell on list rows and board cards, and quick-switcher actions (*Go to Reminders*, *New reminder*).
+- Reminders fire while WorkTrack is open: desktop notification, chime, a card with Snooze and Done. Repeats, snooze, and reminders that follow a task's due date.
+- Closing a task completes its reminders; deleting a task deletes them. The JSON export includes reminders.
+- **Stored differently:** new `reminders` table. Run `reminders.sql` once in the Supabase SQL Editor. No change to existing tables. The CLI is unaffected.
+
+### 2026-12-01: Parent task moved into Relationships (`r1-relationships`)
+- The task drawer no longer has a separate Parent task row. The parent is now the first group under Relationships, **Subtask of**, with **Move to top level** on its row. A task with subtasks shows a **Parent of** line that jumps to its Subtasks section.
+- The relationship type menu now lists Subtask of first, and only offers kinds the task can take.
+- Fixes the Parent task row overlapping Created and Last updated in the properties grid.
+- No storage change. The parent is still `tasks.parent_id`, logged as before.
+### 2026-12-01: Quick switcher (`r2-quick-switcher`)
+- Press **⌘K** (Mac) or **Ctrl K**, or click the timer bar, to find a task by ID, title, tag or ClickUp link. **Enter** starts its timer and **Shift Enter** opens it.
+- With nothing typed, it lists the timer's task, the tasks you tracked most recently, then recently updated ones, and timer actions.
+- Type `>` for actions: pause, resume or stop the timer, new task, go to Tasks, Reports or Settings, and switch light or dark mode.
+- The task dropdown in the idle timer bar is replaced by the switcher, and the running timer gets a **Switch** button. Status rules run as they do from the buttons.
+- No storage change.
+
+### 2026-12-01: Filters stay after a refresh (`persist-filters`)
+- Search, Status, Priority, Project, Tag and Due date filters are now remembered in the browser, next to the sort, grouping and layout it already kept. Before this, a refresh cleared them.
+- After your data loads, a remembered filter is dropped if what it names no longer exists, such as a deleted status, a removed project or a tag no task has. This stops an old filter from hiding every task.
+- Stored per browser in `localStorage` (`wt-prefs`), not in your account. Nothing in Supabase changes.
+
 ### 2026-12-01: One timer again, status rules, optional daily stop (`single-timer`)
 - **Reverts per-task timers** (251ba9c): only one timer runs at a time, as before. `settings.timer` is back to `{ taskId, running, segStart, session }`.
 - **Status rules:** the Automations card now holds a list of rules, as described above.
@@ -87,7 +174,7 @@ Add an entry here with every change: the date, what changed for users, and anyth
   - The "Timer runs" status flag is removed.
   - The old `pauseTo` and `stopTo` settings become rules that start turned off, and the daily stop is turned off.
   - A Paused status that already exists is kept.
-- **CLI:** the `wt timer` commands and the rule handling live in the author's local copy of `wt` for now. The `cli/` folder in this repo has no timer commands, so this change doesn't affect it.
+- **CLI:** the `wt timer` commands and the rule handling were added to `cli/` later (`r6-cli-timer`, above).
 
 ### 2026-12-01: Task relationships (PR #4)
 - Related to, Blocks and Waiting on links, set from the task drawer.
