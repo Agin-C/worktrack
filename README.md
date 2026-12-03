@@ -51,6 +51,19 @@ New accounts also get a **Paused** status.
 
 Add an entry here with every change: the date, what changed for users, and anything stored differently.
 
+### 2026-12-03: Roomier task view
+- **New layout for the task drawer:** the title, description, subtasks, relationships and time log sit in the main column. The timer and the task details (status, priority, project, tags, dates, parent) move to a side panel on the right. Comments and activity sit below the main column.
+- **Adapts to width:**
+  - On a phone or a narrow window, everything stacks in one column, with the details card right under the title.
+  - The default drawer is wider and shows two columns.
+  - Full view on a wide screen adds a third column for comments and activity.
+  - A larger text size switches to the stacked layouts sooner.
+- **Fixes:**
+  - The details grid no longer breaks around Parent task.
+  - Long titles now wrap instead of being cut off.
+  - The breadcrumb always keeps the task IDs visible.
+- Nothing is stored differently.
+
 ### 2026-12-01: One timer again, status rules, optional daily stop (`single-timer`)
 - **Reverts per-task timers** (251ba9c): only one timer runs at a time, as before. `settings.timer` is back to `{ taskId, running, segStart, session }`.
 - **Status rules:** the Automations card now holds a list of rules, as described above.

@@ -96,26 +96,46 @@ select.prio:hover{border-color:var(--line)}select.prio option{color:var(--opt)}
 /* drawer */
 .overlay{position:fixed;inset:0;background:var(--ovl);opacity:0;pointer-events:none;transition:.2s;z-index:30}
 .overlay.open{opacity:1;pointer-events:auto}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(calc(760px*var(--fs)),96vw);background:var(--surface);box-shadow:-10px 0 30px rgba(0,0,0,.12);transform:translateX(102%);transition:transform .22s ease,width .22s ease;z-index:40;display:flex;flex-direction:column}
+.drawer{--dh:calc(50px*var(--fs));--gut:calc(26px*var(--fs));position:fixed;top:0;right:0;bottom:0;width:min(calc(960px*var(--fs)),96vw);background:var(--surface);box-shadow:-10px 0 30px rgba(0,0,0,.12);transform:translateX(102%);transition:transform .22s ease,width .22s ease;z-index:40;display:flex;flex-direction:column}
 .drawer.open{transform:none}.drawer.full{width:calc(100vw - 40px)}
-.d-head{display:flex;align-items:center;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line);flex:none}
-.d-body{flex:1;overflow:auto;display:grid;grid-template-columns:1fr}
-.drawer.full .d-body{grid-template-columns:1fr calc(440px*var(--fs));overflow:hidden}
-.drawer.full .d-main,.drawer.full .d-side{overflow:auto}
-.drawer.full .d-side{border-left:1px solid var(--line);border-top:0}
-.d-main{padding:16px 22px}.d-side{padding:14px 18px;border-top:1px solid var(--line);background:var(--subtle);display:flex;flex-direction:column}
-.d-title{width:100%;background:transparent;border:1px solid transparent;font-size:calc(21px*var(--fs));font-weight:700;padding:4px 6px;border-radius:6px;margin:0 0 10px -6px;outline:none}
+/* header: breadcrumb + actions */
+.d-head{display:flex;align-items:center;gap:4px;height:var(--dh);padding:0 10px 0 var(--gut);border-bottom:1px solid var(--line);flex:none}
+.d-crumbs{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}.d-crumbs>*{flex:none}.d-crumbs .cx{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.d-crumbs .lk{flex:0 1 auto;min-width:0;display:flex;gap:5px}
+.d-head .icon{min-width:32px;height:32px}
+/* body: one scroll container; layout picked from the drawer width (data-cols, set by a ResizeObserver)
+   1 column: top / details / content / comments   2: content left, details rail right   3: content, comments, details */
+.d-body{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "rail" "main" "feed";align-content:start}
+.d-top{grid-area:top;padding:calc(22px*var(--fs)) var(--gut) 0}
+.d-main{grid-area:main;padding:calc(8px*var(--fs)) var(--gut) calc(4px*var(--fs))}
+.d-rail{grid-area:rail;margin:calc(4px*var(--fs)) var(--gut) calc(18px*var(--fs));border:1px solid var(--line);border-radius:10px;background:var(--subtle);padding:0 calc(16px*var(--fs))}
+.d-feed{grid-area:feed;padding:calc(18px*var(--fs)) var(--gut) calc(24px*var(--fs));border-top:1px solid var(--line);background:var(--subtle);display:flex;flex-direction:column}
+.drawer[data-cols="2"] .d-body{grid-template-columns:minmax(0,1fr) calc(300px*var(--fs));grid-template-rows:auto auto 1fr;grid-template-areas:"top rail" "main rail" "feed rail"}
+.drawer[data-cols="3"] .d-body{grid-template-columns:minmax(0,1fr) calc(400px*var(--fs)) calc(300px*var(--fs));grid-template-rows:auto 1fr;grid-template-areas:"top feed rail" "main feed rail"}
+.drawer:is([data-cols="2"],[data-cols="3"]) .d-rail{position:sticky;top:0;align-self:start;height:calc(100dvh - var(--dh));overflow:auto;margin:0;border:0;border-left:1px solid var(--line);border-radius:0;padding:0 calc(20px*var(--fs))}
+.drawer[data-cols="3"] .d-feed{position:sticky;top:0;align-self:start;height:calc(100dvh - var(--dh));overflow:auto;border-top:0;border-left:1px solid var(--line);background:var(--surface);padding-top:calc(10px*var(--fs));padding-bottom:0}
+.drawer[data-cols="3"] .composer{position:sticky;bottom:0;background:var(--surface);padding-bottom:calc(16px*var(--fs))}
+.d-title{display:block;width:calc(100% + 9px);background:transparent;border:1px solid transparent;font-size:calc(22px*var(--fs));line-height:1.3;font-weight:700;padding:4px 8px;border-radius:6px;margin:0 0 4px -9px;outline:none;resize:none;overflow:hidden;field-sizing:content}
 .d-title:hover{border-color:var(--line)}
-.props{display:grid;grid-template-columns:calc(96px*var(--fs)) minmax(0,1fr) calc(96px*var(--fs)) minmax(0,1fr);gap:8px 10px;align-items:center;margin-bottom:16px}
-.props .pl{color:var(--mut);font-size:calc(12px*var(--fs))}.props .wide{grid-column:span 3;display:flex;gap:6px;min-width:0}.props .wide .inp{min-width:0}
-.props>*{min-width:0}.props .inp,.props input[type=date],.props input[type=number],.props select:not(.pill):not(.prio){width:100%}
-.sec{margin-bottom:18px}.sec-h{font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+/* details rail */
+.rail-sec{padding:calc(16px*var(--fs)) 0;border-bottom:1px solid var(--line)}.rail-sec:last-child{border-bottom:0}
+.rail-h{font-size:calc(11px*var(--fs));text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-weight:600;margin-bottom:calc(10px*var(--fs))}
+.props{display:grid;grid-template-columns:calc(82px*var(--fs)) minmax(0,1fr);gap:calc(6px*var(--fs)) 10px;align-items:center}
+.props .pl{color:var(--mut);font-size:calc(12px*var(--fs))}.props .pv{min-width:0;min-height:calc(30px*var(--fs));display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.props>*{min-width:0}.props .inp,.props input[type=date],.props input[type=number],.props select:not(.pill):not(.prio){width:100%;min-width:0;padding:5px 8px}
+.props .pv .btn{margin-left:4px}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:4px 10px}.meta span:nth-child(odd){color:var(--mut)}
+/* content sections */
+.sec{margin-bottom:calc(26px*var(--fs))}.sec-h{font-weight:600;margin-bottom:calc(8px*var(--fs));display:flex;align-items:center;gap:8px}
+.sec-h .muted{font-weight:400}
 textarea{width:100%;border:1px solid var(--line);border-radius:6px;padding:8px 10px;resize:vertical;outline:none;background:var(--surface)}
-.desc{min-height:80px}
-.timecard{border:1px solid var(--line);border-radius:10px;padding:14px}
-.tc-top{display:flex;align-items:center;gap:14px;margin-bottom:10px}
-.bigclock{font:700 calc(28px*var(--fs))/1.1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em}
-.tc-btns{margin-left:auto;display:flex;gap:8px}
+.desc{min-height:calc(110px*var(--fs));max-height:60vh;field-sizing:content;line-height:1.55}
+.subs .cm{display:inline-flex;align-items:center;gap:3px;vertical-align:-1px}
+/* timer card (top of the details rail) */
+.tcard .bigclock{margin:2px 0 4px}.tcard.run .bigclock{color:var(--acc2)}
+.tcard .tc-l{display:flex;align-items:center;gap:6px}.tcard.run .pulse{animation:p 1.2s infinite}.tcard.paused .pulse{background:#f5a623}
+.bigclock{font:700 calc(26px*var(--fs))/1.15 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.tc-btns{display:flex;gap:8px;margin-top:calc(12px*var(--fs))}.tc-btns .btn{flex:1;justify-content:center}
 .prog{height:6px;background:var(--chip);border-radius:4px;overflow:hidden;margin:4px 0 2px}.prog i{display:block;height:100%;background:var(--acc)}
 .prog.over i{background:var(--red)}
 .entries{width:100%;border-collapse:collapse;margin-top:10px;font-size:calc(12.5px*var(--fs))}
@@ -233,7 +253,7 @@ kbd{font:calc(11px*var(--fs)) ui-monospace,monospace;background:rgba(255,255,255
 select.pill,select.prio{transition:box-shadow .15s,filter .15s,border-color .15s}
 select.pill:hover{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 28%,transparent);filter:brightness(1.06)}
 select.prio:hover{background:color-mix(in srgb,var(--c) 10%,var(--surface))}
-.timecard,.cmt-b{transition:border-color .15s,box-shadow .15s}.timecard:hover{border-color:var(--ab2);box-shadow:0 2px 12px rgba(123,104,238,.08)}
+.cmt-b{transition:border-color .15s,box-shadow .15s}
 /* settings */
 .settings{max-width:760px}.stbl{border-collapse:collapse;width:100%;margin:10px 0}
 .stbl td,.stbl th{padding:5px 6px;text-align:left;border-bottom:1px solid var(--line2)}.stbl th{color:var(--mut);font-weight:500;font-size:calc(11.5px*var(--fs))}
@@ -796,11 +816,14 @@ function blkTag(t){const b=blockersOf(t);if(!b.length)return '';
 const FOC='input,select,textarea,button,a[href]';
 function renderDrawer(){const ae=document.activeElement,inD=ae&&ae.closest&&ae.closest('#drawer'),key=inD&&ae.dataset.f,idx=inD&&!key?[...$('#drawer').querySelectorAll(FOC)].indexOf(ae):-1;
  let a0,a1;try{a0=ae.selectionStart;a1=ae.selectionEnd;}catch(e){}
- const was=$('#drawer').dataset.t,sc=[...$('#drawer').querySelectorAll('.d-body,.d-main,.d-side')].map(x=>x.scrollTop);
- _renderDrawer();$('#drawer').dataset.t=S.open||'';
- if(S.open&&was===S.open)$('#drawer').querySelectorAll('.d-body,.d-main,.d-side').forEach((x,i)=>{if(sc[i]!=null)x.scrollTop=sc[i];});
+ const was=$('#drawer').dataset.t,sc=[...$('#drawer').querySelectorAll('.d-body,.d-rail,.d-feed')].map(x=>x.scrollTop);
+ _renderDrawer();$('#drawer').dataset.t=S.open||'';fitTitle($('#drawer .d-title'));
+ if(S.open&&was===S.open)$('#drawer').querySelectorAll('.d-body,.d-rail,.d-feed').forEach((x,i)=>{if(sc[i]!=null)x.scrollTop=sc[i];});
  if(key){const el=$(`#drawer [data-f="${key}"]`);if(el){el.focus();try{if(a0!=null)el.setSelectionRange(a0,a1);}catch(e){}}}
  else if(idx>=0){const el=$('#drawer').querySelectorAll(FOC)[idx];el&&el.focus();}}
+/* the title is a textarea so long names wrap; size it where field-sizing:content is unsupported */
+const FS_OK=window.CSS&&CSS.supports('field-sizing','content');
+function fitTitle(el){if(!el||FS_OK)return;el.style.height='auto';el.style.height=el.scrollHeight+2+'px';}
 function _renderDrawer(){const d=$('#drawer'),ov=$('#overlay');
  if(!S.open){d.classList.remove('open','full');ov.classList.remove('open');d.innerHTML='';return;}
  const t=task(S.open),tm=S.timer,mine=tm.taskId===t.id,ms=taskMs(t),ks=sortArr(kids(t)),par=parentOf(t),rels=relsOf(t);
@@ -810,7 +833,7 @@ function _renderDrawer(){const d=$('#drawer'),ov=$('#overlay');
  const btns=!mine?`<button class="btn primary big" onclick="startTimer('${t.id}')">${I.play} Start timer</button>`
   :tm.running?`<button class="btn big" onclick="pauseTimer()">${I.pause} Pause</button><button class="btn danger big" onclick="stopTimer()">${I.stop} Stop</button>`
   :`<button class="btn primary big" onclick="resumeTimer()">${I.play} Resume</button><button class="btn danger big" onclick="stopTimer()">${I.stop} Stop</button>`;
- const other=tm.taskId&&!mine?`<div class="muted small" style="margin:-4px 0 8px">Starting will stop the running timer on ${tm.taskId}.</div>`:'';
+ const other=tm.taskId&&!mine?`<div class="muted small" style="margin-top:8px">Starting will stop the running timer on ${tm.taskId}.</div>`:'';
  const ents=[...t.time].sort((a,b)=>b.start-a.start);
  const entRows=(mine&&tm.running?`<tr class="live"><td>${new Date(tm.segStart).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</td><td>${hm(tm.segStart)} – now</td><td data-tick="seg">${fmtClock(now()-tm.segStart)}</td><td>Running…</td><td></td></tr>`:'')+
   ents.map(e=>`<tr><td>${new Date(e.start).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</td><td>${hm(e.start)} – ${hm(e.end)}${e.manual?' <span class="tag">manual</span>':''}</td><td><b>${fmtDur(e.end-e.start)}</b></td>
@@ -822,45 +845,54 @@ function _renderDrawer(){const d=$('#drawer'),ov=$('#overlay');
   ${S.editing===c.id?`<textarea id="ce-${c.id}" rows="3">${esc(c.text)}</textarea><div class="row" style="margin-top:6px"><button class="btn primary sm" onclick="saveComment('${t.id}','${c.id}')">Save</button><button class="btn sm" onclick="S.editing=null;renderDrawer()">Cancel</button></div>`:`<div class="cmt-t">${esc(c.text)}</div>`}
   </div></div>`).join('')||'<div class="muted" style="padding:10px 0">No comments yet.</div>';
  const acts=[...t.activity].sort((a,b)=>b.at-a.at).map(e=>`<div class="act"><span class="ei ${e.type}"></span><div><b>You</b> ${evText(e)}</div><span class="when" title="${new Date(e.at).toLocaleString()}">${fmtDT(e.at)}</span></div>`).join('');
- d.innerHTML=`<div class="d-head"><span class="muted">${esc(t.project)} /</span>${par?`<a class="lk" onclick="openTask('${par.id}')">${par.id} ${esc(trunc(par.title,32))}</a><span class="muted">›</span>`:''}<b>${t.id}</b><span class="sp"></span>
-  <button class="icon ${S.confirm==='del'+t.id?'warn':''}" title="Delete task" onclick="delTask('${t.id}',event)">${S.confirm==='del'+t.id?`Click again to delete${ks.length?` (+${ks.length} subtask${ks.length>1?'s':''})`:''}`:I.trash}</button>
-  <button class="icon" title="${S.full?'Collapse':'Expand to full view'}" onclick="S.full=!S.full;renderDrawer()">${I.expand}</button>
-  <button class="icon" title="Close (Esc)" onclick="closeTask()">${I.x}</button></div>
- <div class="d-body"><div class="d-main">
-  <input class="d-title" data-f="title" value="${esc(t.title)}" placeholder="Task name" onchange="setField('${t.id}','title',this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();$('#drawer [data-f=url]').focus();}">
-  <div class="urlrow">${I.link}<input class="inp" data-f="url" value="${esc(t.url)}" placeholder="Paste the task URL (ticket, PR, doc, design)…" onchange="setField('${t.id}','url',this.value)" onkeydown="if(event.key==='Enter')this.blur()">${t.url?`<a class="btn sm" href="${esc(t.url)}" target="_blank" rel="noopener">Open ↗</a>`:''}</div>
-  <div class="props">
-   <span class="pl">Status</span><div>${statusSelect(t).replace('<select','<select data-f="status"')}</div>
-   <span class="pl">Priority</span><div>${prioritySelect(t).replace('<select','<select data-f="priority"')}</div>
-   <span class="pl">Project</span><select data-f="project" onchange="setField('${t.id}','project',this.value)" class="inp">${S.projects.map(p=>`<option ${p===t.project?'selected':''}>${esc(p)}</option>`).join('')}</select>
-   <span class="pl">Tags</span><input class="inp" data-f="tags" value="${esc(t.tags.join(', '))}" placeholder="comma, separated" onchange="setField('${t.id}','tags',this.value)">
-   <span class="pl">Start date</span><button class="dbtn" data-dp data-f="dstart" onclick="openDP(event,'${t.id}','start')">📅 ${t.start?fmtDateLong(t.start):'<span class="muted">Empty</span>'}</button>
-   <span class="pl">Due date</span><button class="dbtn ${t.due&&t.due<today()&&!isDone(t)?'overdue':''}" data-dp data-f="ddue" onclick="openDP(event,'${t.id}','due')">📅 ${t.due?fmtDateLong(t.due):'<span class="muted">Empty</span>'}</button>
-   <span class="pl">Tracked</span><div><b data-tick="task:${t.id}">${fmtDur(ms)}</b>${ks.length?` <span class="muted small">own · <b data-tick="roll:${t.id}">${fmtDur(rollMs(t))}</b> incl. subtasks</span>`:''}</div>
-   <span class="pl">Parent task</span><div class="wide"><select class="inp" data-f="parent" style="flex:1" ${ks.length?'disabled title="This task has subtasks, so it can\'t become a subtask"':''} onchange="setParent('${t.id}',this.value)"><option value="">— None (top-level task) —</option>${S.tasks.filter(x=>!x.parentId&&x.id!==t.id).map(x=>`<option value="${x.id}" ${x.id===t.parentId?'selected':''}>${x.id} · ${esc(x.title)}</option>`).join('')}</select>${t.parentId?`<button class="btn sm" title="Make ${t.id} a top-level task" onclick="setParent('${t.id}','');flash('${t.id} is now a top-level task')">Move to top level</button>`:''}</div>
-   <span class="pl">Created</span><span class="muted">${fmtDT(t.created)}</span>
-   <span class="pl">Last updated</span><span class="muted">${fmtDT(t.updated)}</span>
+ const dueOver=t.due&&t.due<today()&&!isDone(t);
+ d.innerHTML=`<div class="d-head"><div class="d-crumbs"><span class="muted cx">${esc(t.project)}</span><span class="muted">/</span>${par?`<a class="lk" title="${esc(par.title)}" onclick="openTask('${par.id}')"><span>${par.id}</span><span class="cx">${esc(trunc(par.title,32))}</span></a><span class="muted">›</span>`:''}<b>${t.id}</b></div><span class="sp"></span>
+  <button class="icon ${S.confirm==='del'+t.id?'warn':''}" title="Delete task" aria-label="Delete task" onclick="delTask('${t.id}',event)">${S.confirm==='del'+t.id?`Click again to delete${ks.length?` (+${ks.length} subtask${ks.length>1?'s':''})`:''}`:I.trash}</button>
+  <button class="icon" title="${S.full?'Collapse':'Expand to full view'}" aria-label="${S.full?'Collapse':'Expand to full view'}" onclick="S.full=!S.full;renderDrawer()">${I.expand}</button>
+  <button class="icon" title="Close (Esc)" aria-label="Close" onclick="closeTask()">${I.x}</button></div>
+ <div class="d-body">
+ <div class="d-top">
+  <textarea class="d-title" data-f="title" rows="1" placeholder="Task name" aria-label="Task name" oninput="fitTitle(this)" onchange="setField('${t.id}','title',this.value.replace(/\\s*\\n\\s*/g,' '))" onkeydown="if(event.key==='Enter'){event.preventDefault();$('#drawer [data-f=url]').focus();}">${esc(t.title)}</textarea>
+  <div class="urlrow">${I.link}<input class="inp" data-f="url" value="${esc(t.url)}" placeholder="Paste the task URL (ticket, PR, doc, design)…" aria-label="Task URL" onchange="setField('${t.id}','url',this.value)" onkeydown="if(event.key==='Enter')this.blur()">${t.url?`<a class="btn sm" href="${esc(t.url)}" target="_blank" rel="noopener">Open ↗</a>`:''}</div>
+ </div>
+ <aside class="d-rail" aria-label="Task details">
+  <div class="rail-sec tcard ${mine?(tm.running?'run':'paused'):''}">
+   <div class="tc-l muted small">${mine?`<span class="pulse"></span>${tm.running?'Tracking now':'Paused'}`:'Time tracked'}</div>
+   <div class="bigclock" data-tick="clock:${t.id}">${fmtClock(ms)}</div>
+   ${ks.length?`<div class="muted small"><b data-tick="roll:${t.id}">${fmtDur(rollMs(t))}</b> including subtasks</div>`:''}
+   <div class="tc-btns">${btns}</div>${other}
   </div>
-  <div class="sec"><div class="sec-h">Description</div><textarea class="desc" data-f="desc" placeholder="Add details…" onchange="setField('${t.id}','desc',this.value)">${esc(t.desc)}</textarea></div>
+  <div class="rail-sec"><div class="rail-h">Details</div><div class="props">
+   <span class="pl">Status</span><div class="pv">${statusSelect(t).replace('<select','<select data-f="status" aria-label="Status"')}</div>
+   <span class="pl">Priority</span><div class="pv">${prioritySelect(t).replace('<select','<select data-f="priority" aria-label="Priority"')}</div>
+   <span class="pl">Project</span><div class="pv"><select data-f="project" aria-label="Project" onchange="setField('${t.id}','project',this.value)" class="inp">${S.projects.map(p=>`<option ${p===t.project?'selected':''}>${esc(p)}</option>`).join('')}</select></div>
+   <span class="pl">Tags</span><div class="pv"><input class="inp" data-f="tags" aria-label="Tags" value="${esc(t.tags.join(', '))}" placeholder="comma, separated" onchange="setField('${t.id}','tags',this.value)"></div>
+   <span class="pl">Start date</span><div class="pv"><button class="dbtn" data-dp data-f="dstart" aria-label="Start date" onclick="openDP(event,'${t.id}','start')">${I.cal} ${t.start?fmtDateLong(t.start):'<span class="muted">Empty</span>'}</button></div>
+   <span class="pl">Due date</span><div class="pv"><button class="dbtn ${dueOver?'overdue':''}" data-dp data-f="ddue" aria-label="Due date" onclick="openDP(event,'${t.id}','due')">${I.cal} ${t.due?fmtDateLong(t.due):'<span class="muted">Empty</span>'}</button></div>
+   <span class="pl">Parent task</span><div class="pv"><select class="inp" data-f="parent" aria-label="Parent task" ${ks.length?'disabled title="This task has subtasks, so it can\'t become a subtask"':''} onchange="setParent('${t.id}',this.value)"><option value="">— None (top-level task) —</option>${S.tasks.filter(x=>!x.parentId&&x.id!==t.id).map(x=>`<option value="${x.id}" ${x.id===t.parentId?'selected':''}>${x.id} · ${esc(x.title)}</option>`).join('')}</select>${t.parentId?`<button class="btn sm" title="Make ${t.id} a top-level task" onclick="setParent('${t.id}','');flash('${t.id} is now a top-level task')">Move to top level</button>`:''}</div>
+  </div></div>
+  <div class="rail-sec meta small"><span>Created</span><span>${fmtDT(t.created)}</span><span>Updated</span><span>${fmtDT(t.updated)}</span></div>
+ </aside>
+ <div class="d-main">
+  <div class="sec"><div class="sec-h">Description</div><textarea class="desc" data-f="desc" aria-label="Description" placeholder="Add details…" onchange="setField('${t.id}','desc',this.value)">${esc(t.desc)}</textarea></div>
   ${t.parentId?'':`<div class="sec"><div class="sec-h">Subtasks ${ks.length?`<span class="muted small">${ks.filter(isDone).length}/${ks.length} closed</span>`:''}</div>
    ${ks.length?`<div class="prog"><i style="width:${ks.filter(isDone).length/ks.length*100}%;background:var(--green)"></i></div>
-   <table class="subs"><tbody>${ks.map(k=>`<tr><td>${timerBtn(k)}</td><td class="nm" onclick="openTask('${k.id}')"><span class="sq" style="background:${st(k.status).color}"></span><span class="tid">${k.id}</span><span class="ttl ${isDone(k)?'done':''}">${esc(k.title)}</span>${k.comments.length?`<span class="cm">💬 ${k.comments.length}</span>`:''}</td><td>${statusSelect(k)}</td><td>${prioritySelect(k)}</td><td class="${k.due&&k.due<today()&&!isDone(k)?'overdue':'muted'}">${k.due?fmtDate(k.due):''}</td><td data-tick="task:${k.id}" class="muted">${fmtDur(taskMs(k))}</td></tr>`).join('')}</tbody></table>`:''}
-   <div class="row"><input id="st-new" data-f="stnew" class="inp" style="flex:1" placeholder="+ Add a subtask and press Enter" onkeydown="if(event.key==='Enter')addSubtask('${t.id}')"><button class="btn" onclick="addSubtask('${t.id}')">Add</button></div></div>`}
+   <table class="subs"><tbody>${ks.map(k=>`<tr><td>${timerBtn(k)}</td><td class="nm" onclick="openTask('${k.id}')"><span class="sq" style="background:${st(k.status).color}"></span><span class="tid">${k.id}</span><span class="ttl ${isDone(k)?'done':''}">${esc(k.title)}</span>${k.comments.length?`<span class="cm" title="${k.comments.length} comment${k.comments.length>1?'s':''}">${I.cmt}${k.comments.length}</span>`:''}</td><td>${statusSelect(k)}</td><td>${prioritySelect(k)}</td><td class="${k.due&&k.due<today()&&!isDone(k)?'overdue':'muted'}">${k.due?fmtDate(k.due):''}</td><td data-tick="task:${k.id}" class="muted">${fmtDur(taskMs(k))}</td></tr>`).join('')}</tbody></table>`:''}
+   <div class="row"><input id="st-new" data-f="stnew" class="inp" style="flex:1" aria-label="New subtask" placeholder="+ Add a subtask and press Enter" onkeydown="if(event.key==='Enter')addSubtask('${t.id}')"><button class="btn" onclick="addSubtask('${t.id}')">Add</button></div></div>`}
   <div class="sec rel"><div class="sec-h">Relationships${rels.length?` <span class="muted small">${rels.length}</span>`:''}</div>
    ${rels.length?relGroups(t):`<div class="muted small rel-empty">Link related tasks, or mark what this task blocks and what it's waiting on.</div>`}
    <div class="rp"><select class="inp rp-k" data-f="rpk" aria-label="Relationship type" onchange="RP.k=this.value;RP.i=0;const q=$('#rp-q');q.focus();RP.open=true;rpList()">${rpKinds(t).map(([k,l])=>`<option value="${k}" ${k===RP.k?'selected':''}>${l}</option>`).join('')}</select>
     <input class="inp rp-q" id="rp-q" data-f="rpq" value="${esc(RP.q)}" placeholder="Search tasks by ID or name…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="rp-l" aria-expanded="false" aria-label="Task to relate"
      oninput="RP.q=this.value;RP.i=0;RP.open=true;rpList()" onfocus="RP.open=true;rpList()" onblur="RP.open=false;rpList()" onkeydown="rpKey(event,'${t.id}')"></div>
    <div id="rp-l" class="rp-l" role="listbox" aria-label="Matching tasks"></div></div>
-  <div class="sec timecard"><div class="tc-top"><div><div class="muted small">Total time tracked</div><div class="bigclock" data-tick="clock:${t.id}">${fmtClock(ms)}</div></div><div class="tc-btns">${btns}</div></div>
-   ${other}
+  <div class="sec"><div class="sec-h">Time log ${t.time.length?`<span class="muted small">${t.time.length} entr${t.time.length>1?'ies':'y'} · <b data-tick="task:${t.id}">${fmtDur(ms)}</b></span>`:''}</div>
    <table class="entries"><thead><tr><th>Date</th><th>Time</th><th>Duration</th><th>Note</th><th></th></tr></thead><tbody>${entRows||'<tr><td colspan="5" class="muted">No time tracked yet.</td></tr>'}</tbody></table>
-   <div class="manual"><span class="muted small">Add time manually:</span><input type="date" id="me-d" value="${today()}"><input type="time" id="me-a"><span>–</span><input type="time" id="me-b"><input class="inp" id="me-n" placeholder="Note" style="flex:1;min-width:100px"><button class="btn" onclick="addManual('${t.id}')">Add</button></div>
+   <div class="manual"><span class="muted small">Add time manually:</span><input type="date" id="me-d" aria-label="Date" value="${today()}"><input type="time" id="me-a" aria-label="From"><span>–</span><input type="time" id="me-b" aria-label="To"><input class="inp" id="me-n" aria-label="Note" placeholder="Note" style="flex:1;min-width:100px"><button class="btn" onclick="addManual('${t.id}')">Add</button></div>
   </div>
  </div>
- <div class="d-side"><div class="tabs"><button class="${S.tab==='comments'?'on':''}" onclick="S.tab='comments';renderDrawer()">Comments (${t.comments.length})</button><button class="${S.tab==='activity'?'on':''}" onclick="S.tab='activity';renderDrawer()">Activity (${t.activity.length})</button></div>
-  ${S.tab==='comments'?`<div>${comments}</div><div class="composer"><textarea id="cmt" data-f="cmt" rows="3" placeholder="Write a comment… (Ctrl/⌘+Enter to send)" oninput="S.draft['${t.id}']=this.value" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter')addComment('${t.id}')">${esc(S.draft[t.id]||'')}</textarea><div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn primary" onclick="addComment('${t.id}')">Comment</button></div></div>`:`<div>${acts}</div>`}
- </div></div>`;}
+ <section class="d-feed" aria-label="Comments and activity"><div class="tabs"><button aria-pressed="${S.tab==='comments'}" class="${S.tab==='comments'?'on':''}" onclick="S.tab='comments';renderDrawer()">Comments (${t.comments.length})</button><button aria-pressed="${S.tab==='activity'}" class="${S.tab==='activity'?'on':''}" onclick="S.tab='activity';renderDrawer()">Activity (${t.activity.length})</button></div>
+  ${S.tab==='comments'?`<div>${comments}</div><div class="composer"><textarea id="cmt" data-f="cmt" rows="3" aria-label="New comment" placeholder="Write a comment… (Ctrl/⌘+Enter to send)" oninput="S.draft['${t.id}']=this.value" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter')addComment('${t.id}')">${esc(S.draft[t.id]||'')}</textarea><div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn primary" onclick="addComment('${t.id}')">Comment</button></div></div>`:`<div>${acts}</div>`}
+ </section></div>`;}
 
 /* ---------- reports ---------- */
 let lastEvs=[];
@@ -1097,7 +1129,7 @@ document.addEventListener('mousedown',e=>{if(DP&&!$('#dp').contains(e.target)&&!
 function toggleSB(){S.sbc=!S.sbc;savePrefs();renderSidebar();}
 const darkMQ=matchMedia('(prefers-color-scheme: dark)');
 const curTheme=()=>S.theme==='system'?(darkMQ.matches?'dark':'light'):S.theme;
-function applyAppearance(){document.documentElement.dataset.theme=curTheme();document.documentElement.style.setProperty('--fs',S.fs);}
+function applyAppearance(){document.documentElement.dataset.theme=curTheme();document.documentElement.style.setProperty('--fs',S.fs);if(typeof layoutDrawer==='function')layoutDrawer();}
 darkMQ.addEventListener('change',()=>{if(S.theme==='system'){applyAppearance();if(SY.user)renderSidebar();}});
 function setTheme(t){S.theme=t;savePrefs();applyAppearance();render();}
 function setFS(v){S.fs=v;savePrefs();applyAppearance();render();}
@@ -1174,6 +1206,9 @@ setInterval(()=>{if(SY.user&&!SY.saving&&diff().n)flush();},10000);
 document.addEventListener('visibilitychange',async()=>{if(document.visibilityState!=='visible'||!SY.user||SY.saving||now()-SY.lastLoad<30000)return;
  if(diff().n)return flush();try{await loadAll();applyStop();render();}catch(e){console.error(e);}});
 window.addEventListener('beforeunload',e=>{if(SY.user&&(SY.saving||diff().n)){flush();e.preventDefault();e.returnValue='';}});
+/* drawer layout: 1, 2 or 3 columns from its width, measured in unscaled px so a larger text size stacks sooner */
+function layoutDrawer(){const d=$('#drawer');if(!d)return;const w=d.getBoundingClientRect().width/S.fs;d.dataset.cols=w<720?1:w<1440?2:3;fitTitle($('#drawer .d-title'));}
+new ResizeObserver(layoutDrawer).observe($('#drawer'));
 loadPrefs();
 (async()=>{const {data:{session}}=await sb.auth.getSession();if(session)onSignedIn(session.user);else{$('#boot').style.display='none';showAuth();}
  sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&SY.user)location.reload();});})();
