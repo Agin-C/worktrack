@@ -67,6 +67,14 @@ Open **Reminders** in the sidebar or press **R**. For a task, use the **Reminder
 
 Add an entry here with every change: the date, what changed for users, and anything stored differently.
 
+### 2026-12-08: Filling in a task from the keyboard (`task-view-layout`)
+- **Tab order in the task panel** now follows how you fill in a task: name → URL → description → Status, Priority, Project, Tags, dates, Reminder → **Start timer** → subtasks, relationships, time log → comments → the header buttons (Delete, Expand, Close). Before, Tab went from the URL straight to Start timer, so a stray Space could start the timer and stop the one running on another task. On wide screens nothing moves; in the narrow one-column layout the description now sits above the details card.
+- **Delete is no longer the first stop.** The first Tab in an opened task, and Tab after Esc in a field, now reach the task name instead of Delete task, so Tab, Enter, Enter can't delete a task by accident.
+- **Enter in the URL field** moves to the description (Enter in the name already moved to the URL). Before, it dropped focus onto the page.
+- **The date picker works from the keyboard.** Enter on Start or Due date opens it on the selected day. ←/→ move a day, ↑/↓ a week, Page Up/Down a month, and Enter picks. Esc closes it and returns to the date field. Tab past the calendar closes it and moves on to the next field. Mouse use is unchanged.
+- **New tasks:** a task made with **New task** or **T** and closed before anything was entered is removed, with a note saying so, instead of staying as "Untitled task". **Ctrl/⌘ Enter** saves the field you're in and closes the task; **Ctrl/⌘ Shift Enter** also starts another one. In the comment box Ctrl/⌘ Enter still sends the comment.
+- Nothing is stored differently.
+
 ### 2026-12-03: Task drawer layout in the new look (`task-view-layout` merged with main)
 - The roomier drawer and its keyboard and screen-reader access now use the new ink-blue look, Fira fonts and timer colours (green running, amber paused on the timer card).
 - **Details** in the side panel gain the **Reminder** field. The parent task is no longer a Details row: it sits under **Relationships** as **Subtask of**, with **Move to top level**, and opens with Enter like the other related tasks.
