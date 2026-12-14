@@ -33,6 +33,8 @@ Set `WORKTRACK_CONFIG_DIR` to keep it somewhere else. `npm link` puts `wt` on yo
 | `wt edit <id> [--title T] [--parent ID\|none] [--priority P] [--project P] [FIELDS]` | Changes fields, logged in the task's activity as the app does |
 | `wt status <id> "In Progress"` | Moves a task (status name or id), then runs your status rules |
 | `wt comment <id> "<text>"` | Adds a comment |
+| `wt comment edit <id> <n\|cid> "<text>"` | Changes a comment. `n` is its number in `wt show`, or give the start of its id. Marked *(edited)* and logged as the app does |
+| `wt comment delete <id> <n\|cid> --yes` | Deletes a comment. Without `--yes` it only shows which one |
 | `wt link <id> <other-id> [--blocks \| --waiting-on]` | Relates two tasks: *Related to* by default, or *Blocks* / *Waiting on*. Replaces an existing relationship |
 | `wt unlink <id> <other-id>` | Removes the relationship |
 | `wt delete <id> --yes` | Deletes a task with its subtasks, comments, time and activity. Without `--yes` it only lists what would go |
@@ -50,6 +52,8 @@ DAY is `YYYY-MM-DD`, `today`, `+N` (days from today) or `none`.
 | `wt timer stop-at HH:MM \| off` | Daily stop for the running timer (off by default) |
 | `wt log <id> 1h30m [--date YYYY-MM-DD] [--start HH:MM] [--note TEXT]` | Adds a manual time entry |
 | `wt log <id> --from 10:00 --to 11:30 [--date …] [--note …]` | Same, by start and end time |
+| `wt log edit <id> <n\|eid> --note TEXT` | Changes an entry's note (`--note ""` clears it). `n` is its number in `wt show`, or give the start of its id |
+| `wt log delete <id> <n\|eid> --yes` | Deletes an entry and logs it in the task's activity, as the app does. Without `--yes` it only shows which one |
 | `wt time [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--json]` | Time logged per task in a range (default today) |
 
 `wt whoami` and `wt logout` do what they say.

@@ -75,6 +75,43 @@ export function commentRow(userId, taskId, text, now) {
   return { id: randomUUID(), user_id: userId, task_id: taskId, text, created_at: iso(now), edited_at: null };
 }
 
+// Which row a user means: a 1-based number as `wt show` lists them (sorted by `key`), or the start of its id.
+// Returns the row, or throws when nothing or more than one row matches.
+function resolveRow(rows, ref, key, what) {
+  const sorted = [...rows].sort((a, b) => a[key].localeCompare(b[key]));
+  const r = String(ref ?? '').trim().toLowerCase();
+  if (!r) throw new Error(`give the ${what} number or id`);
+  if (/^\d+$/.test(r) && Number(r) >= 1 && Number(r) <= sorted.length) return sorted[Number(r) - 1];
+  const hits = sorted.filter((c) => c.id.toLowerCase().startsWith(r));
+  if (hits.length === 1) return hits[0];
+  throw new Error(hits.length ? `"${ref}" matches ${hits.length} ${what}s; use more of the id` : `no ${what} "${ref}" (use its number or id from \`wt show\`)`);
+}
+export const resolveComment = (comments, ref) => resolveRow(comments, ref, 'created_at', 'comment');
+export const resolveEntry = (entries, ref) => resolveRow(entries, ref, 'started_at', 'time entry');
+
+// App: saveComment. Same text (after trim) changes nothing; otherwise the row patch plus the 'comment_edit' activity data.
+export function commentEdit(comment, text, now) {
+  const v = String(text).trim();
+  if (!v) throw new Error('a comment cannot be empty (use `wt comment delete` to remove it)');
+  if (v === comment.text) return null;
+  return { patch: { text: v, edited_at: iso(now) }, activity: { cid: comment.id, from: comment.text, text: v } };
+}
+
+// App: delComment. The 'comment_delete' activity data.
+export const commentDeleteData = (comment) => ({ cid: comment.id, text: comment.text });
+
+// App: delEntry's activity text: "<h m> on <d Mon>" (fmtDur + fmtDate, en-GB, year only when not the current one).
+export function entryLabel(e, now = Date.now()) {
+  const a = Date.parse(e.started_at), mins = Math.floor((Date.parse(e.ended_at) - a) / 60000);
+  const dur = mins <= 0 ? '0m' : mins >= 60 ? `${Math.floor(mins / 60)}h ${mins % 60}m` : `${mins}m`;
+  const d = new Date(a);
+  const date = d.toLocaleDateString('en-GB', d.getFullYear() === new Date(now).getFullYear()
+    ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: '2-digit' });
+  return `${dur} on ${date}`;
+}
+// App: delEntry. The 'field' activity data for a deleted time entry.
+export const entryDeleteData = (e, now) => ({ field: 'Time entry', from: entryLabel(e, now), to: 'deleted' });
+
 // Manual entry, as in the app's "Add time" form: {start,end,note,manual:true} + activity {type:'time',mins,manual:true}
 export function timeEntryRow(userId, taskId, startMs, endMs, note) {
   if (!(endMs > startMs)) throw new Error('End must be after start');

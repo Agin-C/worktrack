@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   nextTaskId, resolveStatus, DEFAULT_STATUSES, newTaskRow, activityRow, timeEntryRow, parseDuration, fmtDur,
   parseDay, fieldChanges, cutoffAfter, normTimer, NO_TIMER, closeSegment, rulesOf, statusRule, timerActionOnStatus, dailyStopDue, timerEntryRow, normHHMM,
-  deriveRelations,
+  deriveRelations, commentRow, resolveComment, commentEdit, commentDeleteData, resolveEntry, entryLabel, entryDeleteData,
 } from '../lib/rows.mjs';
 
 test('nextTaskId matches the app (min CU-101)', () => {
@@ -171,4 +171,48 @@ test('deriveRelations: a half-written pair still counts; latest event wins; unli
 test('deriveRelations: ids that no longer exist and other activity are ignored', () => {
   const r = deriveRelations([ev('A', 'linked', { rel: 'link', other: 'Z' }, 1000), ev('A', 'status', { from: 's1', to: 's2' }, 1000), ev('A', 'linked', { other: 'A' }, 1000)], ['A', 'B']);
   assert.equal(r.size, 0);
+});
+
+test('resolveComment by number (oldest first) or id prefix', () => {
+  const cs = [
+    { id: 'bbbb2222', text: 'second', created_at: '2026-01-02T00:00:00.000Z' },
+    { id: 'aaaa1111', text: 'first', created_at: '2026-01-01T00:00:00.000Z' },
+    { id: 'aaaa9999', text: 'third', created_at: '2026-01-03T00:00:00.000Z' },
+  ];
+  assert.equal(resolveComment(cs, '1').text, 'first');
+  assert.equal(resolveComment(cs, '3').text, 'third');
+  assert.equal(resolveComment(cs, 'bbbb').text, 'second');
+  assert.throws(() => resolveComment(cs, 'aaaa'), /matches 2/);
+  assert.throws(() => resolveComment(cs, '7'), /no comment/);
+  assert.throws(() => resolveComment(cs, ''), /number or id/);
+});
+
+test('commentEdit mirrors the app: trims, skips no-ops, logs from/to', () => {
+  const c = commentRow('u', 'CU-101', 'old', 0);
+  assert.equal(commentEdit(c, '  old ', 5), null);
+  assert.throws(() => commentEdit(c, '   ', 5), /empty/);
+  const e = commentEdit(c, ' new text ', 5000);
+  assert.deepEqual(e.patch, { text: 'new text', edited_at: new Date(5000).toISOString() });
+  assert.deepEqual(e.activity, { cid: c.id, from: 'old', text: 'new text' });
+  assert.deepEqual(commentDeleteData(c), { cid: c.id, text: 'old' });
+});
+
+test('resolveEntry by number (earliest first) or id prefix', () => {
+  const es = [
+    { id: 'bb11', started_at: '2026-01-02T10:00:00.000Z' },
+    { id: 'aa11', started_at: '2026-01-01T10:00:00.000Z' },
+  ];
+  assert.equal(resolveEntry(es, '1').id, 'aa11');
+  assert.equal(resolveEntry(es, 'bb').id, 'bb11');
+  assert.throws(() => resolveEntry(es, '9'), /no time entry/);
+});
+
+test('deleting a time entry logs the same text as the app', () => {
+  const start = new Date(2026, 0, 5, 9, 0).getTime();
+  const e = timeEntryRow('u', 'CU-101', start, start + 95 * 60000, '');
+  const now = new Date(2026, 5, 1).getTime();
+  assert.equal(entryLabel(e, now), '1h 35m on 5 Jan');
+  assert.equal(entryLabel(e, new Date(2027, 5, 1).getTime()), '1h 35m on 5 Jan 26');
+  assert.deepEqual(entryDeleteData(e, now), { field: 'Time entry', from: '1h 35m on 5 Jan', to: 'deleted' });
+  assert.equal(entryLabel(timeEntryRow('u', 'x', start, start + 45 * 60000), now), '45m on 5 Jan');
 });

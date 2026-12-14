@@ -9,7 +9,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import {
   DEFAULT_STATUSES, PRIORITIES, nextTaskId, resolveStatus, newTaskRow, activityRow,
-  commentRow, timeEntryRow, parseDuration, fmtDur, localMs, todayStr, parseDay, fieldChanges,
+  commentRow, resolveComment, commentEdit, commentDeleteData, resolveEntry, entryDeleteData, timeEntryRow, parseDuration, fmtDur, localMs, todayStr, parseDay, fieldChanges,
   normTimer, storedTimer, NO_TIMER, closeSegment, rulesOf, statusRule, timerActionOnStatus, dailyStopDue, timerEntryRow, normHHMM,
   REL_INV, REL_LABEL, deriveRelations,
 } from './lib/rows.mjs';
@@ -57,6 +57,10 @@ const HELP = `wt — WorkTrack from the command line
                                    then runs the app's status rules (e.g. moving to In Progress
                                    can start its timer); a closed status always stops it
   wt comment <id> <text>           add a comment
+  wt comment edit <id> <n|cid> <text>
+                                   change a comment (n = its number in "wt show", or the start of its id)
+  wt comment delete <id> <n|cid> --yes
+                                   delete a comment (without --yes it only shows which one)
   wt link <id> <other-id> [--blocks | --waiting-on]
                                    relate two tasks (default: related; --blocks: <id> blocks <other-id>;
                                    --waiting-on: <id> waits on <other-id>). Replaces an existing one
@@ -69,6 +73,10 @@ const HELP = `wt — WorkTrack from the command line
   wt log <id> <duration> [--date YYYY-MM-DD] [--start HH:MM] [--note TEXT]
   wt log <id> --from HH:MM --to HH:MM [--date YYYY-MM-DD] [--note TEXT]
                                    add a manual time entry (duration: 1h30m, 45m, 1.5h)
+  wt log edit <id> <n|eid> --note TEXT
+                                   change a time entry's note ("" clears it; n = its number in "wt show", or the start of its id)
+  wt log delete <id> <n|eid> --yes
+                                   delete a time entry (without --yes it only shows which one)
   wt timer [status]                the timer: task, running or paused, time this session; first applies the daily stop
   wt timer start <id>              start the timer on a task (stops the one on another task)
   wt timer pause | resume | stop   pause, resume or stop the timer (pause and stop log the time)
@@ -300,6 +308,61 @@ async function timerStopAt(uid, rest) {
     : `Daily stop is off (stop time ${normHHMM(auto.stopAt || '') || '19:00'} kept).`);
 }
 
+// wt comment edit|delete <id> <n|cid> ...  (app: saveComment / delComment)
+async function commentChange(action, [id, ref, ...words], o) {
+  const usage = action === 'edit' ? 'usage: wt comment edit <id> <n|cid> <text>' : 'usage: wt comment delete <id> <n|cid> --yes';
+  if (!id || !ref) die(usage);
+  const s = await session();
+  await getTask(id);
+  const comments = await fetchAll('comments', (q) => q.eq('task_id', id));
+  let c; try { c = resolveComment(comments, ref); } catch (e) { return die(e.message); }
+  const now = Date.now();
+  if (action === 'edit') {
+    let e; try { e = commentEdit(c, words.join(' '), now); } catch (err) { return die(err.message); }
+    if (!e) return console.log(`${id}: comment unchanged`);
+    const { error } = await sb.from('comments').update(e.patch).eq('user_id', s.user.id).eq('id', c.id);
+    if (error) die(`comments: ${error.message}`);
+    await insert('activity', [activityRow(s.user.id, id, 'comment_edit', e.activity, now)]);
+    await touch(s.user.id, id, now);
+    return console.log(`Comment edited on ${id}`);
+  }
+  console.log(`${id} comment ${c.id.slice(0, 8)}: ${c.text}`);
+  if (!o.yes) return console.log('Not deleted — run again with --yes to delete it.');
+  const { error } = await sb.from('comments').delete().eq('user_id', s.user.id).eq('id', c.id);
+  if (error) die(`comments: ${error.message}`);
+  await insert('activity', [activityRow(s.user.id, id, 'comment_delete', commentDeleteData(c), now)]);
+  await touch(s.user.id, id, now);
+  console.log(`Comment deleted from ${id}`);
+}
+
+// wt log edit|delete <id> <n|eid> ...  (app: setEntryNote / delEntry)
+async function entryChange(action, [id, ref], o) {
+  const usage = action === 'edit' ? 'usage: wt log edit <id> <n|eid> --note TEXT' : 'usage: wt log delete <id> <n|eid> --yes';
+  if (!id || !ref) die(usage);
+  if (action === 'edit' && o.note === undefined) die(usage);
+  const s = await session();
+  await getTask(id);
+  const entries = await fetchAll('time_entries', (q) => q.eq('task_id', id));
+  let e; try { e = resolveEntry(entries, ref); } catch (err) { return die(err.message); }
+  const when = new Date(e.started_at);
+  const desc = `${id} entry ${e.id.slice(0, 8)}: ${when.toLocaleDateString('en-CA')} ${when.toTimeString().slice(0, 5)}  ${fmtDur(Date.parse(e.ended_at) - when)}${e.note ? '  ' + e.note : ''}`;
+  if (action === 'edit') {
+    if (o.note === (e.note || '')) return console.log(`${id}: note unchanged`);
+    // Like the app's setEntryNote: only the note changes; no activity row, task untouched.
+    const { error } = await sb.from('time_entries').update({ note: o.note }).eq('user_id', s.user.id).eq('id', e.id);
+    if (error) die(`time_entries: ${error.message}`);
+    return console.log(`Note ${o.note ? 'changed' : 'cleared'} on ${id} entry ${e.id.slice(0, 8)}`);
+  }
+  console.log(desc);
+  if (!o.yes) return console.log('Not deleted — run again with --yes to delete it.');
+  const now = Date.now();
+  const { error } = await sb.from('time_entries').delete().eq('user_id', s.user.id).eq('id', e.id);
+  if (error) die(`time_entries: ${error.message}`);
+  await insert('activity', [activityRow(s.user.id, id, 'field', entryDeleteData(e, now), now)]);
+  await touch(s.user.id, id, now);
+  console.log(`Time entry deleted from ${id}`);
+}
+
 const cmds = {
   help() { console.log(HELP); },
 
@@ -381,9 +444,9 @@ const cmds = {
     if (t.url) console.log(`  url ${t.url}`);
     if (t.description) console.log('\n' + t.description.replace(/<[^>]+>/g, ''));
     console.log(`\nTime: ${fmtDur(total)} in ${time.length} entr${time.length === 1 ? 'y' : 'ies'}`);
-    time.sort((a, b) => a.started_at.localeCompare(b.started_at)).forEach((e) => {
+    time.sort((a, b) => a.started_at.localeCompare(b.started_at)).forEach((e, i) => {
       const s = new Date(e.started_at);
-      console.log(`  ${s.toLocaleDateString('en-CA')} ${s.toTimeString().slice(0, 5)}  ${fmtDur(Date.parse(e.ended_at) - s)}${e.note ? '  ' + e.note : ''}`);
+      console.log(`  ${pad(`${i + 1}.`, 3)} ${s.toLocaleDateString('en-CA')} ${s.toTimeString().slice(0, 5)}  ${fmtDur(Date.parse(e.ended_at) - s)}${e.note ? '  ' + e.note : ''}  [${e.id.slice(0, 8)}]`);
     });
     const rels = ((await relationsOf([id])).get(id) || []);
     if (rels.length) {
@@ -398,7 +461,10 @@ const cmds = {
     if (comments.length) {
       console.log('\nComments:');
       comments.sort((a, b) => a.created_at.localeCompare(b.created_at))
-        .forEach((c) => { const d = new Date(c.created_at); console.log(`  ${d.toLocaleDateString('en-CA')} ${d.toTimeString().slice(0, 5)}  ${c.text}`); });
+        .forEach((c, i) => {
+          const d = new Date(c.created_at);
+          console.log(`  ${pad(`${i + 1}.`, 3)} ${d.toLocaleDateString('en-CA')} ${d.toTimeString().slice(0, 5)}  ${c.text}${c.edited_at ? '  (edited)' : ''}  [${c.id.slice(0, 8)}]`);
+        });
     }
   },
 
@@ -573,7 +639,8 @@ const cmds = {
     die('usage: wt timer [status] | start <id> | pause | resume | stop | stop-at HH:MM|off');
   },
 
-  async comment([id, ...words]) {
+  async comment([id, ...words], o) {
+    if (id === 'edit' || id === 'delete') return commentChange(id, words, o);
     const text = words.join(' ').trim();
     if (!id || !text) die('usage: wt comment <id> <text>');
     const s = await session();
@@ -586,7 +653,8 @@ const cmds = {
     console.log(`Comment added to ${id}`);
   },
 
-  async log([id, dur], o) {
+  async log([id, dur, ...more], o) {
+    if (id === 'edit' || id === 'delete') return entryChange(id, [dur, ...more].filter((x) => x !== undefined), o);
     if (!id) die('usage: wt log <id> <duration> | wt log <id> --from HH:MM --to HH:MM');
     const date = o.date || todayStr();
     let start, end;
