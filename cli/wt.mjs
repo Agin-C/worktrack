@@ -12,6 +12,8 @@ import {
   commentRow, resolveComment, commentEdit, commentDeleteData, resolveEntry, entryDeleteData, timeEntryRow, parseDuration, fmtDur, localMs, todayStr, parseDay, fieldChanges,
   normTimer, storedTimer, NO_TIMER, closeSegment, rulesOf, statusRule, timerActionOnStatus, dailyStopDue, timerEntryRow, normHHMM,
   REL_INV, REL_LABEL, deriveRelations, parseTags, parseEstimate, remindersOnDue, remindersOnClose,
+  REPEATS, fmtWhen, relWhen, remLabel, parseWhen, reminderRow, setTaskReminder, reminderDone, reminderSnooze, reminderReopen,
+  reminderEdit, reminderRemovedData, resolveReminder, remEff,
 } from './lib/rows.mjs';
 
 // Same public project URL + publishable key the web page ships with.
@@ -79,6 +81,21 @@ const HELP = `wt — WorkTrack from the command line
                                    change a time entry's note ("" clears it; n = its number in "wt show", or the start of its id)
   wt log delete <id> <n|eid> --yes
                                    delete a time entry (without --yes it only shows which one)
+  wt remind [list] [--all] [--task ID] [--json]
+                                   reminders: Overdue / Today / Tomorrow / Later (--all adds recent done ones)
+  wt remind set <task> --at WHEN [--repeat R] [--note N] [--title T]
+                                   the task's reminder (one per task: replaces the current one)
+  wt remind add [<title>] --at WHEN [--task ID] [--repeat R] [--note N]
+                                   a reminder, linked to a task or standalone
+  wt remind done|reopen <ref>      done (a repeating one moves to its next time) / back to pending
+  wt remind snooze <ref> <10m|1h|2h30m|tomorrow>
+  wt remind edit <ref> [--title T] [--note N] [--at WHEN] [--repeat R] [--task ID|none]
+  wt remind delete <ref> --yes     (without --yes it only shows which one)
+                                   <ref> is a reminder id (start of it) or the id of the task it is on.
+                                   WHEN: +30m +2h +1d | today|tomorrow [HH:MM] | HH:MM | YYYY-MM-DD HH:MM
+                                         | due[-N][@HH:MM] (N days before the task's due date; follows it)
+                                   R: none daily weekdays weekly monthly
+                                   Needs the reminders table (reminders.sql in the repo root).
   wt timer [status]                the timer: task, running or paused, time this session; first applies the daily stop
   wt timer start <id>              start the timer on a task (stops the one on another task)
   wt timer pause | resume | stop   pause, resume or stop the timer (pause and stop log the time)
@@ -295,6 +312,134 @@ function fieldOpts(o) {
   };
 }
 
+// ---- wt remind (app: the reminders block of index.html) ----
+const REM_MISSING = 'the reminders table is missing — run reminders.sql (repo root) in Supabase → SQL Editor, then retry';
+// All reminder rows (optionally narrowed). Unlike pendingReminders, a missing table is an error here.
+async function remRows(build = (q) => q) {
+  let out = [];
+  for (let f = 0; ; f += 1000) {
+    const { data, error } = await build(sb.from('reminders').select('*')).range(f, f + 999);
+    if (error) die(/relation|schema cache|does not exist|Could not find/i.test(error.message) || ['42P01', 'PGRST205'].includes(error.code) ? REM_MISSING : `reminders: ${error.message}`);
+    out = out.concat(data);
+    if (data.length < 1000) return out;
+  }
+}
+async function remDelete(uid, ids) {
+  if (!ids.length) return;
+  const { error } = await sb.from('reminders').delete().eq('user_id', uid).in('id', ids);
+  if (error) die(`reminders: ${error.message}`);
+}
+// The task's 'field' activity for a reminder change, and its updated_at (the app's log() does both).
+async function remLog(uid, taskId, data, now) {
+  if (!taskId || !data) return;
+  await insert('activity', [activityRow(uid, taskId, 'field', data, now)]);
+  await touch(uid, taskId, now);
+}
+const id8 = (r) => r.id.slice(0, 8);
+const remTitleOf = (r, titles) => r.title || titles[r.task_id] || 'Reminder';
+async function taskTitles(rows) {
+  const ids = [...new Set(rows.map((r) => r.task_id).filter(Boolean))];
+  return ids.length ? Object.fromEntries((await fetchAll('tasks', (q) => q.in('id', ids))).map((t) => [t.id, t.title])) : {};
+}
+
+async function remindSet(uid, o, words, taskId, now) {
+  const title = String(o.title ?? words.join(' ')).trim();
+  if (!o.at) die('give --at WHEN (e.g. --at tomorrow, --at +2h, --at "2026-03-01 14:30", --at due-1)');
+  if (!title && !taskId) die('Type what to be reminded about, or pick a task');
+  const repeat = o.repeat || 'none';
+  if (!REPEATS.includes(repeat)) die(`--repeat must be one of ${REPEATS.join(', ')}`);
+  const task = taskId ? await getTask(taskId) : null;
+  if (/^due/i.test(o.at.trim()) && !task) die('"due" needs a task (--task ID)');
+  let w; try { w = parseWhen(o.at, now, task); } catch (e) { return die(`${e.message}${/due date/.test(e.message) ? ` (${taskId})` : ''}`); }
+  const f = { ...w, title, note: String(o.note || '').trim(), repeat };
+  const late = w.at <= now ? ' (that time has passed, so it shows now)' : '';
+  if (!task) {
+    const row = reminderRow(uid, f, now);
+    await insert('reminders', [row]);
+    return console.log(`Reminder ${id8(row)} set · ${fmtWhen(w.at, now)}${late}`);
+  }
+  const plan = setTaskReminder(uid, task.id, await remRows((q) => q.eq('task_id', task.id).eq('status', 'pending')), f, now);
+  if (plan.insert) await insert('reminders', [plan.insert]);
+  if (plan.update) await patchReminders(uid, [plan.update]);
+  await remDelete(uid, plan.del);
+  await remLog(uid, task.id, plan.activity, now);
+  console.log(`Reminder ${plan.update ? 'changed' : 'set'} on ${task.id} · ${fmtWhen(w.at, now)}${late}`);
+  if (plan.del.length) console.log(`  removed ${plan.del.length} other pending reminder(s) on ${task.id}: a task has one`);
+}
+
+async function remindList(o, now) {
+  let rows = await remRows(o.task ? (q) => q.eq('task_id', o.task) : undefined);
+  if (o.json) return console.log(JSON.stringify(rows, null, 2));
+  const titles = await taskTitles(rows), t0 = new Date(now).setHours(0, 0, 0, 0), DAY = 864e5;
+  const pend = rows.filter((r) => r.status === 'pending').sort((a, b) => remEff(a) - remEff(b));
+  const used = new Set();
+  const groups = [['Overdue', (r) => remEff(r) <= now], ['Today', (r) => remEff(r) < t0 + DAY], ['Tomorrow', (r) => remEff(r) < t0 + 2 * DAY], ['Later', () => true]]
+    .map(([n, fn]) => [n, pend.filter((r) => !used.has(r.id) && fn(r) && used.add(r.id))]).filter(([, g]) => g.length);
+  const line = (r, when) => console.log(`  ${id8(r)}  ${when.padEnd(44)} ${pad(r.task_id || '', 8)} ${remTitleOf(r, titles)}${r.note ? ` — ${r.note}` : ''}`);
+  if (!pend.length && !o.all) return console.log('No pending reminders.');
+  for (const [n, g] of groups) { console.log(n); g.forEach((r) => line(r, `${remLabel(r, now)} (${relWhen(remEff(r), now)})`)); }
+  if (o.all) {
+    const done = rows.filter((r) => r.status === 'done').sort((a, b) => (b.done_at || '').localeCompare(a.done_at || '')).slice(0, 30);
+    if (done.length) { console.log('Done'); done.forEach((r) => line(r, `Done ${fmtWhen(Date.parse(r.done_at || r.remind_at), now)}`)); }
+  }
+}
+
+async function remind([sub = 'list', ...rest], o) {
+  const s = await session(), uid = s.user.id, now = Date.now();
+  if (sub === 'list') return remindList(o, now);
+  if (sub === 'set') return remindSet(uid, o, [], rest[0] || die('usage: wt remind set <task> --at WHEN [--repeat R] [--note N]'), now);
+  if (sub === 'add') return remindSet(uid, o, rest, o.task, now);
+  if (!['done', 'reopen', 'snooze', 'edit', 'delete'].includes(sub)) die('usage: wt remind [list] | set | add | done | reopen | snooze | edit | delete  (wt help)');
+  const ref = rest[0] || die(`usage: wt remind ${sub} <id|task-id>${{ snooze: ' <10m|1h|tomorrow>', delete: ' --yes' }[sub] || ''}`);
+  const rows = await remRows();
+  let r; try { r = resolveReminder(rows, ref); } catch (e) { return die(e.message); }
+  const what = `${id8(r)}${r.task_id ? ` on ${r.task_id}` : ''}`;
+  if (sub === 'done') {
+    if (r.status === 'done') return console.log(`${what} is already done`);
+    const x = reminderDone(r, now);
+    await patchReminders(uid, [{ id: r.id, patch: x.patch }]);
+    await remLog(uid, r.task_id, x.activity, now);
+    return console.log(x.activity ? `Done ${what}` : `Done ${what} · next one ${fmtWhen(Date.parse(x.patch.remind_at), now)}`);
+  }
+  if (sub === 'snooze') {
+    let patch; try { patch = reminderSnooze(rest[1] || die('usage: wt remind snooze <id|task-id> <10m|1h|tomorrow>'), now); } catch (e) { return die(e.message); }
+    await patchReminders(uid, [{ id: r.id, patch }]);
+    return console.log(`Snoozed ${what} until ${fmtWhen(Date.parse(patch.snooze_until), now)}`);
+  }
+  if (sub === 'reopen') {
+    if (r.status === 'pending') return console.log(`${what} is already pending`);
+    const x = reminderReopen(r, rows, now);
+    await patchReminders(uid, [{ id: r.id, patch: x.patch }]);
+    await remDelete(uid, x.del);
+    console.log(`Reopened ${what} · ${fmtWhen(x.patch.snooze_until ? Date.parse(x.patch.snooze_until) : Date.parse(r.remind_at), now)}`);
+    return x.del.length && console.log(`  removed ${x.del.length} other pending reminder(s) on ${r.task_id}: a task has one`);
+  }
+  if (sub === 'edit') {
+    const ch = {};
+    if (o.title !== undefined) ch.title = o.title;
+    if (o.note !== undefined) ch.note = o.note;
+    if (o.repeat !== undefined) { if (!REPEATS.includes(o.repeat)) die(`--repeat must be one of ${REPEATS.join(', ')}`); ch.repeat = o.repeat; }
+    if (o.at !== undefined) {
+      let w; try { w = parseWhen(o.at, now); } catch (e) { return die(e.message.includes('no due date') ? 'edit cannot anchor to a due date; use wt remind set <task> --at due' : e.message); }
+      ch.at = w.at;
+    }
+    if (o.task !== undefined) { ch.taskId = o.task === 'none' ? null : (await getTask(o.task)).id; }
+    if (!Object.keys(ch).length) die('nothing to change: give --title, --note, --at, --repeat or --task');
+    let x; try { x = reminderEdit(r, ch, rows, now); } catch (e) { return die(e.message); }
+    await patchReminders(uid, [{ id: r.id, patch: x.patch }]);
+    await remDelete(uid, x.del);
+    console.log(`Updated ${what}`);
+    return x.del.length && console.log(`  removed ${x.del.length} other pending reminder(s) on ${x.patch.task_id}: a task has one`);
+  }
+  // delete
+  const titles = await taskTitles([r]);
+  console.log(`${what}  ${fmtWhen(Date.parse(r.remind_at), now)}  ${remTitleOf(r, titles)}`);
+  if (!o.yes) return console.log('Not deleted — run again with --yes to delete it.');
+  await remDelete(uid, [r.id]);
+  await remLog(uid, r.task_id, reminderRemovedData(r, now), now);
+  console.log(`Deleted ${what}`);
+}
+
 // Pending reminders of a task. An account without the reminders table (the app runs without it too) has none.
 async function pendingReminders(uid, taskId) {
   const { data, error } = await sb.from('reminders').select('*').eq('user_id', uid).eq('task_id', taskId).eq('status', 'pending');
@@ -453,7 +598,7 @@ const cmds = {
 
   async show([id], o) {
     if (!id) die('usage: wt show <id>');
-    await session();
+    const sess = await session();
     const t = await getTask(id);
     const q = (tbl) => fetchAll(tbl, (b) => b.eq('task_id', id));
     const [comments, time, activity] = await Promise.all([q('comments'), q('time_entries'), q('activity')]);
@@ -465,6 +610,8 @@ const cmds = {
     if (t.due_date || t.start_date) console.log(`  start ${t.start_date || '-'} · due ${t.due_date || '-'}`);
     if (t.url) console.log(`  url ${t.url}`);
     if ((t.tags || []).length || Number(t.estimate)) console.log(`  tags ${(t.tags || []).join(', ') || '-'} · estimate ${Number(t.estimate) ? Number(t.estimate) + 'h' : '-'}`);
+    const rem = (await pendingReminders(sess.user.id, id)).sort((a, b) => remEff(a) - remEff(b))[0];
+    if (rem) console.log(`  reminder ${remLabel(rem, Date.now())}  [${rem.id.slice(0, 8)}]`);
     if (t.description) console.log('\n' + t.description.replace(/<[^>]+>/g, ''));
     console.log(`\nTime: ${fmtDur(total)} in ${time.length} entr${time.length === 1 ? 'y' : 'ies'}`);
     time.sort((a, b) => a.started_at.localeCompare(b.started_at)).forEach((e, i) => {
@@ -657,6 +804,8 @@ const cmds = {
     if (act) await timerAction(uid, st, act, { ...t, status: to.id }, now, true);
   },
 
+  remind,
+
   async timer([sub = 'status', ...rest]) {
     const s = await session();
     const uid = s.user.id;
@@ -749,6 +898,7 @@ const { values: o, positionals } = parseArgs({
     yes: { type: 'boolean' }, open: { type: 'boolean' },
     blocks: { type: 'boolean' }, 'waiting-on': { type: 'boolean' },
     tags: { type: 'string' }, tag: { type: 'string' }, estimate: { type: 'string' },
+    at: { type: 'string' }, repeat: { type: 'string' }, task: { type: 'string' },
   },
 });
 const [cmd = 'help', ...args] = positionals;

@@ -1,7 +1,7 @@
 # wt — WorkTrack from the command line
 
 A small Node CLI that signs in to WorkTrack's Supabase project as you and reads or writes the same
-tables the web app uses (`settings`, `tasks`, `comments`, `time_entries`, `activity`). Every change also
+tables the web app uses (`settings`, `tasks`, `comments`, `time_entries`, `activity`, `reminders`). Every change also
 writes the activity entry the app would write, so it shows up in the task's history.
 
 ## Setup
@@ -57,6 +57,24 @@ DAY is `YYYY-MM-DD`, `today`, `+N` (days from today) or `none`.
 | `wt log delete <id> <n\|eid> --yes` | Deletes an entry and logs it in the task's activity, as the app does. Without `--yes` it only shows which one |
 | `wt time [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--json]` | Time logged per task in a range (default today) |
 
+**Reminders** (needs the `reminders` table from `reminders.sql` in the repo root)
+
+| Command | What it does |
+|---|---|
+| `wt remind [list] [--all] [--task ID] [--json]` | Pending reminders grouped Overdue / Today / Tomorrow / Later; `--all` adds the last 30 done |
+| `wt remind set <task> --at WHEN [--repeat R] [--note N]` | The task's reminder. A task has one: this replaces the current one (like the task panel's Reminder field) |
+| `wt remind add [<title>] --at WHEN [--task ID] [--repeat R] [--note N]` | A reminder on a task, or a standalone one |
+| `wt remind done <ref>` | Marks it done. A repeating reminder moves to its next time instead |
+| `wt remind reopen <ref>` | Back to pending. A time already past is snoozed to about an hour ahead |
+| `wt remind snooze <ref> 10m\|1h\|2h30m\|tomorrow` | Snoozes it (tomorrow = 9:00) |
+| `wt remind edit <ref> [--title T] [--note N] [--at WHEN] [--repeat R] [--task ID\|none]` | Changes it, as the Reminders page's edit form does |
+| `wt remind delete <ref> --yes` | Deletes it. Without `--yes` it only shows which one |
+
+`<ref>` is the start of a reminder id (shown in `wt remind`) or the id of the task it is on. `R` is `none`, `daily`,
+`weekdays`, `weekly` or `monthly`. `WHEN` is `+30m`, `+2h`, `+1d`, `today` / `tomorrow` with an optional `HH:MM`
+(9:00 by default), a bare `HH:MM` (today), `YYYY-MM-DD HH:MM`, or `due[-N][@HH:MM]`: N days before the task's due
+date at that time (9:00 by default). Due-date reminders move when the task's due date changes.
+
 `wt whoami` and `wt logout` do what they say.
 
 ## Same side effects as the app
@@ -92,8 +110,16 @@ goes for the timer: after `wt timer`, an open tab still shows its old timer and 
 second time. Creating tasks in a stale tab and the CLI at the same moment can also produce the same
 `CU-n` id.
 
+Reminders add two more things to know:
+
+- `wt remind` never fires a reminder, it only changes them. The open web app does the firing, so a reminder set for
+  a time that has already passed shows up in the app as soon as it next looks.
+- A tab that was open before the change keeps its own copy. If that tab fires a reminder you deleted from here, or
+  saves after you marked one done, it writes its old copy back and the reminder returns. Refresh the tab first.
+
 ## Keeping it in sync with the app
 
 `lib/rows.mjs` mirrors the row shapes and rules in `index.html`: `snapshot()` / `loadAll()`, `nextId()`,
-`log()`, the timer and status rules, and the relationship rows. If those change, update it there.
-`npm test` checks the row builders, the timer and rule logic, and how relationships are read back.
+`log()`, the timer and status rules, the relationship rows, and the reminder rules (`setTaskRem`, `remDone`, `remSnooze`,
+`remReopen`, `remSave`, `nextRepeat`, `fmtWhen`). If those change, update it there.
+`npm test` checks the row builders, the timer and rule logic, the reminder rules (repeats, snooze, replace, edit) and how relationships are read back.
