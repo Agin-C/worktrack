@@ -26,10 +26,11 @@ export function resolveStatus(statuses, wanted) {
 
 export function newTaskRow(userId, id, {
   title, status, project, priority = 'normal', parentId = null, description = '', startDate = null, dueDate = null, url = '',
+  tags = [], estimate = 0,
 }, now) {
   return {
     user_id: userId, id, parent_id: parentId, title, description, status, priority,
-    project, tags: [], url, start_date: startDate, due_date: dueDate, estimate: 0,
+    project, tags, url, start_date: startDate, due_date: dueDate, estimate,
     created_at: iso(now), updated_at: iso(now),
   };
 }
@@ -46,20 +47,38 @@ export function parseDay(s, now = Date.now()) {
 }
 
 // Column -> the label and value format the app's setField() logs as a 'field' activity.
-const FIELD_LABEL = { title: 'Title', description: 'Description', priority: 'Priority', project: 'Project', url: 'URL', start_date: 'Start date', due_date: 'Due date' };
+const FIELD_LABEL = { title: 'Title', description: 'Description', priority: 'Priority', project: 'Project', tags: 'Tags', url: 'URL', start_date: 'Start date', due_date: 'Due date', estimate: 'Estimate' };
 const fmtField = (col, v) => {
+  if (col === 'tags') return (v || []).join(', ');
+  if (col === 'estimate') return Number(v) ? `${Number(v)}h` : '';
   if (v == null) return '';
   if (col === 'priority') return v[0].toUpperCase() + v.slice(1);
   if (col === 'description') return v.length > 60 ? v.slice(0, 59) + '…' : v;
   return String(v);
 };
 
+const sameField = (col, a, b) => col === 'tags' ? JSON.stringify(a || []) === JSON.stringify(b || [])
+  : col === 'estimate' ? (Number(a) || 0) === (Number(b) || 0)
+  : (a ?? null) === (b ?? null) || (a ?? '') === (b ?? '');
+
+// App: setField('tags') -- "a, b ,c" -> ['a','b','c'] (blank items dropped; "" clears)
+export const parseTags = (s) => String(s).split(',').map((x) => x.trim()).filter(Boolean);
+
+// Estimate in hours: "3", "1.5", "" or "none" (= no estimate -> 0). The app takes parseFloat(v)||0; here junk is an error.
+export function parseEstimate(s) {
+  const v = String(s).trim().toLowerCase();
+  if (v === '' || v === 'none') return 0;
+  const n = Number(v);
+  if (!Number.isFinite(n) || n < 0) throw new Error(`Bad estimate "${s}" (hours, e.g. 3 or 1.5; none clears it)`);
+  return n;
+}
+
 // Diff wanted column values against a task row: the update patch plus one activity entry per changed column.
 export function fieldChanges(task, wanted) {
   const patch = {}, activity = [];
   for (const [col, v] of Object.entries(wanted)) {
     if (v === undefined || !(col in FIELD_LABEL)) continue;
-    if ((task[col] ?? null) === (v ?? null) || (task[col] ?? '') === (v ?? '')) continue;
+    if (sameField(col, task[col], v)) continue;
     patch[col] = v;
     activity.push({ field: FIELD_LABEL[col], from: fmtField(col, task[col]), to: fmtField(col, v) });
   }
@@ -246,4 +265,34 @@ export function deriveRelations(activity, taskIds) {
   const add = (x, y, rel) => { if (!out.has(x)) out.set(x, []); out.get(x).push({ id: y, rel }); };
   for (const r of last.values()) if (r.rel && ids.has(r.a) && ids.has(r.b)) { add(r.a, r.b, r.rel); add(r.b, r.a, REL_INV[r.rel]); }
   return out;
+}
+
+// ---- Reminders tied to a task (app: remOnDue / remOnClose). Rows are the `reminders` table's.
+
+// App: anchorAt. Epoch ms of `time` (HH:MM) on the due day, `days` days earlier.
+export function anchorAt(dueDay, days, time) {
+  const d = new Date(`${dueDay}T${time || '09:00'}`);
+  d.setDate(d.getDate() - days);
+  return d.getTime();
+}
+
+// The due date changed: pending reminders anchored to it follow it (snooze dropped); with no due date they stop following it.
+// Returns [{ id, patch }].
+export function remindersOnDue(reminders, task, now) {
+  const out = [];
+  for (const r of reminders) {
+    if (r.task_id !== task.id || r.anchor !== 'due' || r.status !== 'pending') continue;
+    if (!task.due_date) { out.push({ id: r.id, patch: { anchor: null } }); continue; }
+    const at = anchorAt(task.due_date, r.anchor_days || 0, r.anchor_time);
+    const patch = { remind_at: iso(at), snooze_until: null };
+    if (r.fired_at && Date.parse(r.fired_at) >= at && at > now) patch.fired_at = null;
+    out.push({ id: r.id, patch });
+  }
+  return out;
+}
+
+// The task moved to a done status by hand: its pending reminders are marked done.
+export function remindersOnClose(reminders, taskId, now) {
+  return reminders.filter((r) => r.task_id === taskId && r.status === 'pending')
+    .map((r) => ({ id: r.id, patch: { status: 'done', done_at: iso(now) } }));
 }

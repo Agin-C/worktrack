@@ -4,6 +4,7 @@ import {
   nextTaskId, resolveStatus, DEFAULT_STATUSES, newTaskRow, activityRow, timeEntryRow, parseDuration, fmtDur,
   parseDay, fieldChanges, cutoffAfter, normTimer, NO_TIMER, closeSegment, rulesOf, statusRule, timerActionOnStatus, dailyStopDue, timerEntryRow, normHHMM,
   deriveRelations, commentRow, resolveComment, commentEdit, commentDeleteData, resolveEntry, entryLabel, entryDeleteData,
+  parseTags, parseEstimate, anchorAt, remindersOnDue, remindersOnClose,
 } from '../lib/rows.mjs';
 
 test('nextTaskId matches the app (min CU-101)', () => {
@@ -215,4 +216,35 @@ test('deleting a time entry logs the same text as the app', () => {
   assert.equal(entryLabel(e, new Date(2027, 5, 1).getTime()), '1h 35m on 5 Jan 26');
   assert.deepEqual(entryDeleteData(e, now), { field: 'Time entry', from: '1h 35m on 5 Jan', to: 'deleted' });
   assert.equal(entryLabel(timeEntryRow('u', 'x', start, start + 45 * 60000), now), '45m on 5 Jan');
+});
+
+test('tags and estimate: parsed like the app and logged as field changes', () => {
+  assert.deepEqual(parseTags(' a, b ,,c '), ['a', 'b', 'c']);
+  assert.deepEqual(parseTags(''), []);
+  assert.equal(parseEstimate('1.5'), 1.5);
+  assert.equal(parseEstimate('none'), 0);
+  assert.throws(() => parseEstimate('abc'), /Bad estimate/);
+  assert.throws(() => parseEstimate('-2'), /Bad estimate/);
+  const t = { tags: ['a'], estimate: '3' };
+  assert.deepEqual(fieldChanges(t, { tags: ['a'], estimate: 3 }), { patch: {}, activity: [] });
+  const c = fieldChanges(t, { tags: ['a', 'b'], estimate: 0 });
+  assert.deepEqual(c.patch, { tags: ['a', 'b'], estimate: 0 });
+  assert.deepEqual(c.activity, [{ field: 'Tags', from: 'a', to: 'a, b' }, { field: 'Estimate', from: '3h', to: '' }]);
+  const r = newTaskRow('u', 'CU-101', { title: 'x', status: 's1', project: 'P', tags: ['z'], estimate: 2 }, 0);
+  assert.deepEqual([r.tags, r.estimate], [['z'], 2]);
+});
+
+test('reminders follow a changed due date; closing a task clears its pending ones', () => {
+  const now = new Date(2026, 0, 1).getTime();
+  const rem = (o) => ({ id: 'r', task_id: 'CU-101', anchor: 'due', anchor_days: 1, anchor_time: '09:00', status: 'pending', fired_at: null, ...o });
+  const task = { id: 'CU-101', due_date: '2026-02-10' };
+  const at = anchorAt('2026-02-10', 1, '09:00');
+  assert.equal(at, new Date(2026, 1, 9, 9, 0).getTime());
+  const [m] = remindersOnDue([rem({ fired_at: new Date(at - 1000).toISOString() }), rem({ id: 'x', anchor: null }), rem({ id: 'y', status: 'done' }), rem({ id: 'z', task_id: 'CU-9' })], task, now);
+  assert.equal(m.id, 'r');
+  assert.deepEqual(m.patch, { remind_at: new Date(at).toISOString(), snooze_until: null }); // fired before the new time: unchanged
+  assert.equal(remindersOnDue([rem({ fired_at: new Date(at + 1000).toISOString() })], task, now)[0].patch.fired_at, null);
+  assert.deepEqual(remindersOnDue([rem()], { ...task, due_date: null }, now), [{ id: 'r', patch: { anchor: null } }]);
+  const closed = remindersOnClose([rem({ anchor: null }), rem({ id: 'd', status: 'done' }), rem({ id: 'o', task_id: 'CU-9' })], 'CU-101', now);
+  assert.deepEqual(closed, [{ id: 'r', patch: { status: 'done', done_at: new Date(now).toISOString() } }]);
 });

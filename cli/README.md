@@ -25,9 +25,9 @@ Set `WORKTRACK_CONFIG_DIR` to keep it somewhere else. `npm link` puts `wt` on yo
 
 | Command | What it does |
 |---|---|
-| `wt list [--status S] [--project P] [--due DAY\|overdue] [--all] [--json]` | Tasks; finished ones hidden unless `--all` or `--status` |
+| `wt list [--status S] [--project P] [--priority P] [--tag T] [--parent ID] [--due DAY\|overdue] [--all] [--json]` | Tasks; finished ones hidden unless `--all` or `--status`. `--parent` lists one task's subtasks |
 | `wt search <text> [--open] [--json]` | Tasks whose id, title, description or URL contains the text |
-| `wt show <id> [--json]` | One task with its comments, time entries and activity |
+| `wt show <id> [--json]` | One task with its comments, time entries and relationships; `--json` adds the activity |
 | `wt statuses` | Your statuses and projects |
 | `wt add "<title>" [--project P] [--status S] [--priority P] [--parent ID] [FIELDS] [--json]` | Creates a task with the next `CU-n` id |
 | `wt edit <id> [--title T] [--parent ID\|none] [--priority P] [--project P] [FIELDS]` | Changes fields, logged in the task's activity as the app does |
@@ -39,7 +39,8 @@ Set `WORKTRACK_CONFIG_DIR` to keep it somewhere else. `npm link` puts `wt` on yo
 | `wt unlink <id> <other-id>` | Removes the relationship |
 | `wt delete <id> --yes` | Deletes a task with its subtasks, comments, time and activity. Without `--yes` it only lists what would go |
 
-FIELDS: `--description TEXT` or `--description-file PATH`, `--start-date DAY`, `--due DAY`, `--url URL`.
+FIELDS: `--description TEXT` or `--description-file PATH`, `--start-date DAY`, `--due DAY`, `--url URL`,
+`--tags "a, b"` (`""` clears), `--estimate HOURS` (`none` clears).
 DAY is `YYYY-MM-DD`, `today`, `+N` (days from today) or `none`.
 
 **Time**
@@ -57,6 +58,12 @@ DAY is `YYYY-MM-DD`, `today`, `+N` (days from today) or `none`.
 | `wt time [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--json]` | Time logged per task in a range (default today) |
 
 `wt whoami` and `wt logout` do what they say.
+
+## Same side effects as the app
+
+- `wt edit --project` also moves the task's subtasks to that project.
+- `wt edit --due` moves pending reminders that follow the due date (e.g. "1 day before due"); with `--due none` they stop following it.
+- `wt status` to a done status marks the task's pending reminders done. Moves made by a status rule don't, as in the app.
 
 ## Timer and status rules
 

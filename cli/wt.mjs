@@ -11,7 +11,7 @@ import {
   DEFAULT_STATUSES, PRIORITIES, nextTaskId, resolveStatus, newTaskRow, activityRow,
   commentRow, resolveComment, commentEdit, commentDeleteData, resolveEntry, entryDeleteData, timeEntryRow, parseDuration, fmtDur, localMs, todayStr, parseDay, fieldChanges,
   normTimer, storedTimer, NO_TIMER, closeSegment, rulesOf, statusRule, timerActionOnStatus, dailyStopDue, timerEntryRow, normHHMM,
-  REL_INV, REL_LABEL, deriveRelations,
+  REL_INV, REL_LABEL, deriveRelations, parseTags, parseEstimate, remindersOnDue, remindersOnClose,
 } from './lib/rows.mjs';
 
 // Same public project URL + publishable key the web page ships with.
@@ -44,18 +44,19 @@ const HELP = `wt — WorkTrack from the command line
   wt logout | wt whoami
 
   wt statuses                      statuses and projects from your settings
-  wt list [--status S] [--project P] [--due DAY|overdue] [--all] [--json]
-                                   tasks (done ones hidden unless --all or --status)
+  wt list [--status S] [--project P] [--priority P] [--tag T] [--parent ID] [--due DAY|overdue] [--all] [--json]
+                                   tasks (done ones hidden unless --all or --status; --parent: that task's subtasks)
   wt search <text> [--open] [--json]
                                    tasks whose id, title, description or url contains the text
-  wt show <id> [--json]            one task with comments, time and activity
+  wt show <id> [--json]            one task with comments, time and relationships (--json adds activity)
   wt add <title> [--project P] [--status S] [--priority urgent|high|normal|low|none] [--parent ID]
          [FIELDS] [--json]         create a task; prints its id (--json: {"id","title"})
   wt edit <id> [--title T] [--parent ID|none] [--priority P] [--project P] [FIELDS]
                                    change fields (logged in the task's activity like the app)
   wt status <id> <status>          move a task (status name or id, e.g. "In Progress" or s2);
                                    then runs the app's status rules (e.g. moving to In Progress
-                                   can start its timer); a closed status always stops it
+                                   can start its timer); a closed status always stops it and
+                                   marks the task's pending reminders done
   wt comment <id> <text>           add a comment
   wt comment edit <id> <n|cid> <text>
                                    change a comment (n = its number in "wt show", or the start of its id)
@@ -69,6 +70,7 @@ const HELP = `wt — WorkTrack from the command line
                                    (without --yes it only lists what would go)
 
   FIELDS: [--description TEXT | --description-file PATH] [--start-date DAY] [--due DAY] [--url URL]
+          [--tags "a, b" ("" clears)] [--estimate HOURS (none clears)]
           DAY is YYYY-MM-DD, today, +N (days from today) or none
   wt log <id> <duration> [--date YYYY-MM-DD] [--start HH:MM] [--note TEXT]
   wt log <id> --from HH:MM --to HH:MM [--date YYYY-MM-DD] [--note TEXT]
@@ -288,7 +290,21 @@ function fieldOpts(o) {
     start_date: o['start-date'] === undefined ? undefined : day(o['start-date']),
     due_date: o.due === undefined ? undefined : day(o.due),
     url: o.url,
+    tags: o.tags === undefined ? undefined : parseTags(o.tags),
+    estimate: o.estimate === undefined ? undefined : (() => { try { return parseEstimate(o.estimate); } catch (e) { return die(e.message); } })(),
   };
+}
+
+// Pending reminders of a task. An account without the reminders table (the app runs without it too) has none.
+async function pendingReminders(uid, taskId) {
+  const { data, error } = await sb.from('reminders').select('*').eq('user_id', uid).eq('task_id', taskId).eq('status', 'pending');
+  return error ? [] : data;
+}
+async function patchReminders(uid, list) {
+  for (const { id, patch } of list) {
+    const { error } = await sb.from('reminders').update(patch).eq('user_id', uid).eq('id', id);
+    if (error) die(`reminders: ${error.message}`);
+  }
 }
 
 // Read-modify-write of settings.auto: only stopOn/stopAt change; every other key (rules, views, on, from, to…) is kept.
@@ -405,6 +421,12 @@ const cmds = {
       tasks = tasks.filter((t) => t.status === s.id);
     } else if (!o.all) tasks = tasks.filter((t) => !byId[t.status]?.done);
     if (o.project) tasks = tasks.filter((t) => (t.project || '').toLowerCase() === o.project.toLowerCase());
+    if (o.priority) {
+      if (!PRIORITIES.includes(o.priority)) die(`priority must be one of ${PRIORITIES.join(', ')}`);
+      tasks = tasks.filter((t) => t.priority === o.priority);
+    }
+    if (o.tag) tasks = tasks.filter((t) => (t.tags || []).some((g) => g.toLowerCase() === o.tag.toLowerCase()));
+    if (o.parent) tasks = tasks.filter((t) => t.parent_id === o.parent);
     if (o.due === 'overdue') tasks = tasks.filter((t) => t.due_date && t.due_date < todayStr());
     else if (o.due !== undefined) {
       let d; try { d = parseDay(o.due); } catch (e) { die(e.message); }
@@ -442,6 +464,7 @@ const cmds = {
     console.log(`  status ${statuses.find((s) => s.id === t.status)?.name || t.status} · priority ${t.priority} · project ${t.project || '-'}${t.parent_id ? ' · parent ' + t.parent_id : ''}`);
     if (t.due_date || t.start_date) console.log(`  start ${t.start_date || '-'} · due ${t.due_date || '-'}`);
     if (t.url) console.log(`  url ${t.url}`);
+    if ((t.tags || []).length || Number(t.estimate)) console.log(`  tags ${(t.tags || []).join(', ') || '-'} · estimate ${Number(t.estimate) ? Number(t.estimate) + 'h' : '-'}`);
     if (t.description) console.log('\n' + t.description.replace(/<[^>]+>/g, ''));
     console.log(`\nTime: ${fmtDur(total)} in ${time.length} entr${time.length === 1 ? 'y' : 'ies'}`);
     time.sort((a, b) => a.started_at.localeCompare(b.started_at)).forEach((e, i) => {
@@ -489,6 +512,7 @@ const cmds = {
     await insert('tasks', [newTaskRow(s.user.id, id, {
       title, status, project, priority, parentId: o.parent || null,
       description: f.description ?? '', startDate: f.start_date ?? null, dueDate: f.due_date ?? null, url: f.url ?? '',
+      tags: f.tags ?? [], estimate: f.estimate ?? 0,
     }, now)]);
     const acts = [activityRow(s.user.id, id, 'created', {}, now)];
     if (parent) acts.push(activityRow(s.user.id, parent.id, 'field', { field: 'Subtasks', from: '', to: `Added ${id} ${title}` }, now));
@@ -533,6 +557,17 @@ const cmds = {
     if (error) die(error.message);
     await insert('activity', acts);
     console.log(`${id} updated: ${Object.keys(patch).filter((k) => k !== 'updated_at').join(', ')}`);
+    // As the app's setField: a new project goes to the subtasks too, and reminders tied to the due date move with it.
+    if ('project' in fields) {
+      const { data, error: e2 } = await sb.from('tasks').update({ project: fields.project }).eq('user_id', s.user.id).eq('parent_id', id).select('id');
+      if (e2) die(e2.message);
+      if (data.length) console.log(`  ${data.length} subtask(s) moved to ${fields.project} too`);
+    }
+    if ('due_date' in fields) {
+      const moves = remindersOnDue(await pendingReminders(s.user.id, id), { id, due_date: fields.due_date }, now);
+      await patchReminders(s.user.id, moves);
+      if (moves.length) console.log(`  ${moves.length} reminder(s) ${fields.due_date ? 'moved with the due date' : 'no longer follow the due date'}`);
+    }
   },
 
   async link([a, b], o) {
@@ -612,6 +647,11 @@ const cmds = {
     const now = Date.now();
     await moveStatus(uid, id, t.status, to.id, now);
     console.log(`${id} → ${to.name}`);
+    if (to.done) {
+      const cleared = remindersOnClose(await pendingReminders(uid, id), id, now);
+      await patchReminders(uid, cleared);
+      if (cleared.length) console.log(`  ${cleared.length} reminder(s) on ${id} cleared`);
+    }
     // App: timerOnStatus. A closed status stops the timer; otherwise the first "task moves to" rule runs (quietly).
     const act = timerActionOnStatus(st.rules, statuses, st.timer, id, to.id);
     if (act) await timerAction(uid, st, act, { ...t, status: to.id }, now, true);
@@ -708,6 +748,7 @@ const { values: o, positionals } = parseArgs({
     'start-date': { type: 'string' }, due: { type: 'string' }, url: { type: 'string' },
     yes: { type: 'boolean' }, open: { type: 'boolean' },
     blocks: { type: 'boolean' }, 'waiting-on': { type: 'boolean' },
+    tags: { type: 'string' }, tag: { type: 'string' }, estimate: { type: 'string' },
   },
 });
 const [cmd = 'help', ...args] = positionals;
