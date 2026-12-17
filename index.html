@@ -50,7 +50,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 /* main */
 .main{flex:1;display:flex;flex-direction:column;min-width:0}
 .top{height:56px;flex:none;background:var(--surface);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:0 18px}
-.crumb{font-weight:700;font-size:calc(16px*var(--fs));min-width:90px}
+.crumb{font-weight:700;font-size:calc(16px*var(--fs));min-width:90px;margin:0;line-height:1.3}
 .today{margin-left:auto;color:var(--mut);white-space:nowrap}.today b{color:var(--txt)}
 .tbar{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:5px 6px 5px 12px;min-width:520px;background:var(--surface)}
 .tbar.run{border-color:var(--run-b);background:var(--run-t)}.tbar.paused{border-color:var(--pz-b);background:var(--pz-bg2)}
@@ -58,6 +58,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .tb-find{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:0;background:transparent;color:var(--mut);cursor:pointer;padding:4px 0;text-align:left}
 .tb-find span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tb-find:hover{color:var(--txt)}
 .tb-find:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:4px}
+.tb-go{flex:none!important;display:inline-flex;align-items:center;gap:5px;color:var(--acc2);font-weight:500}.tb-go svg{width:12px;height:12px}
 .tb-find kbd,.btn.ghost kbd,#qk kbd{background:var(--chip);color:var(--chiptxt)}
 /* quick switcher */
 #qk{position:fixed;inset:0;z-index:90}
@@ -467,6 +468,15 @@ body.rzing{cursor:col-resize;user-select:none}
  .toolbar.opts-open .tb-opts{display:flex}
 }
 .tb-opts{display:contents}
+/* hit areas: small icon buttons keep their look but take clicks across at least 32px (44px on touch screens) */
+.tbtn,.openbtn,.caret,.sb-tg,.icon,.sb-x{position:relative}
+.tbtn::before,.openbtn::before,.caret::before,.sb-tg::before,.icon::before,.sb-x::before{content:"";position:absolute;left:50%;top:50%;width:max(100%,32px);height:max(100%,32px);transform:translate(-50%,-50%)}
+.tbl th.sortable{padding-top:0;padding-bottom:0}.thb{padding-top:7px;padding-bottom:7px}
+@media (pointer:coarse){
+ .tbtn::before,.openbtn::before,.caret::before,.sb-tg::before,.icon::before,.sb-x::before{width:max(100%,44px);height:max(100%,44px)}
+ .btn,.pill,.prio,.dcell,.toolbar select,.lsort select,.fchips summary,.dd>summary,.kadd,.kmore{min-height:44px}
+ .tb-find{min-height:40px}.sb a{min-height:44px}
+}
 .openbtn.first{margin:0 6px 0 0}
 .urlrow{display:flex;align-items:center;gap:6px;color:var(--mut);margin:-4px 0 12px -2px}
 .urlrow .inp{flex:1;border:1px solid transparent;background:transparent;border-radius:6px;padding:5px 8px;transition:border-color .15s,background .15s,box-shadow .15s}
@@ -519,6 +529,7 @@ body.rzing{cursor:col-resize;user-select:none}
 .kadd{display:flex;align-items:center;gap:6px;border:1px dashed transparent;background:transparent;color:var(--mut);border-radius:7px;padding:6px 8px;cursor:pointer;text-align:left;flex:none;transition:.15s}
 .kadd:hover,.kadd:focus-visible{border-color:color-mix(in srgb,var(--c) 40%,var(--line));color:var(--txt);background:var(--surface);outline:none}
 .kmore{border:0;background:transparent;color:var(--acc2);font-weight:600;cursor:pointer;padding:6px;border-radius:6px}.kmore:hover{background:var(--surface)}
+.kcol.kz{width:calc(190px*var(--fs))}.kcol.kz .kempty{padding:10px 6px}
 .kempty{color:var(--mut);font-size:calc(12px*var(--fs));text-align:center;padding:14px 6px;border:1px dashed color-mix(in srgb,var(--c) 30%,var(--line));border-radius:8px}
 @media (prefers-reduced-motion:reduce){.kc,.kcol,.kc-top .tbtn{transition:none}}
 #rp{position:fixed;z-index:70;display:none;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.16);width:calc(560px*var(--fs));max-width:calc(100vw - 16px);overflow:hidden;animation:pop .12s ease}
@@ -568,7 +579,7 @@ body.rzing{cursor:col-resize;user-select:none}
  .top{flex-wrap:wrap;height:auto;min-height:52px;padding:6px 12px 8px;gap:6px 10px}
  .crumb{min-width:0;flex:1}
  .top .tbar{order:9;flex:1 1 100%;min-width:0;padding:4px 4px 4px 10px;gap:8px}
- .tbar .badge,.tbar .btn.ghost kbd,.tbar .tb-l{display:none}.tbar .btn{padding:0;width:36px;height:36px;justify-content:center;font-size:0;gap:0}.tbar .btn.ghost{width:auto;padding:0 8px;font-size:calc(13px*var(--fs))}
+ .tbar .badge,.tbar .btn.ghost kbd,.tbar .tb-st,.tb-find kbd{display:none}.tbar .tb-l{font-size:calc(10.5px*var(--fs));line-height:1.2}.tbar .btn{padding:0;width:36px;height:36px;justify-content:center;font-size:0;gap:0}.tbar .btn.ghost{width:auto;padding:0 8px;font-size:calc(13px*var(--fs))}
  .tb-task{min-width:0;flex:1 1 40%}.tb-t{font-size:calc(13px*var(--fs))}
  .tb-clock{min-width:0;flex:none;font-size:calc(15px*var(--fs))}
 }
@@ -581,7 +592,7 @@ body.rzing{cursor:col-resize;user-select:none}
   <div class="sb-bg" onclick="sbMenu(false)"></div>
   <div class="main">
     <header class="top" id="top"></header>
-    <section class="content" id="content"></section>
+    <main class="content" id="content"></main>
   </div>
   <div class="overlay" id="overlay" onclick="closeTask()"></div>
   <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Task" tabindex="-1" inert></aside>
@@ -858,20 +869,19 @@ function renderSidebar(){const v=S.view;setTimeout(()=>setSync(SY.status,SY.err)
  <div class="sb-h">Projects</div>
  ${S.projects.map((p,i)=>`<a class="sub ${v==='list'&&!S.list.view&&S.list.project===p?'on':''}" onclick="goProject(${i})"><span class="dot"></span>${esc(p)}<span class="cnt">${S.tasks.filter(t=>t.project===p&&!isDone(t)).length}</span></a>`).join('')}
  ${svs().length?`<div class="sb-h">Views</div>${svs().map(x=>{const arm=S.confirm==='sv'+x.id;return `<a class="sub ${v==='list'&&S.list.view===x.id?'on':''}" onclick="S.view='list';selectView('${x.id}')">${I.flt}<span class="lbl">${esc(x.name)}</span><button class="sb-x ${arm?'warn':''}" title="${arm?'Click again to delete':'Delete view'}" aria-label="${arm?'Confirm delete view':'Delete view'} ${esc(x.name)}" onclick="event.stopPropagation();armDelView('${x.id}')">${arm?'Delete?':I.trash}</button><span class="cnt">${countFor(x.state)}</span></a>`;}).join('')}`:''}
- <div class="sb-foot"><div class="row" style="justify-content:space-between;gap:4px"><div id="sync"></div><button class="sb-tg" title="Switch to ${curTheme()==='dark'?'light':'dark'} mode" onclick="quickTheme()">${curTheme()==='dark'?I.sun:I.moon}</button></div><div class="ft" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(SY.user?SY.user.email:'')}</div><a class="ft" style="padding:4px 0;color:var(--acc2)" onclick="signOut()">Sign out</a></div>`;}
+ <div class="sb-foot"><div class="row" style="justify-content:space-between;gap:4px"><div id="sync"></div><button class="sb-tg" title="Switch to ${curTheme()==='dark'?'light':'dark'} mode" onclick="quickTheme()">${curTheme()==='dark'?I.sun:I.moon}</button></div><div class="ft" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(SY.user?SY.user.email:'')}</div><a class="ft" style="padding:8px 0;color:var(--acc2)" href="javascript:void 0" onclick="signOut()">Sign out</a></div>`;}
 function renderTop(){updateTab();const tm=S.timer;let h;
  if(tm.taskId){const t=task(tm.taskId),s=st(t.status);
   h=`<div class="tbar ${tm.running?'run':'paused'}"><span class="pulse"></span>
-   <div class="tb-task" onclick="openTask('${t.id}')"><div class="tb-l">${tm.running?'Tracking':'Paused'} · ${t.id}</div><div class="tb-t">${esc(t.title)}</div></div>
+   <div class="tb-task" onclick="openTask('${t.id}')"><div class="tb-l"><span class="tb-st">${tm.running?'Tracking':'Paused'} · </span>${t.id}</div><div class="tb-t">${esc(t.title)}</div></div>
    <span class="badge" style="--c:${s.color}">${esc(s.name)}</span>
    <span class="tb-clock" data-tick="session">${fmtClock(sessionMs())}</span>
    ${tm.running?`<button class="btn" onclick="pauseTimer()">${I.pause} Pause</button>`:`<button class="btn primary go" onclick="resumeTimer()">${I.play} Resume</button>`}
    <button class="btn danger" onclick="stopTimer()">${I.stop} Stop</button>
    <button class="btn ghost" title="Switch to another task (${MOD}+K)" onclick="qkOpen()">Switch <kbd>${MOD}K</kbd></button></div>`;
  }else{
-  h=`<div class="tbar idle"><button class="tb-find" onclick="qkOpen()" aria-haspopup="dialog">${I.search}<span>What are you working on? Find a task…</span><kbd>${MOD}K</kbd></button>
-   <span class="tb-clock muted">00:00:00</span></div>`;}
- $('#top').innerHTML=`<button class="icon sb-menu" aria-label="Open menu" aria-expanded="false" aria-controls="sb" onclick="sbMenu(true)">${I.menu}</button><div class="crumb">${{list:'Tasks',reports:'Reports',settings:'Settings',reminders:'Reminders'}[S.view]}</div>${h}
+  h=`<div class="tbar idle"><button class="tb-find" onclick="qkOpen()" aria-haspopup="dialog">${I.search}<span>What are you working on? Find a task…</span><span class="tb-go">${I.play}Start a timer</span><kbd>${MOD}K</kbd></button></div>`;}
+ $('#top').innerHTML=`<button class="icon sb-menu" aria-label="Open menu" aria-expanded="false" aria-controls="sb" onclick="sbMenu(true)">${I.menu}</button><h1 class="crumb">${{list:'Tasks',reports:'Reports',settings:'Settings',reminders:'Reminders'}[S.view]}</h1>${h}
  ${bellBtn()}<div class="today">Today: <b data-tick="today">${fmtDur(todayMs())}</b></div>`;}
 
 /* ---------- list view ---------- */
@@ -1207,12 +1217,12 @@ function renderListBody(){if(!VB.edit)renderViewBar();if(S.list.layout==='board'
  const head=`<tr><th class="c-timer"><span class="sr">Timer</span></th>${VC.map(([k,l,ns])=>{const i=L.sorts.findIndex(s=>s.k===k),so=L.sorts[i],w=Math.round(colW(k)||0);
   const sortLbl=so?`${l}, sorted ${so.dir>0?'ascending':'descending'}${L.sorts.length>1?`, sort level ${i+1}`:''}. Activate to ${so.dir>0?'reverse':'remove this sort'}`:`${l}. Activate to sort`;
   return `<th scope="col" class="${ns?'':'sortable'} ${so?'sorted':''}" ${so&&i===0?`aria-sort="${so.dir>0?'ascending':'descending'}"`:''}>${ns?l:`<button class="thb" onclick="sortBy('${k}')" aria-label="${sortLbl}" title="Click to sort · click again to reverse · third click removes">${l}${so?` ${so.dir>0?'↑':'↓'}${L.sorts.length>1?`<span class="sortn">${i+1}</span>`:''}`:''}</button>`}<span class="rz" data-k="${k}" tabindex="0" role="separator" aria-orientation="vertical" aria-label="Resize ${l} column" ${w?`aria-valuenow="${w}"`:''} aria-valuemin="${k2min(k)}" title="Drag or use ←/→ to resize · double-click or Home to reset" onmousedown="startRz(event,'${k}')" onclick="event.stopPropagation()" ondblclick="rzReset(event,'${k}')" onkeydown="rzKey(event,'${k}')"></span></th>`;}).join('')}</tr>`;
- const sortTxt=L.sorts.length?`Sorted by ${L.sorts.map((s,i)=>`<b>${i+1}. ${lbl(s.k)} ${s.dir>0?'↑':'↓'}</b>`).join(', then ')} · <a class="lk" href="javascript:void 0" onclick="clearSort()">clear sort</a>`:'Click a column header to sort; click more headers to add 2nd/3rd-level sorts';
+ const sortTxt=L.sorts.length?` · Sorted by ${L.sorts.map((s,i)=>`<b>${i+1}. ${lbl(s.k)} ${s.dir>0?'↑':'↓'}</b>`).join(', then ')} · <a class="lk" href="javascript:void 0" onclick="clearSort()">clear sort</a>`:'';
  const so0=L.sorts[0],sortable=COLS.filter(c=>!c[2]);
  const cardSort=`<span class="lsort"><select aria-label="Sort by" onchange="S.list.sorts=this.value?[{k:this.value,dir:${so0?so0.dir:1}}]:[];savePrefs();renderListBody()"><option value="">Sort: Recently updated</option>${sortable.map(([k,l])=>`<option value="${k}" ${so0?.k===k?'selected':''}>Sort: ${l}</option>`).join('')}</select>${so0?`<button class="btn sm" aria-label="${so0.dir>0?'Ascending':'Descending'}, activate to reverse" onclick="S.list.sorts[0].dir*=-1;savePrefs();renderListBody()">${so0.dir>0?'↑':'↓'}</button>`:''}</span>`;
  const tot=x=>x.items.reduce((s,t)=>s+(nested?rollMs(t):taskMs(t)),0);
  const countTxt=F.cards?`<div class="count row" style="justify-content:space-between;flex-wrap:wrap;gap:6px">Showing ${match.length} of ${S.tasks.length} tasks${cardSort}</div>`
-  :`<div class="count">Showing ${match.length} of ${S.tasks.length} tasks${nested?' · subtasks nested under their parent (greyed parents are shown for context)':''} · ${sortTxt}${F.auto.length?` · <span title="There isn't room for these columns at this window width. Widen the window, collapse the sidebar or hide other columns to see them.">Hidden to fit: ${F.auto.map(lbl).join(', ')}</span>`:''}</div>`;
+  :`<div class="count"><span title="${nested?'Subtasks are nested under their parent; greyed parents are shown for context. ':''}Click a column header to sort; click more headers to add 2nd/3rd-level sorts.">Showing ${match.length} of ${S.tasks.length} tasks</span>${sortTxt}${F.auto.length?` · <span title="There isn't room for these columns at this window width. Widen the window, collapse the sidebar or hide other columns to see them.">Hidden to fit: ${F.auto.map(lbl).join(', ')}</span>`:''}</div>`;
  $('#listBody').innerHTML=countTxt+
   (g.length?(F.cards?'<div>':'<div class="lscroll">')+g.map(x=>`<div class="group"><div class="g-h"><span class="g-pill" style="--c:${x.c}">${esc(x.n)}</span><span class="muted">${x.items.length} task${x.items.length>1?'s':''} · ${fmtDur(tot(x))} tracked</span></div>
   <div class="tblwrap">${F.cards?`<table class="tbl list cards">`:`<table class="tbl list" style="min-width:${minW}px">${cg}`}<thead>${head}</thead><tbody>${rows(x.items,VC)}</tbody></table></div></div>`).join('')+'</div>'
@@ -1254,10 +1264,10 @@ function renderBoard(){const L=S.list,g=boardGroup(),match=filtered(),nested=L.s
   const dnd=`data-i="${i}" data-k="${esc(c.k)}" ondragover="kOver(event)" ondragleave="kLeave(event)" ondrop="kDrop(event,${i})"`;
   if(L.kcol[ck])return `<section class="kcol col" style="--c:${c.c}" ${dnd} title="Expand ${esc(c.n)}" onclick="toggleKCol(${i})"><div class="kcol-h"><button class="icon" aria-label="Expand ${esc(c.n)} column">${I.chev}</button><div class="kv">${pill}</div></div></section>`;
   const more=!L.kmore[ck]&&items.length>KMAX,shown=more?items.slice(0,KMAX):items;
-  return `<section class="kcol" style="--c:${c.c}" ${dnd}><header class="kcol-h">${pill}<span class="kt" title="Time tracked on these tasks">${tr?fmtDur(tr):''}</span><button class="icon" title="Collapse column" aria-label="Collapse ${esc(c.n)} column" onclick="toggleKCol(${i})">${I.chev}</button></header>
+  return `<section class="kcol ${items.length?'':'kz'}" style="--c:${c.c}" ${dnd}><header class="kcol-h">${pill}<span class="kt" title="Time tracked on these tasks">${tr?fmtDur(tr):''}</span><button class="icon" title="Collapse column" aria-label="Collapse ${esc(c.n)} column" onclick="toggleKCol(${i})">${I.chev}</button></header>
   <div class="kcol-b">${shown.map(t=>cardHTML(t,{ctx:nested&&!mset.has(t.id)})).join('')||`<div class="kempty">${filt?'No matching tasks':'Drop a card here'}</div>`}${more?`<button class="kmore" onclick="kShowAll(${i})">Show all ${items.length}</button>`:''}
   <button class="kadd" onclick="newTask(boardCols()[${i}].set)">${I.plus} New task</button></div></section>`;}).join('');
- $('#listBody').innerHTML=`<div class="count">Showing ${match.length} of ${S.tasks.length} tasks${nested?' · subtasks roll up into their parent card':''} · drag a card to another column to change its ${g}</div><div class="board">${html}</div>`;
+ $('#listBody').innerHTML=`<div class="count" title="${nested?'Subtasks roll up into their parent card. ':''}Drag a card to another column, or press Shift+←/→ on it, to change its ${g}.">Showing ${match.length} of ${S.tasks.length} tasks</div><div class="board">${html}</div>`;
  const nb=$('#listBody .board');nb.scrollLeft=sx;nb.querySelectorAll('.kcol[data-i]').forEach(c=>{const b=c.querySelector('.kcol-b');if(b&&sy[c.dataset.k])b.scrollTop=sy[c.dataset.k];});}
 function toggleKCol(i){const ck=boardGroup()+':'+boardCols()[i].k;if(S.list.kcol[ck])delete S.list.kcol[ck];else S.list.kcol[ck]=1;savePrefs();renderBoard();}
 function kShowAll(i){S.list.kmore[boardGroup()+':'+boardCols()[i].k]=1;renderBoard();}
