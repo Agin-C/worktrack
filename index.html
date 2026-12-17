@@ -439,6 +439,34 @@ input[type=color]{width:34px;height:26px;border:1px solid var(--line);border-rad
 .rz::after{content:"";position:absolute;right:2px;top:25%;height:50%;width:2px;border-radius:2px;background:transparent;transition:background .15s}
 .tbl th:hover .rz::after{background:var(--line)}.rz:hover::after,.rzing .rz::after{background:var(--acc)!important}
 body.rzing{cursor:col-resize;user-select:none}
+.rz:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}.rz:focus-visible::after{background:var(--acc)}
+.thb{all:unset;box-sizing:border-box;display:block;width:100%;padding-right:8px;overflow:hidden;text-overflow:ellipsis;cursor:pointer;border-radius:4px}
+.thb:focus-visible{outline:2px solid var(--acc);outline-offset:2px}.tbl th.sortable{padding-right:4px}
+/* phone: each task row becomes a card — timer + title on top, the other fields wrap underneath */
+.tbl.list.cards{table-layout:auto;min-width:0!important;display:block}
+.tbl.list.cards colgroup,.tbl.list.cards thead{display:none}
+.tbl.list.cards tbody{display:block}
+.tbl.list.cards tr{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 10px 10px 50px;min-height:56px;border-bottom:1px solid var(--line2)}
+.tbl.list.cards tr:last-child{border-bottom:0}
+.tbl.list.cards td{display:block;border:0;padding:0;overflow:visible;white-space:nowrap}
+.tbl.list.cards td.c-timer{position:absolute;left:6px;top:8px;width:auto}
+.tbl.list.cards td.c-title{flex:1 1 100%;min-width:0;white-space:normal!important;line-height:1.45}
+.tbl.list.cards td.c-title.subt{padding-left:0!important}.tbl.list.cards tr.subrow{padding-left:78px}.tbl.list.cards tr.subrow td.c-timer{left:34px}
+.tbl.list.cards td.nil{display:none}
+.tbl.list.cards td[data-l]::before{content:attr(data-l) " ";color:var(--mut);font-size:calc(11px*var(--fs))}
+.tbl.list.cards .openbtn.first{opacity:1}.tbl.list.cards .delbtn:not(.warn){display:none}
+.tbl.list.cards .tbtn{width:36px;height:36px}
+.lsort{display:inline-flex;align-items:center;gap:4px}.lsort select{border:1px solid var(--line);border-radius:6px;padding:4px 6px;background:var(--surface);color:var(--txt)}
+.lsort .btn{min-width:36px;min-height:32px}
+.tb-more{display:none}
+@media (max-width:640px){
+ .toolbar{gap:6px}.toolbar .search-w{flex:1 1 calc(100% - 60px);order:0}.toolbar .tb-new{order:1}
+ .toolbar .fchips{order:2;flex:1 1 60%}.toolbar .tb-more{display:inline-flex;order:3}
+ .toolbar .sp{display:none}.toolbar .tb-new .tb-l,.toolbar .tb-new kbd{display:none}.toolbar .tb-new{min-width:40px;min-height:36px;justify-content:center}
+ .toolbar .tb-opts{display:none;order:4;flex-basis:100%;flex-wrap:wrap;gap:8px;padding-top:6px;border-top:1px solid var(--line2)}
+ .toolbar.opts-open .tb-opts{display:flex}
+}
+.tb-opts{display:contents}
 .openbtn.first{margin:0 6px 0 0}
 .urlrow{display:flex;align-items:center;gap:6px;color:var(--mut);margin:-4px 0 12px -2px}
 .urlrow .inp{flex:1;border:1px solid transparent;background:transparent;border-radius:6px;padding:5px 8px;transition:border-color .15s,background .15s,box-shadow .15s}
@@ -1066,10 +1094,12 @@ function renderList(){const L=S.list,bd=L.layout==='board';
   <label class="search-w">${I.search}<input class="search" placeholder="Search tasks, IDs, tags…" aria-label="Search tasks" value="${esc(L.q)}" oninput="S.list.q=this.value;savePrefs();renderListBody()"></label>
   <div class="fchips" id="fchips"></div>
   <span class="sp"></span>
+  <button class="btn tb-more" aria-expanded="false" aria-controls="tb-opts" onclick="const o=this.closest('.toolbar').classList.toggle('opts-open');this.setAttribute('aria-expanded',o)">View ▾</button>
+  <div class="tb-opts" id="tb-opts">
   <label class="chk">Subtasks <select onchange="S.list.subMode=this.value;savePrefs();renderListBody()">${[['nested','Nested'],['flat','As separate rows']].map(([v,l])=>`<option value="${v}" ${L.subMode===v?'selected':''}>${l}</option>`).join('')}</select></label>
   <label class="chk">${bd?'Columns by':'Group by'} <select onchange="S.list.group=this.value;savePrefs();renderListBody()">${[['status','Status'],['priority','Priority'],['project','Project'],...(bd?[]:[['none','None']])].map(([v,l])=>`<option value="${v}" ${(bd?boardGroup():L.group)===v?'selected':''}>${l}</option>`).join('')}</select></label>
-  ${bd?'':colsDD()}
-  <button class="btn primary" onclick="newTask()" title="Shortcut: T">+ New task <kbd>T</kbd></button></div><div id="listBody"></div>`;
+  ${bd?'':colsDD()}</div>
+  <button class="btn primary tb-new" onclick="newTask()" title="New task (shortcut: T)" aria-label="New task">+<span class="tb-l"> New task</span> <kbd>T</kbd></button></div><div id="listBody"></div>`;
  renderFilterChips();renderListBody();}
 function filtered(L=S.list,noSort){const q=(L.q||'').toLowerCase(),td=today(),wk=dstr(now()+7*DAY);
  const rules=(Array.isArray(L.rules)?L.rules:[]).filter(ruleOn),par=rules.some(r=>r.f==='level'&&r.op==='parent')?new Set(S.tasks.map(t=>t.parentId).filter(Boolean)):null;
@@ -1102,13 +1132,16 @@ const visCols=()=>COLS.filter(c=>c[0]==='title'||!viewCfg().hidden.includes(c[0]
 /* columns that fit #listBody: the Task column keeps at least TITLE_MIN (scaled by text size); the shown columns are dropped in AUTOHIDE order until the rest fit */
 const AUTOHIDE=['updated','start','url','project','tracked','priority'],TITLE_MIN=360;
 let LFIT={cols:null,auto:[],key:''};
+const CARDW=600; // narrower than this, rows render as cards (all chosen columns, no table header)
+const fitKey=f=>(f.cards?'cards:':'')+f.cols.map(c=>c[0]).join();
 function fitCols(){const all=visCols(),box=$('#listBody'),avail=box?box.clientWidth:0;if(!avail)return {cols:all,auto:[]};
+ if(avail<CARDW)return {cols:all,auto:[],cards:true};
  const need=cs=>40+cs.reduce((a,[k])=>a+(k==='title'?Math.max(colW('title'),Math.round(TITLE_MIN*S.fs)):colW(k)),0);
  let cols=all;const auto=[];
  for(const k of AUTOHIDE){if(need(cols)<=avail)break;if(cols.some(c=>c[0]===k)){cols=cols.filter(c=>c[0]!==k);auto.push(k);}}
  return {cols,auto};}
 const LRO=new ResizeObserver(()=>{if(RZ||S.list.layout==='board'||!$('#listBody'))return;const a=document.activeElement;if(a&&$('#listBody').contains(a)&&a.matches('input,textarea,select'))return;
- const f=fitCols();if(f.cols.map(c=>c[0]).join()!==LFIT.key)renderListBody();});
+ if(fitKey(fitCols())!==LFIT.key)renderListBody();});
 const colW=k=>S.views.__widths[k]||(COLW[k]?Math.round(COLW[k]*S.fs):0);
 function toggleCol(k,on){const key=viewKey();if(!S.views[key])S.views[key]={hidden:[...S.views.__all.hidden]};const h=S.views[key].hidden,i=h.indexOf(k);
  if(!on&&i<0)h.push(k);if(on&&i>=0)h.splice(i,1);$('#dd-cols').innerHTML='Columns'+(h.length?` <b>(${h.length} hidden)</b>`:'');scheduleSave();renderListBody();}
@@ -1125,7 +1158,13 @@ document.addEventListener('mousemove',e=>{if(!RZ)return;const w=Math.max(k2min(R
 document.addEventListener('mouseup',()=>{if(!RZ)return;if(RZ.cur){S.views.__widths[RZ.k]=RZ.cur;scheduleSave();}RZ=null;rzEnded=Date.now();document.body.classList.remove('rzing');});
 const k2min=k=>k==='title'?160:k==='url'?40:60;
 function rzReset(e,k){e.stopPropagation();delete S.views.__widths[k];scheduleSave();renderListBody();}
-function syncTblMin(){const cols=LFIT.cols||visCols(),sum=40+cols.reduce((a,[k])=>a+(k===RZ?.k&&RZ.cur?RZ.cur:(colW(k)||320)),0);document.querySelectorAll('.tbl.list').forEach(t=>t.style.minWidth=sum+'px');}
+/* keyboard resize on the focused column edge: ←/→ by 16px (Shift: 64px), Home resets to the default width */
+function rzKey(e,k){const step=e.shiftKey?64:16,th=e.target.parentElement;let w;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight')w=Math.max(k2min(k),Math.round(th.getBoundingClientRect().width)+(e.key==='ArrowRight'?step:-step));
+ else if(e.key!=='Home')return;
+ e.preventDefault();e.stopPropagation();if(w)S.views.__widths[k]=w;else delete S.views.__widths[k];scheduleSave();renderListBody();
+ document.querySelector(`.rz[data-k="${k}"]`)?.focus();}
+function syncTblMin(){const cols=LFIT.cols||visCols(),sum=40+cols.reduce((a,[k])=>a+(k===RZ?.k&&RZ.cur?RZ.cur:(colW(k)||320)),0);document.querySelectorAll('.tbl.list:not(.cards)').forEach(t=>t.style.minWidth=sum+'px');}
 function statusSelect(t){const s=st(t.status);return `<select class="pill" style="--c:${s.color}" onchange="setField('${t.id}','status',this.value)">${S.statuses.map(x=>`<option value="${x.id}" ${x.id===t.status?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`;}
 function prioritySelect(t){const p=pr(t.priority);return `<select class="prio" style="--c:${p.color}" onchange="setField('${t.id}','priority',this.value)">${S.priorities.map(x=>`<option value="${x.id}" ${x.id===t.priority?'selected':''}>⚑ ${x.name}</option>`).join('')}</select>`;}
 function timerBtn(t){const tm=S.timer,mine=tm.taskId===t.id;
@@ -1143,12 +1182,12 @@ function rowHTML(t,o={},VC=visCols()){const s=st(t.status),tm=S.timer,ks=kids(t)
   title:()=>`<td class="c-title ${o.sub?'subt':''}">${caret}<button class="openbtn first" title="Open task details" aria-label="Open ${t.id}" data-open="${t.id}" onclick="openTask('${t.id}')">${I.expand}</button><span class="sq" style="background:${s.color}"></span><span class="tid lnk" onclick="openTask('${t.id}')" title="Open task">${t.id}</span>${S.editTitle===t.id?`<input class="te" id="te-${t.id}" value="${esc(t.title)}" onkeydown="if(event.key==='Enter')this.blur();if(event.key==='Escape'){S.editTitle=null;renderListBody();}" onblur="commitTitle('${t.id}',this.value)">`:`<span class="ttl ed ${s.done?'done':''}" title="${esc(t.title)} — click to rename" onclick="editTitle(event,'${t.id}')">${esc(t.title)}</span>`}${subc}${plbl}${t.tags.map(g=>`<span class="tag">${esc(g)}</span>`).join('')}${t.comments.length?`<span class="cm">💬 ${t.comments.length}</span>`:''}${bellTag(t)}${blkTag(t)}<button class="openbtn delbtn ${S.confirm==='del'+t.id?'warn':''}" title="Delete task" onclick="delTask('${t.id}',event)">${S.confirm==='del'+t.id?`Delete${ks.length?` + ${ks.length} subtask${ks.length>1?'s':''}`:''}?`:I.trash}</button></td>`,
   status:()=>`<td>${statusSelect(t)}</td>`,
   priority:()=>`<td>${prioritySelect(t)}</td>`,
-  project:()=>`<td class="muted">${esc(t.project)}</td>`,
-  start:()=>`<td>${dateCell(t,'start')}</td>`,
-  due:()=>`<td>${dateCell(t,'due')}</td>`,
-  tracked:()=>`<td class="${(mine&&tm.running)||kidRun?'live':''}" data-tick="${roll?'roll':'task'}:${t.id}" title="${roll?`Own ${fmtDur(taskMs(t))} + subtasks`:''}">${ms?fmtDur(ms):'—'}</td>`,
-  url:()=>`<td>${t.url?`<a class="urlic" href="${esc(t.url)}" target="_blank" rel="noopener" title="${esc(t.url)}">${I.link}</a>`:''}</td>`,
-  updated:()=>`<td class="muted" title="${fmtDT(t.updated)}">${rel(t.updated)}</td>`};
+  project:()=>`<td class="muted ${t.project?'':'nil'}">${esc(t.project)}</td>`,
+  start:()=>`<td class="${t.start?'':'nil'}" data-l="Start">${dateCell(t,'start')}</td>`,
+  due:()=>`<td data-l="Due">${dateCell(t,'due')}</td>`,
+  tracked:()=>`<td class="${(mine&&tm.running)||kidRun?'live':''} ${ms||mine?'':'nil'}" data-l="⏱" data-tick="${roll?'roll':'task'}:${t.id}" title="${roll?`Own ${fmtDur(taskMs(t))} + subtasks`:''}">${ms?fmtDur(ms):'—'}</td>`,
+  url:()=>`<td class="${t.url?'':'nil'}">${t.url?`<a class="urlic" href="${esc(t.url)}" target="_blank" rel="noopener" title="${esc(t.url)}">${I.link}</a>`:''}</td>`,
+  updated:()=>`<td class="muted" data-l="Updated" title="${fmtDT(t.updated)}">${rel(t.updated)}</td>`};
  return `<tr class="${S.open===t.id?'sel':''} ${mine?(tm.running?'tracking':'tracking paused'):''} ${o.sub?'subrow':''} ${o.ctx?'ctx':''}"><td class="c-timer">${timerBtn(t)}</td>${VC.map(([k])=>C[k]()).join('')}</tr>`;}
 function renderListBody(){if(!VB.edit)renderViewBar();if(S.list.layout==='board')return renderBoard();const L=S.list,match=filtered(),nested=L.subMode==='nested';let arr=match,mset=new Set(match.map(t=>t.id));
  if(nested){const ids=new Set();match.forEach(t=>ids.add(t.parentId||t.id));arr=sortArr(S.tasks.filter(t=>ids.has(t.id)));}
@@ -1161,16 +1200,22 @@ function renderListBody(){if(!VB.edit)renderViewBar();if(S.list.layout==='board'
  else if(L.group==='project')g=S.projects.map(p=>({n:p,c:'#5b6371',items:arr.filter(t=>t.project===p)}));
  else g=[{n:'All tasks',c:'#5b6371',items:arr}];
  g=g.filter(x=>x.items.length);
- const F=fitCols(),VC=F.cols;LFIT={cols:VC,auto:F.auto,key:VC.map(c=>c[0]).join()};LRO.disconnect();LRO.observe($('#listBody'));
+ const F=fitCols(),VC=F.cols;LFIT={cols:VC,auto:F.auto,key:fitKey(F)};LRO.disconnect();LRO.observe($('#listBody'));
  const cg=`<colgroup><col style="width:40px">${VC.map(([k])=>`<col data-c="${k}" style="${colW(k)?`width:${colW(k)}px`:''}">`).join('')}</colgroup>`;
  const minW=40+VC.reduce((a,[k])=>a+(colW(k)||320),0);
- const head=`<tr><th class="c-timer"></th>${VC.map(([k,l,ns])=>{const i=L.sorts.findIndex(s=>s.k===k),so=L.sorts[i];return `<th class="${ns?'':'sortable'} ${so?'sorted':''}" ${ns?'':`onclick="sortBy('${k}')" title="Click to sort · click again to reverse · third click removes"`}>${l}${so?` ${so.dir>0?'↑':'↓'}${L.sorts.length>1?`<span class="sortn">${i+1}</span>`:''}`:''}<span class="rz" title="Drag to resize · double-click to reset" onmousedown="startRz(event,'${k}')" onclick="event.stopPropagation()" ondblclick="rzReset(event,'${k}')"></span></th>`;}).join('')}</tr>`;
  const lbl=k=>COLS.find(c=>c[0]===k)[1];
- const sortTxt=L.sorts.length?`Sorted by ${L.sorts.map((s,i)=>`<b>${i+1}. ${lbl(s.k)} ${s.dir>0?'↑':'↓'}</b>`).join(', then ')} · <a class="lk" onclick="clearSort()">clear sort</a>`:'Click a column header to sort; click more headers to add 2nd/3rd-level sorts';
+ const head=`<tr><th class="c-timer"><span class="sr">Timer</span></th>${VC.map(([k,l,ns])=>{const i=L.sorts.findIndex(s=>s.k===k),so=L.sorts[i],w=Math.round(colW(k)||0);
+  const sortLbl=so?`${l}, sorted ${so.dir>0?'ascending':'descending'}${L.sorts.length>1?`, sort level ${i+1}`:''}. Activate to ${so.dir>0?'reverse':'remove this sort'}`:`${l}. Activate to sort`;
+  return `<th scope="col" class="${ns?'':'sortable'} ${so?'sorted':''}" ${so&&i===0?`aria-sort="${so.dir>0?'ascending':'descending'}"`:''}>${ns?l:`<button class="thb" onclick="sortBy('${k}')" aria-label="${sortLbl}" title="Click to sort · click again to reverse · third click removes">${l}${so?` ${so.dir>0?'↑':'↓'}${L.sorts.length>1?`<span class="sortn">${i+1}</span>`:''}`:''}</button>`}<span class="rz" data-k="${k}" tabindex="0" role="separator" aria-orientation="vertical" aria-label="Resize ${l} column" ${w?`aria-valuenow="${w}"`:''} aria-valuemin="${k2min(k)}" title="Drag or use ←/→ to resize · double-click or Home to reset" onmousedown="startRz(event,'${k}')" onclick="event.stopPropagation()" ondblclick="rzReset(event,'${k}')" onkeydown="rzKey(event,'${k}')"></span></th>`;}).join('')}</tr>`;
+ const sortTxt=L.sorts.length?`Sorted by ${L.sorts.map((s,i)=>`<b>${i+1}. ${lbl(s.k)} ${s.dir>0?'↑':'↓'}</b>`).join(', then ')} · <a class="lk" href="javascript:void 0" onclick="clearSort()">clear sort</a>`:'Click a column header to sort; click more headers to add 2nd/3rd-level sorts';
+ const so0=L.sorts[0],sortable=COLS.filter(c=>!c[2]);
+ const cardSort=`<span class="lsort"><select aria-label="Sort by" onchange="S.list.sorts=this.value?[{k:this.value,dir:${so0?so0.dir:1}}]:[];savePrefs();renderListBody()"><option value="">Sort: Recently updated</option>${sortable.map(([k,l])=>`<option value="${k}" ${so0?.k===k?'selected':''}>Sort: ${l}</option>`).join('')}</select>${so0?`<button class="btn sm" aria-label="${so0.dir>0?'Ascending':'Descending'}, activate to reverse" onclick="S.list.sorts[0].dir*=-1;savePrefs();renderListBody()">${so0.dir>0?'↑':'↓'}</button>`:''}</span>`;
  const tot=x=>x.items.reduce((s,t)=>s+(nested?rollMs(t):taskMs(t)),0);
- $('#listBody').innerHTML=`<div class="count">Showing ${match.length} of ${S.tasks.length} tasks${nested?' · subtasks nested under their parent (greyed parents are shown for context)':''} · ${sortTxt}${F.auto.length?` · <span title="There isn't room for these columns at this window width. Widen the window, collapse the sidebar or hide other columns to see them.">Hidden to fit: ${F.auto.map(lbl).join(', ')}</span>`:''}</div>`+
-  (g.length?'<div class="lscroll">'+g.map(x=>`<div class="group"><div class="g-h"><span class="g-pill" style="--c:${x.c}">${esc(x.n)}</span><span class="muted">${x.items.length} task${x.items.length>1?'s':''} · ${fmtDur(tot(x))} tracked</span></div>
-  <div class="tblwrap"><table class="tbl list" style="min-width:${minW}px">${cg}<thead>${head}</thead><tbody>${rows(x.items,VC)}</tbody></table></div></div>`).join('')+'</div>'
+ const countTxt=F.cards?`<div class="count row" style="justify-content:space-between;flex-wrap:wrap;gap:6px">Showing ${match.length} of ${S.tasks.length} tasks${cardSort}</div>`
+  :`<div class="count">Showing ${match.length} of ${S.tasks.length} tasks${nested?' · subtasks nested under their parent (greyed parents are shown for context)':''} · ${sortTxt}${F.auto.length?` · <span title="There isn't room for these columns at this window width. Widen the window, collapse the sidebar or hide other columns to see them.">Hidden to fit: ${F.auto.map(lbl).join(', ')}</span>`:''}</div>`;
+ $('#listBody').innerHTML=countTxt+
+  (g.length?(F.cards?'<div>':'<div class="lscroll">')+g.map(x=>`<div class="group"><div class="g-h"><span class="g-pill" style="--c:${x.c}">${esc(x.n)}</span><span class="muted">${x.items.length} task${x.items.length>1?'s':''} · ${fmtDur(tot(x))} tracked</span></div>
+  <div class="tblwrap">${F.cards?`<table class="tbl list cards">`:`<table class="tbl list" style="min-width:${minW}px">${cg}`}<thead>${head}</thead><tbody>${rows(x.items,VC)}</tbody></table></div></div>`).join('')+'</div>'
   :S.tasks.length?`<div class="empty">No tasks match these filters.</div>`:`<div class="empty"><div style="font-size:1.15em;font-weight:600;color:var(--txt);margin-bottom:6px">Your workspace is empty</div>Create your first task, or load sample data to explore (you can delete it later in Settings).<div class="row" style="justify-content:center;margin-top:14px"><button class="btn primary" onclick="newTask()">+ New task</button><button class="btn" onclick="loadDemo()">Load sample data</button></div></div>`);}
 
 /* ---------- board view ---------- */
