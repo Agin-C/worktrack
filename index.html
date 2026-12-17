@@ -309,7 +309,7 @@ textarea{width:100%;border:1px solid var(--line);border-radius:6px;padding:8px 1
 .rep-b{flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;justify-content:center;position:relative}
 .rep-b i{display:block;width:72%;max-width:30px;min-height:0;background:var(--acc);border-radius:3px 3px 0 0;opacity:.85}
 .rep-b:hover i{opacity:1}.rep-b.today i{opacity:1}
-.rep-b.zero i{height:2px!important;background:var(--line);border-radius:0}
+.rep-b.zero i{height:3px!important;background:var(--mut);opacity:.4;border-radius:2px 2px 0 0}
 .rep-b .v{position:absolute;bottom:calc(var(--h) + 3px);font-size:calc(10px*var(--fs));color:var(--mut);white-space:nowrap}
 .rep-x{display:flex;gap:3px;grid-column:2;margin-top:5px}
 .rep-x span{flex:1;min-width:0;text-align:center;font-size:calc(10px*var(--fs));color:var(--mut);white-space:nowrap;overflow:visible}
@@ -418,7 +418,7 @@ select.pill:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 55%,tran
 select.prio:hover{background:color-mix(in srgb,var(--c) 10%,var(--surface))}
 .cmt-b{transition:border-color .15s,box-shadow .15s}
 /* settings */
-.settings{max-width:760px}.stbl{border-collapse:collapse;width:100%;margin:10px 0}
+.settings{max-width:760px}.set-idx{position:sticky;top:-16px;z-index:3;display:flex;flex-wrap:wrap;gap:6px;padding:10px 0;margin:-10px 0 6px;background:var(--bg)}@media (max-width:640px){.set-idx{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.set-idx .chip{flex:none}}.st-del{white-space:nowrap;text-align:right}.st-del .btn+.btn{margin-left:4px}.stbl{border-collapse:collapse;width:100%;margin:10px 0}
 .stbl td,.stbl th{padding:5px 6px;text-align:left;border-bottom:1px solid var(--line2)}.stbl th{color:var(--mut);font-weight:500;font-size:calc(11.5px*var(--fs))}
 input[type=color]{width:34px;height:26px;border:1px solid var(--line);border-radius:5px;padding:1px;background:var(--surface);cursor:pointer}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -552,7 +552,8 @@ body.rzing{cursor:col-resize;user-select:none}
 .rpage{max-width:900px}.rset{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 14px;margin-bottom:12px}
 .rset svg{vertical-align:-2px;color:var(--acc2)}.ok{color:var(--acc2)}
 .rbanner{border-radius:10px;padding:10px 14px;margin-bottom:12px;border:1px solid}.rbanner.err{background:color-mix(in srgb,var(--red) 10%,var(--surface));border-color:color-mix(in srgb,var(--red) 40%,var(--surface))}
-.rform .rf-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.rf-l{color:var(--mut);width:56px}
+.rform .rf-dt{display:inline-flex;gap:6px}.rf-dt select{min-width:96px}
+.rf-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.rf-l{color:var(--mut);width:56px}
 .rgroup{margin:16px 0}.rlist{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:visible}
 .ri{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-bottom:1px solid var(--line2);transition:background .15s}.ri:last-child{border-bottom:0}.ri:hover{background:var(--subtle2)}
 .ri-ic{color:var(--acc2);padding-top:2px}.ri.od .ri-ic{color:var(--red)}.ri.dn{opacity:.6}.ri.dn .ri-t{text-decoration:line-through}
@@ -1481,7 +1482,7 @@ function renderReports(){const R=S.report,[a,b]=range();
  const showV=days.length<=14;
  const chart=`<div class="rep-plot" role="img" aria-label="Hours tracked per day, ${esc(repRangeLabel(a,b))}. ${peak?'Most on '+dlbl(peak.x,{weekday:'long',day:'numeric',month:'long'})+', '+fmtDur(peakMs)+'.':'No time tracked.'}">
   <div class="rep-y num" aria-hidden="true"><span>${top}h</span><span>${top/2}h</span><span>0</span></div>
-  <div class="rep-bars" aria-hidden="true">${days.map(d=>{const h=d.ms/HOUR/top*100;return `<div class="rep-b ${d.ms?'':'zero'} ${d.x===t0?'today':''}" style="--h:${h}%" title="${dlbl(d.x,{weekday:'short',day:'numeric',month:'short'})}: ${fmtDur(d.ms)}">${showV&&d.ms?`<span class="v num">${(d.ms/HOUR).toFixed(1)}</span>`:''}<i style="height:${h}%"></i></div>`;}).join('')}</div>
+  <div class="rep-bars" aria-hidden="true">${days.map(d=>{const h=d.ms/HOUR/top*100;return `<div class="rep-b ${d.ms?'':'zero'} ${d.x===t0?'today':''}" style="--h:${h}%" title="${dlbl(d.x,{weekday:'short',day:'numeric',month:'short'})}: ${fmtDur(d.ms)}">${showV?`<span class="v num">${d.ms?(d.ms/HOUR).toFixed(1):'0'}</span>`:''}<i style="height:${h}%"></i></div>`;}).join('')}</div>
   <div class="rep-x" aria-hidden="true">${days.map((d,i)=>`<span class="${d.x===t0?'today':''}">${(days.length-1-i)%every===0?(days.length<=7?dlbl(d.x,{weekday:'short'}):dlbl(d.x)):''}</span>`).join('')}</div></div>`;
  const chips=g=>{const c={};g.evs.forEach(e=>c[e.type]=(c[e.type]||0)+1);const L={status:'status change',comment_add:'comment',comment_edit:'comment edit',comment_delete:'comment deleted',field:'field edit',time:'time log',created:'created'};
   const done=g.evs.some(e=>e.type==='status'&&st(e.to).done);
@@ -1541,7 +1542,7 @@ function renderSettings(){
    <td><input type="color" value="${s.color}" onchange="S.statuses[${i}].color=this.value;render()"></td>
    <td><input class="inp" value="${esc(s.name)}" onchange="S.statuses[${i}].name=this.value.trim()||'Untitled';render()"></td>
    <td><input type="checkbox" ${s.done?'checked':''} onchange="S.statuses[${i}].done=this.checked;render()"></td>
-   <td class="muted">${n}</td><td>${S.statuses.length>1?`<button class="btn sm ${S.confirm==='st'+s.id?'primary':'danger'}" onclick="delStatus(${i})">${S.confirm==='st'+s.id?(n?`Move ${n} task${n>1?'s':''} & delete`:'Confirm'):'Delete'}</button>`:''}</td></tr>`;}).join('')}</tbody></table>
+   <td class="muted">${n}</td><td class="st-del">${S.statuses.length>1?(S.confirm==='st'+s.id?`<button class="btn sm danger" onclick="delStatus(${i})">${n?`Move ${n} task${n>1?'s':''} & delete`:'Delete'}</button><button class="btn sm" onclick="S.confirm=null;renderSettings()">Cancel</button>`:`<button class="icon" title="Delete status" aria-label="Delete status ${esc(s.name)}" onclick="delStatus(${i})">${I.trash}</button>`):''}</td></tr>`;}).join('')}</tbody></table>
   <div class="row"><input id="ns-name" class="inp" placeholder="New status, e.g. QA"><input type="color" id="ns-color" value="#9b59b6"><button class="btn primary" onclick="addStatus()">+ Add status</button></div></div>
  <div class="card"><h3>Appearance</h3><div class="muted" style="margin-bottom:10px">Saved for this browser, so each monitor/device can have its own.</div>
   <div class="row" style="margin-bottom:10px"><span style="width:90px">Theme</span><div class="seg2">${[['system','System'],['light','Light'],['dark','Dark']].map(([v,l])=>`<button class="${S.theme===v?'on':''}" onclick="setTheme('${v}')">${l}</button>`).join('')}</div></div>
@@ -1554,7 +1555,12 @@ function renderSettings(){
  <div class="card"><h3>Data & account</h3><div class="muted" style="margin-bottom:8px">Signed in as <b>${esc(SY.user?SY.user.email:'')}</b>. Everything saves automatically to your Supabase database.</div>
   <div class="row"><button class="btn" onclick="exportJSON()">${I.dl} Export JSON backup</button><button class="btn ${S.confirm==='all'?'primary':'danger'}" onclick="deleteAllTasks()">${S.confirm==='all'?'Click again to delete all '+S.tasks.length+' tasks':'Delete all tasks'}</button><button class="btn" onclick="signOut()">Sign out</button></div></div>
  <div class="card"><h3>Priorities</h3><div class="muted" style="margin-bottom:8px">ClickUp-style fixed set (can be made customisable like statuses if you want).</div><div class="row">${S.priorities.map(p=>`<span class="chip prc" style="--c:${p.color}">⚑ ${p.name}</span>`).join('')}</div></div>
- </div>`;}
+ </div>`;
+ settingsIndex();}
+/* section index at the top of Settings, built from the cards' headings */
+function settingsIndex(){const box=$('#content .settings');if(!box)return;const hs=[...box.querySelectorAll(':scope>.card>h3')];
+ hs.forEach(h=>{h.parentElement.id='set-'+h.firstChild.textContent.trim().toLowerCase().replace(/[^a-z]+/g,'-').replace(/-$/,'');});
+ box.insertAdjacentHTML('afterbegin',`<nav class="set-idx" aria-label="Settings sections">${hs.map(h=>`<button class="chip" onclick="document.getElementById('${h.parentElement.id}').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})">${esc(h.firstChild.textContent.trim())}</button>`).join('')}</nav>`);const m=box.firstElementChild.offsetHeight+8+'px';hs.forEach(h=>h.parentElement.style.scrollMarginTop=m);}
 
 /* ---------- automations settings ---------- */
 const stOpts=(v,any)=>(any?`<option value="" ${v?'':'selected'}>${any}</option>`:(hasSt(v)?'':`<option value="" selected disabled>Pick a status</option>`))+S.statuses.map(x=>`<option value="${x.id}" ${x.id===v?'selected':''}>${esc(x.name)}</option>`).join('');
@@ -1844,6 +1850,14 @@ function remSec(t){const rs=taskRems(t.id),hasDue=!!t.due;
   <span class="sp"></span><button class="icon" title="Mark done" onclick="remDone('${r.id}')">✓</button><button class="icon" title="Edit" onclick="remEdit('${r.id}')">${I.pen}</button><button class="icon ${S.rconf===r.id?'warn':''}" title="Delete" onclick="remDel('${r.id}')">${S.rconf===r.id?'Delete?':I.x}</button></div>`).join('')}
  <div class="rpre">${[['On due date, 9 am','due0'],['1 day before due','due1'],['In 1 hour','h1'],['Tomorrow 9 am','tmr']].map(([l,k])=>`<button class="chip" ${k.startsWith('due')&&!hasDue?'disabled title="Set a due date first"':''} onclick="remQuick('${t.id}','${k}')">+ ${l}</button>`).join('')}<button class="chip" onclick="remCustom('${t.id}')">+ Custom…</button></div></div>`;}
 /* the Reminders page */
+/* New reminder form: a date box and a time list (every 15 minutes) instead of one raw date-time field */
+function rfTimes(at){const cur=at?hm(at):'',o=[];for(let m=0;m<1440;m+=15){const v=String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');o.push(v);}
+ if(cur&&!o.includes(cur))o.push(cur),o.sort();
+ const lbl=v=>{const [h,mi]=v.split(':').map(Number);return new Date(2000,0,1,h,mi).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});};
+ return (at?'':'<option value="">Time</option>')+o.map(v=>`<option value="${v}" ${v===cur?'selected':''}>${lbl(v)}</option>`).join('');}
+function rfSetDT(d,t){const base=S.rf.at?new Date(S.rf.at):null;
+ const day=d!=null?d:(base?dstr(base.getTime()):(t?today():''));if(!day){S.rf.at=null;return renderReminders();}
+ const tm=t!=null&&t!==''?t:(base?hm(base.getTime()):'09:00');S.rf.at=new Date(day+'T'+tm).getTime();renderReminders();}
 function renderReminders(){const f=S.rf,pend=S.reminders.filter(r=>r.status==='pending').sort((a,b)=>remEff(a)-remEff(b));
  const t0=sod(now()),used=new Set();
  const groups=[['Overdue',r=>remEff(r)<=now()],['Today',r=>remEff(r)<t0+DAY],['Tomorrow',r=>remEff(r)<t0+2*DAY],['Later',()=>true]]
@@ -1860,14 +1874,14 @@ function renderReminders(){const f=S.rf,pend=S.reminders.filter(r=>r.status==='p
  const perm='Notification' in window?Notification.permission:'unsupported';
  const banner=SY.remErr?`<div class="rbanner err"><b>Reminders need a one-time database update.</b> In Supabase, open <b>SQL Editor → New query</b>, paste <b>reminders.sql</b> from the repo and click <b>Run</b>. Then reload this page. Until then, new reminders work in this tab only and are not saved.</div>`:'';
  $('#content').innerHTML=`<div class="rpage">${banner}
- <div class="rset"><span>${I.bell} Desktop notifications: ${perm==='granted'?'<b class="ok">On</b>':perm==='denied'?'<b class="overdue">Blocked</b> <span class="muted small">Allow them for this site in your browser’s site settings.</span>':perm==='unsupported'?'<span class="muted">Not supported in this browser</span>':`<button class="btn sm primary" onclick="askNotif()">Turn on</button> <span class="muted small">so reminders reach you while you’re in other tabs or apps</span>`}</span>
+ <div class="rset"><span>${I.bell} Desktop notifications: ${perm==='granted'?'<b class="ok">On</b>':perm==='denied'?(S.notifHide?'<b class="overdue">Blocked</b>':'<b class="overdue">Blocked</b> <span class="muted small">Allow them for this site in your browser’s site settings.</span> <button class="icon" title="Hide this tip" aria-label="Hide notification tip" onclick="S.notifHide=1;savePrefs();renderReminders()">✕</button>'):perm==='unsupported'?'<span class="muted">Not supported in this browser</span>':`<button class="btn sm primary" onclick="askNotif()">Turn on</button> <span class="muted small">so reminders reach you while you’re in other tabs or apps</span>`}</span>
   <span class="sp"></span><label class="chk"><input type="checkbox" ${S.remSound?'checked':''} onchange="toggleRemSound()">Sound</label>
   <span class="muted small" title="Reminders fire while WorkTrack is open in a tab, even in the background. Missed ones show here when you next open it.">ⓘ Works while WorkTrack is open</span></div>
  <div class="card rform"><h3>${f.edit?'Edit reminder':'New reminder'} <span class="muted small" style="font-weight:400">· shortcut R</span></h3>
   <div class="rf-row"><input class="inp" id="rf-title" placeholder="${f.taskId?'Leave empty to use the task name':'Remind me to…'}" value="${esc(f.title)}" oninput="S.rf.title=this.value" onkeydown="if(event.key==='Enter')remSave()" style="flex:1;min-width:220px">
    <select class="inp" onchange="S.rf.taskId=this.value;renderReminders()" style="max-width:44%"><option value="">No task (general reminder)</option>${opts.map(t=>`<option value="${t.id}" ${t.id===f.taskId?'selected':''}>${t.id} · ${esc(trunc(t.title,55))}</option>`).join('')}</select></div>
   <div class="rf-row"><span class="rf-l">When</span>${remPresets().map(([l,v])=>`<button class="chip ${f.at===v?'on':''}" onclick="S.rf.at=${v};renderReminders()">${l}</button>`).join('')}
-   <input type="datetime-local" class="inp" value="${f.at?toLocalInput(f.at):''}" onchange="S.rf.at=this.value?new Date(this.value).getTime():null;renderReminders()">${f.at?`<span class="muted small">${relWhen(f.at)}</span>`:''}</div>
+   <span class="rf-dt"><input type="date" class="inp" aria-label="Reminder date" value="${f.at?dstr(f.at):''}" onchange="rfSetDT(this.value,null)"><select class="inp" aria-label="Reminder time" onchange="rfSetDT(null,this.value)">${rfTimes(f.at)}</select></span>${f.at?`<span class="muted small">${relWhen(f.at)}</span>`:''}</div>
   <div class="rf-row"><span class="rf-l">Repeat</span><select class="inp" onchange="S.rf.repeat=this.value">${REP.map(([v,l])=>`<option value="${v}" ${f.repeat===v?'selected':''}>${l}</option>`).join('')}</select>
    <input class="inp" placeholder="Note (optional)" value="${esc(f.note)}" oninput="S.rf.note=this.value" style="flex:1;min-width:160px">
    <button class="btn primary" onclick="remSave()">${f.edit?'Save':'Add reminder'}</button>${f.edit?'<button class="btn" onclick="remCancel()">Cancel</button>':''}</div>
@@ -1974,8 +1988,8 @@ function commitTitle(id,v){if(S.editTitle!==id)return;S.editTitle=null;const t=t
 /* ---------- prefs (per browser) ---------- */
 // Per-browser view preferences, filters included. Filters are checked against the loaded data by cleanFilters().
 const PREF_KEYS=['sorts','group','subMode','showDone','layout','kcol','q','status','priority','project','tag','due','rules','view','allState'];
-function savePrefs(){try{const p={sbc:S.sbc,theme:S.theme,fs:S.fs,remSound:S.remSound};PREF_KEYS.forEach(k=>p[k]=S.list[k]);localStorage.setItem('wt-prefs',JSON.stringify(p));}catch(e){}}
-function loadPrefs(){try{const p=JSON.parse(localStorage.getItem('wt-prefs')||'{}'),d=S.list;if(p.sbc!=null)S.sbc=p.sbc;if(p.theme)S.theme=p.theme;if(p.fs)S.fs=p.fs;if(p.remSound!=null)S.remSound=p.remSound;
+function savePrefs(){try{const p={sbc:S.sbc,theme:S.theme,fs:S.fs,remSound:S.remSound,notifHide:S.notifHide};PREF_KEYS.forEach(k=>p[k]=S.list[k]);localStorage.setItem('wt-prefs',JSON.stringify(p));}catch(e){}}
+function loadPrefs(){try{const p=JSON.parse(localStorage.getItem('wt-prefs')||'{}'),d=S.list;if(p.sbc!=null)S.sbc=p.sbc;if(p.theme)S.theme=p.theme;if(p.fs)S.fs=p.fs;if(p.remSound!=null)S.remSound=p.remSound;if(p.notifHide)S.notifHide=1;
  PREF_KEYS.forEach(k=>{if(p[k]!=null&&Array.isArray(p[k])===Array.isArray(d[k])&&typeof p[k]===typeof d[k])S.list[k]=p[k];});}catch(e){}applyAppearance();}
 document.addEventListener('mousedown',e=>{if(DP&&!$('#dp').contains(e.target)&&!e.target.closest('[data-dp]'))closeDP();});
 function toggleSB(){S.sbc=!S.sbc;savePrefs();renderSidebar();}
