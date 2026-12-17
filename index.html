@@ -431,6 +431,7 @@ input[type=color]{width:34px;height:26px;border:1px solid var(--line);border-rad
 .toast.show{opacity:1}
 /* columns */
 .tblwrap{overflow-x:auto;border-radius:8px}
+.lscroll{overflow-x:auto}.lscroll .tblwrap{overflow:visible}
 .tbl.list .c-title{white-space:nowrap!important}
 .tbl.list{table-layout:fixed;width:100%}.tbl.list td{overflow:hidden;text-overflow:ellipsis}
 .tbl.list th{position:relative;overflow:hidden;text-overflow:ellipsis}
@@ -1098,6 +1099,16 @@ const COLW={title:0,status:130,priority:105,project:150,start:90,due:90,tracked:
 const viewKey=()=>S.list.project||'__all';
 function viewCfg(){return S.views[viewKey()]||S.views.__all;}
 const visCols=()=>COLS.filter(c=>c[0]==='title'||!viewCfg().hidden.includes(c[0]));
+/* columns that fit #listBody: the Task column keeps at least TITLE_MIN (scaled by text size); the shown columns are dropped in AUTOHIDE order until the rest fit */
+const AUTOHIDE=['updated','start','url','project','tracked','priority'],TITLE_MIN=360;
+let LFIT={cols:null,auto:[],key:''};
+function fitCols(){const all=visCols(),box=$('#listBody'),avail=box?box.clientWidth:0;if(!avail)return {cols:all,auto:[]};
+ const need=cs=>40+cs.reduce((a,[k])=>a+(k==='title'?Math.max(colW('title'),Math.round(TITLE_MIN*S.fs)):colW(k)),0);
+ let cols=all;const auto=[];
+ for(const k of AUTOHIDE){if(need(cols)<=avail)break;if(cols.some(c=>c[0]===k)){cols=cols.filter(c=>c[0]!==k);auto.push(k);}}
+ return {cols,auto};}
+const LRO=new ResizeObserver(()=>{if(RZ||S.list.layout==='board'||!$('#listBody'))return;const a=document.activeElement;if(a&&$('#listBody').contains(a)&&a.matches('input,textarea,select'))return;
+ const f=fitCols();if(f.cols.map(c=>c[0]).join()!==LFIT.key)renderListBody();});
 const colW=k=>S.views.__widths[k]||(COLW[k]?Math.round(COLW[k]*S.fs):0);
 function toggleCol(k,on){const key=viewKey();if(!S.views[key])S.views[key]={hidden:[...S.views.__all.hidden]};const h=S.views[key].hidden,i=h.indexOf(k);
  if(!on&&i<0)h.push(k);if(on&&i>=0)h.splice(i,1);$('#dd-cols').innerHTML='Columns'+(h.length?` <b>(${h.length} hidden)</b>`:'');scheduleSave();renderListBody();}
@@ -1114,7 +1125,7 @@ document.addEventListener('mousemove',e=>{if(!RZ)return;const w=Math.max(k2min(R
 document.addEventListener('mouseup',()=>{if(!RZ)return;if(RZ.cur){S.views.__widths[RZ.k]=RZ.cur;scheduleSave();}RZ=null;rzEnded=Date.now();document.body.classList.remove('rzing');});
 const k2min=k=>k==='title'?160:k==='url'?40:60;
 function rzReset(e,k){e.stopPropagation();delete S.views.__widths[k];scheduleSave();renderListBody();}
-function syncTblMin(){const cols=visCols(),sum=40+cols.reduce((a,[k])=>a+(k===RZ?.k&&RZ.cur?RZ.cur:(colW(k)||320)),0);document.querySelectorAll('.tbl.list').forEach(t=>t.style.minWidth=sum+'px');}
+function syncTblMin(){const cols=LFIT.cols||visCols(),sum=40+cols.reduce((a,[k])=>a+(k===RZ?.k&&RZ.cur?RZ.cur:(colW(k)||320)),0);document.querySelectorAll('.tbl.list').forEach(t=>t.style.minWidth=sum+'px');}
 function statusSelect(t){const s=st(t.status);return `<select class="pill" style="--c:${s.color}" onchange="setField('${t.id}','status',this.value)">${S.statuses.map(x=>`<option value="${x.id}" ${x.id===t.status?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`;}
 function prioritySelect(t){const p=pr(t.priority);return `<select class="prio" style="--c:${p.color}" onchange="setField('${t.id}','priority',this.value)">${S.priorities.map(x=>`<option value="${x.id}" ${x.id===t.priority?'selected':''}>⚑ ${x.name}</option>`).join('')}</select>`;}
 function timerBtn(t){const tm=S.timer,mine=tm.taskId===t.id;
@@ -1150,16 +1161,16 @@ function renderListBody(){if(!VB.edit)renderViewBar();if(S.list.layout==='board'
  else if(L.group==='project')g=S.projects.map(p=>({n:p,c:'#5b6371',items:arr.filter(t=>t.project===p)}));
  else g=[{n:'All tasks',c:'#5b6371',items:arr}];
  g=g.filter(x=>x.items.length);
- const VC=visCols();
+ const F=fitCols(),VC=F.cols;LFIT={cols:VC,auto:F.auto,key:VC.map(c=>c[0]).join()};LRO.disconnect();LRO.observe($('#listBody'));
  const cg=`<colgroup><col style="width:40px">${VC.map(([k])=>`<col data-c="${k}" style="${colW(k)?`width:${colW(k)}px`:''}">`).join('')}</colgroup>`;
  const minW=40+VC.reduce((a,[k])=>a+(colW(k)||320),0);
  const head=`<tr><th class="c-timer"></th>${VC.map(([k,l,ns])=>{const i=L.sorts.findIndex(s=>s.k===k),so=L.sorts[i];return `<th class="${ns?'':'sortable'} ${so?'sorted':''}" ${ns?'':`onclick="sortBy('${k}')" title="Click to sort · click again to reverse · third click removes"`}>${l}${so?` ${so.dir>0?'↑':'↓'}${L.sorts.length>1?`<span class="sortn">${i+1}</span>`:''}`:''}<span class="rz" title="Drag to resize · double-click to reset" onmousedown="startRz(event,'${k}')" onclick="event.stopPropagation()" ondblclick="rzReset(event,'${k}')"></span></th>`;}).join('')}</tr>`;
  const lbl=k=>COLS.find(c=>c[0]===k)[1];
  const sortTxt=L.sorts.length?`Sorted by ${L.sorts.map((s,i)=>`<b>${i+1}. ${lbl(s.k)} ${s.dir>0?'↑':'↓'}</b>`).join(', then ')} · <a class="lk" onclick="clearSort()">clear sort</a>`:'Click a column header to sort; click more headers to add 2nd/3rd-level sorts';
  const tot=x=>x.items.reduce((s,t)=>s+(nested?rollMs(t):taskMs(t)),0);
- $('#listBody').innerHTML=`<div class="count">Showing ${match.length} of ${S.tasks.length} tasks${nested?' · subtasks nested under their parent (greyed parents are shown for context)':''} · ${sortTxt}</div>`+
-  (g.length?g.map(x=>`<div class="group"><div class="g-h"><span class="g-pill" style="--c:${x.c}">${esc(x.n)}</span><span class="muted">${x.items.length} task${x.items.length>1?'s':''} · ${fmtDur(tot(x))} tracked</span></div>
-  <div class="tblwrap"><table class="tbl list" style="min-width:${minW}px">${cg}<thead>${head}</thead><tbody>${rows(x.items,VC)}</tbody></table></div></div>`).join('')
+ $('#listBody').innerHTML=`<div class="count">Showing ${match.length} of ${S.tasks.length} tasks${nested?' · subtasks nested under their parent (greyed parents are shown for context)':''} · ${sortTxt}${F.auto.length?` · <span title="There isn't room for these columns at this window width. Widen the window, collapse the sidebar or hide other columns to see them.">Hidden to fit: ${F.auto.map(lbl).join(', ')}</span>`:''}</div>`+
+  (g.length?'<div class="lscroll">'+g.map(x=>`<div class="group"><div class="g-h"><span class="g-pill" style="--c:${x.c}">${esc(x.n)}</span><span class="muted">${x.items.length} task${x.items.length>1?'s':''} · ${fmtDur(tot(x))} tracked</span></div>
+  <div class="tblwrap"><table class="tbl list" style="min-width:${minW}px">${cg}<thead>${head}</thead><tbody>${rows(x.items,VC)}</tbody></table></div></div>`).join('')+'</div>'
   :S.tasks.length?`<div class="empty">No tasks match these filters.</div>`:`<div class="empty"><div style="font-size:1.15em;font-weight:600;color:var(--txt);margin-bottom:6px">Your workspace is empty</div>Create your first task, or load sample data to explore (you can delete it later in Settings).<div class="row" style="justify-content:center;margin-top:14px"><button class="btn primary" onclick="newTask()">+ New task</button><button class="btn" onclick="loadDemo()">Load sample data</button></div></div>`);}
 
 /* ---------- board view ---------- */
