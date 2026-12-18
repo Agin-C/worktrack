@@ -175,7 +175,7 @@ select.prio:hover{border-color:var(--line)}select.prio option{color:var(--opt)}
 .drawer{--dh:calc(50px*var(--fs));--gut:calc(26px*var(--fs));position:fixed;top:0;right:0;bottom:0;width:min(calc(960px*var(--fs)),96vw);background:var(--surface);box-shadow:-10px 0 30px rgba(0,0,0,.12);transform:translateX(102%);transition:transform .22s ease,width .22s ease;z-index:40;display:flex;flex-direction:column}
 .drawer.open{transform:none}.drawer.full{width:calc(100vw - 40px)}
 /* header: breadcrumb + actions */
-.d-head{order:-1;display:flex;align-items:center;gap:4px;height:var(--dh);padding:0 10px 0 var(--gut);border-bottom:1px solid var(--line);flex:none}
+.d-head{order:-2;display:flex;align-items:center;gap:4px;height:var(--dh);padding:0 10px 0 var(--gut);border-bottom:1px solid var(--line);flex:none}
 .d-crumbs{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}.d-crumbs>*{flex:none}.d-crumbs .cx{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .d-crumbs .lk{flex:0 1 auto;min-width:0;display:flex;gap:5px}
 .d-head .icon{min-width:32px;height:32px}
@@ -217,6 +217,74 @@ textarea{width:100%;border:1px solid var(--line);border-radius:6px;padding:8px 1
 .tcard .tc-l{display:flex;align-items:center;gap:6px}.tcard.run .pulse{animation:p 1.2s infinite}
 .bigclock{font-weight:600;font-size:calc(26px*var(--fs));line-height:1.15}
 .tc-btns{display:flex;gap:8px;margin-top:calc(12px*var(--fs))}.tc-btns .btn{flex:1;justify-content:center}
+/* task type chip in the drawer header */
+.ttype{display:inline-flex;align-items:center;gap:4px;margin-left:6px;border:1px solid var(--line);border-radius:5px;padding:1px 2px 1px 6px;color:var(--txt2);background:var(--surface)}
+.ttype select{border:0;background:transparent;font-size:calc(11px*var(--fs));font-weight:700;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;padding:2px;outline:none;color:inherit}
+.ttype option{text-transform:none;color:var(--opt);background:var(--surface)}
+.ttype:focus-within{outline:2px solid var(--acc);outline-offset:1px}
+.ttype.bug{color:var(--red-tx);border-color:color-mix(in srgb,var(--red) 40%,transparent);background:color-mix(in srgb,var(--red) 7%,var(--surface))}
+/* compact header once the body scrolls past the title */
+.d-mini{--mh:calc(44px*var(--fs));order:-1;display:none;align-items:center;gap:10px;height:var(--mh);box-sizing:border-box;padding:0 var(--gut);border-bottom:1px solid var(--line);background:var(--surface);flex:none}
+.drawer.scrolled .d-mini{display:flex}
+.drawer.scrolled{--mh:calc(44px*var(--fs))}
+.drawer.scrolled:is([data-cols="2"],[data-cols="3"]) .d-rail,.drawer.scrolled[data-cols="3"] .d-feed{height:calc(100dvh - var(--dh) - var(--mh))}
+.d-mini .m-ttl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+/* collapsible sections */
+.cs{margin-bottom:calc(12px*var(--fs));border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.cs-head{display:flex;align-items:center}.cs-head h2{flex:1;min-width:0;margin:0;font-size:inherit}
+.cs-t{width:100%;min-height:44px;display:flex;align-items:center;gap:8px;border:0;background:transparent;padding:calc(8px*var(--fs)) 12px;cursor:pointer;text-align:left;font-weight:600;border-radius:8px}
+.cs-t:hover{background:var(--hover2)}
+.cs-t .chev{flex:none;color:var(--mut);transform:rotate(-90deg);transition:transform .15s ease}.cs-t[aria-expanded=true] .chev{transform:none}
+.cs-t .cnt{font-weight:400;color:var(--mut);font-size:calc(12px*var(--fs));white-space:nowrap}
+.cs-t .peek{flex:1;min-width:0;font-weight:400;color:var(--mut);font-size:calc(12px*var(--fs));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs-act{display:flex;gap:4px;padding-right:8px;flex:none}
+.cs-b{padding:0 12px calc(12px*var(--fs))}.cs-b[hidden]{display:none}
+.drawer .cs .entries{margin-top:0}
+@media (prefers-reduced-motion:reduce){.cs-t .chev{transition:none}}
+.addline{display:inline-flex;align-items:center;gap:6px;min-height:36px;border:1px dashed var(--line);background:transparent;color:var(--mut);border-radius:6px;padding:6px 10px;cursor:pointer}
+.addline:hover{color:var(--acc2);border-color:var(--ab);background:var(--at4)}
+/* bug report */
+.bugrep{margin-bottom:calc(14px*var(--fs))}
+.summary{display:block;min-height:0;resize:none;field-sizing:content;line-height:1.5;border-color:transparent;background:transparent;padding:6px 8px;margin-left:-9px;width:calc(100% + 9px);font-size:calc(14px*var(--fs))}
+.summary:hover{border-color:var(--line)}.summary:focus{background:var(--surface)}
+.rep-h{display:flex;align-items:center;gap:8px;margin:calc(6px*var(--fs)) 0 calc(8px*var(--fs))}
+.rep-h h2{margin:0;font-size:calc(11px*var(--fs));text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-weight:600}
+.steps,.ev{list-style:none;margin:0;padding:0}
+.steps{counter-reset:s}.steps li{counter-increment:s;display:flex;align-items:flex-start;gap:8px;padding:2px 0}
+.steps li::before{content:counter(s);flex:none;width:22px;height:22px;margin-top:5px;border-radius:50%;background:var(--chip);color:var(--chiptxt);display:grid;place-items:center;font:600 calc(11px*var(--fs))/1 var(--mono)}
+.steps li.new::before{content:"+";background:transparent;border:1px dashed var(--line);color:var(--mut)}
+:is(.steps,.ev) .inl{flex:1;min-width:0;border:1px solid transparent;background:transparent;border-radius:5px;padding:5px 6px;outline:none}
+:is(.steps,.ev) .inl:hover{border-color:var(--line)}:is(.steps,.ev) .inl:focus{border-color:var(--acc);background:var(--surface)}
+:is(.steps,.ev) li .icon{opacity:.35}:is(.steps,.ev) li:hover .icon,:is(.steps,.ev) li:focus-within .icon{opacity:1}
+.ev li{display:flex;align-items:center;gap:6px;padding:2px 0}
+.more{border:0;background:transparent;color:var(--acc2);cursor:pointer;padding:6px 0 2px 30px;font-weight:500;min-height:32px}.more:hover{text-decoration:underline}
+.ea{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.ea-c{border:1px solid var(--line);border-radius:7px;padding:8px 10px 6px;background:var(--subtle)}
+.ea-c .lab{font-size:calc(11px*var(--fs));font-weight:700;letter-spacing:.04em;text-transform:uppercase;display:flex;align-items:center;gap:6px}
+.ea-c.exp .lab{color:var(--green)}.ea-c.ac .lab{color:var(--red-tx)}
+.ea-c textarea{border:0;background:transparent;padding:4px 0;resize:none;line-height:1.5;field-sizing:content;min-height:calc(1lh + 8px);max-height:calc(3lh + 8px);overflow:hidden}
+.ea-c.open textarea,.ea-c textarea:focus{max-height:none;overflow:auto}
+.ea-c .more{padding:0}
+.envs{display:grid;gap:6px}.env{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:6px;align-items:center}
+.env .inp.k{color:var(--mut)}.envs .addline{justify-self:start}
+.res{border-color:color-mix(in srgb,var(--green) 45%,var(--line))}.res .cs-t{color:var(--green)}
+.fld{display:grid;gap:4px;margin-bottom:10px}.fld:last-child{margin-bottom:0}.fld label{font-size:calc(12px*var(--fs));color:var(--mut)}
+.fld textarea{min-height:0;field-sizing:content;resize:none}
+.cmt.rc .cmt-b{border-color:var(--ab);box-shadow:0 0 0 3px var(--at1)}.rc-tag{margin:0}
+/* bug fields in the details panel: severity always carries its word, colour only supports it */
+.sev{font-weight:600}.sev.s-critical,.sev.s-major{color:var(--red-tx)}.sev.s-minor{color:var(--amber-tx)}
+.props select.sev option{color:var(--opt);font-weight:400}
+.repro{display:inline-flex;width:100%;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.repro button{flex:1;min-height:30px;border:0;background:var(--surface);padding:4px;cursor:pointer;font-size:calc(11.5px*var(--fs));white-space:nowrap}
+.repro button+button{border-left:1px solid var(--line)}.repro button[aria-pressed=true]{background:var(--at1);color:var(--acc2);font-weight:600}
+/* phones: details fold into one line under the title; the timer card stays */
+.rail-sum{display:none}
+.drawer[data-cols="1"] .rail-sum{display:flex;width:100%;min-height:44px;align-items:center;gap:8px;margin:-4px 0 6px;border:1px solid var(--line);border-radius:8px;background:var(--subtle);padding:8px 12px;cursor:pointer;text-align:left}
+.rail-sum .rs{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center}
+.rail-sum .rs-st{font-weight:700;font-size:calc(11px*var(--fs));text-transform:uppercase;letter-spacing:.03em;color:color-mix(in srgb,var(--c) var(--tint-tx),var(--txt))}
+.rail-sum[aria-expanded=true] .chev{transform:rotate(180deg)}
+.drawer[data-cols="1"] .d-rail:not(.open)>.rail-sec:not(.tcard){display:none}
+@container drawer (max-width:600px){.ea{grid-template-columns:minmax(0,1fr)}.env{grid-template-columns:minmax(0,1fr) auto}.env .inp.k{grid-column:1/-1}.env .inp.k+.inp{grid-column:1}}
 /* narrow drawer (phones): subtask and time-log rows stack as a title line and a details line, so nothing scrolls sideways */
 .drawer{container:drawer/inline-size}
 @container drawer (max-width:600px){
@@ -669,6 +737,12 @@ const I={
  chev:'<svg viewBox="0 0 24 24" width="14" height="14"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></svg>',
  plus:'<svg viewBox="0 0 24 24" width="13" height="13"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>',
  check:'<svg viewBox="0 0 24 24" width="12" height="12"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ xs:'<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path stroke="currentColor" stroke-width="2" d="M6 6l12 12M18 6L6 18"/></svg>',
+ chevd:'<svg class="chev" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>',
+ copy:'<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg>',
+ bug:'<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M8 9h8v6a4 4 0 0 1-8 0zM12 9v10M9 6l1.5 2M15 6l-1.5 2M4 12h4M16 12h4M5 18l3-2M19 18l-3-2"/></svg>',
+ ttask:'<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M4 4h16v16H4zM8 12l3 3 5-6"/></svg>',
+ pin:'<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M9 4h6l-1 6 4 3H6l4-3zM12 13v7"/></svg>',
  dl:'<svg viewBox="0 0 24 24" width="14" height="14"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
  sliders:'<svg viewBox="0 0 24 24" width="14" height="14"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
  chart:'<svg viewBox="0 0 24 24" width="16" height="16"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
@@ -698,16 +772,21 @@ const S={
  timer:{taskId:null,running:false,segStart:null,session:0},
  auto:{on:true,from:'s1',to:'s2',rules:[{id:'r1',on:true,when:'start',from:'s1',to:'s2'},{id:'r4',on:false,when:'start',from:'s6',to:'s2'},{id:'r2',on:false,when:'pause',from:'s2',to:'s6'},{id:'r3',on:false,when:'daily',from:'',to:'s6'}],stopOn:false,stopAt:'19:00'},
  sbc:false,editTitle:null,reminders:[],rf:{title:'',note:'',at:null,repeat:'none',taskId:'',edit:null,anchor:null},rconf:null,remShowDone:false,remSound:true,views:{__all:{hidden:[]},__widths:{}},theme:'system',fs:1.15,
- view:'list',open:null,full:false,tab:'comments',editing:null,confirm:null,draft:{},
+ view:'list',open:null,full:false,tab:'comments',dsec:{steps:true,ea:true,env:false,ev:false,time:true,res:true},dx:{},resFocus:false,editing:null,confirm:null,draft:{},
  list:{q:'',status:[],priority:[],project:'',tag:'',due:'',showDone:true,rules:[],group:'status',sorts:[],subMode:'nested',collapsed:{},layout:'list',kcol:{},kmore:{},view:'',allState:{}},
  report:{preset:'7d',from:'',to:'',unit:'',cust:null,mode:'task',expanded:{},toStatus:[],
    types:{status:true,comment_add:true,comment_edit:true,comment_delete:true,field:true,time:true,created:true}},
 };
-const FIELD_LABEL={title:'Title',desc:'Description',priority:'Priority',project:'Project',tags:'Tags',url:'URL',start:'Start date',due:'Due date',estimate:'Estimate'};
+const FIELD_LABEL={title:'Title',desc:'Description',priority:'Priority',project:'Project',tags:'Tags',url:'URL',start:'Start date',due:'Due date',estimate:'Estimate',type:'Type'};
 const st=id=>S.statuses.find(s=>s.id===id)||{id,name:'(deleted)',color:'#999',done:false};
 const pr=id=>S.priorities.find(p=>p.id===id)||S.priorities[4];
 const task=id=>S.tasks.find(t=>t.id===id);
 const isDone=t=>st(t.status).done;
+/* task type: stored in tasks.type; a task with no type set counts as a bug when it is tagged "bug".
+   SY.bugErr is set when the tasks table has no type/details columns yet (task-types.sql not run): then every task shows as a plain task */
+const effType=t=>t.type||(t.tags.includes('bug')?'bug':'task');
+const isBug=t=>!SY.bugErr&&effType(t)==='bug';
+const det=t=>t.details||(t.details={});
 function log(t,e){e.id=uuid();e.at=e.at||now();t.activity.push(e);t.updated=e.at;}
 
 /* ---------- time math ---------- */
@@ -794,20 +873,21 @@ function setField(id,f,v){const t=task(id),old=t[f];
  t[f]=v;
  if(f==='due')remOnDue(t);
  if(f==='status'&&st(v).done)remOnClose(t);
+ if(f==='status'&&st(v).done&&!st(old).done&&S.open===id&&isBug(t)){S.dsec.res=true;S.resFocus=true;}
  if(f==='project')kids(t).forEach(k=>k.project=v);
  if(f==='status'){log(t,{type:'status',from:old,to:v});
   timerOnStatus(t,v);}
  else log(t,{type:'field',field:FIELD_LABEL[f]||f,from:fmtVal(f,old),to:fmtVal(f,v)});
  setTimeout(refresh,0);}
 function newTask(o){if(S.open&&S.fresh===S.open)dropIfUntouched();const t={id:nextId(),parentId:null,title:'Untitled task',desc:'',status:S.statuses[0].id,priority:'normal',
- project:S.list.project||S.projects[0],tags:[],url:'',start:'',due:today(),estimate:0,comments:[],time:[],activity:[],created:now(),updated:now()};
+ project:S.list.project||S.projects[0],tags:[],url:'',start:'',due:today(),estimate:0,type:null,details:{},comments:[],time:[],activity:[],created:now(),updated:now()};
  if(o)Object.assign(t,o);log(t,{type:'created'});S.tasks.push(t);openTask(t.id);S.fresh=t.id;refresh();const el=$('#drawer .d-title');if(el){el.focus();el.select();}}
 /* a task made with New task and closed before anything was changed is removed, so T then Esc leaves no "Untitled task" behind */
 function dropIfUntouched(){const id=S.fresh;S.fresh=null;const t=id&&task(id);if(!t)return false;
  if(t.activity.length>1||t.parentId||kids(t).length||t.time.length||t.comments.length||relsOf(t).length||S.timer.taskId===id||S.reminders.some(r=>r.taskId===id))return false;
  S.tasks=S.tasks.filter(x=>x!==t);flash(`Discarded ${id}: nothing was entered`);return true;}
 function addSubtask(pid){const el=$('#st-new'),v=el.value.trim();if(!v)return flash('Type a subtask name');const p=task(pid);
- const k={id:nextId(),parentId:pid,title:v,desc:'',status:S.statuses[0].id,priority:'normal',project:p.project,tags:[],url:'',start:'',due:'',estimate:0,comments:[],time:[],activity:[],created:now(),updated:now()};
+ const k={id:nextId(),parentId:pid,title:v,desc:'',status:S.statuses[0].id,priority:'normal',project:p.project,tags:[],url:'',start:'',due:'',estimate:0,type:null,details:{},comments:[],time:[],activity:[],created:now(),updated:now()};
  log(k,{type:'created'});S.tasks.push(k);log(p,{type:'field',field:'Subtasks',from:'',to:'Added '+k.id+' '+v});S.list.collapsed[pid]=false;refresh();setTimeout(()=>{const e=$('#st-new');e&&e.focus();},30);}
 function setParent(id,v){const t=task(id),old=t.parentId;v=v||null;if(old===v)return;t.parentId=v;
  log(t,{type:'field',field:'Parent task',from:old||'',to:v||''});
@@ -851,7 +931,7 @@ function goProject(i){S.view='list';const L=S.list,p=S.projects[i],was=!L.view&&
 let D_RET=null,D_RET_ID=null;
 function openTask(id){if(S.open&&S.open!==id&&S.fresh===S.open&&dropIfUntouched()){scheduleSave();renderSidebar();}
  if(!S.open){const ae=document.activeElement;D_RET=ae&&ae!==document.body&&!ae.closest('#drawer')?ae:null;D_RET_ID=id;}
- if(S.open!==id){RP.q='';RP.i=0;RP.open=false;}S.open=id;S.tab='comments';S.editing=null;S.confirm=null;renderDrawer();if($('#listBody'))renderListBody();
+ if(S.open!==id){RP.q='';RP.i=0;RP.open=false;S.dx={};}S.open=id;S.tab='comments';S.editing=null;S.confirm=null;renderDrawer();if($('#listBody'))renderListBody();
  const ae=document.activeElement;if(!ae||!ae.closest('#drawer'))$('#drawer').focus({preventScroll:true});}
 function closeTask(){const id=S.open;S.open=null;S.full=false;
  if(S.fresh===id&&dropIfUntouched())refresh();else{S.fresh=null;renderDrawer();if($('#listBody'))renderListBody();}
@@ -1345,14 +1425,84 @@ function renderDrawer(){const ae=document.activeElement,inD=ae&&ae.closest&&ae.c
  _renderDrawer();$('#drawer').dataset.t=S.open||'';fitTitle($('#drawer .d-title'));
  if(S.open&&was===S.open)$('#drawer').querySelectorAll('.d-body,.d-rail,.d-feed').forEach((x,i)=>{if(sc[i]!=null)x.scrollTop=sc[i];});
  if(key){const el=$(`#drawer [data-f="${key}"]`);if(el){el.focus();try{if(a0!=null)el.setSelectionRange(a0,a1);}catch(e){}}}
- else if(idx>=0){const el=$('#drawer').querySelectorAll(FOC)[idx];el&&el.focus();}}
+ else if(idx>=0){const el=$('#drawer').querySelectorAll(FOC)[idx];el&&el.focus();}
+ if(S.resFocus){S.resFocus=false;const el=$('#b-rc');if(el){el.focus({preventScroll:true});el.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});flash('Closed. Add the root cause while it’s fresh');}}
+ drawerScroll();}
+function drawerScroll(){const d=$('#drawer'),b=d&&d.querySelector('.d-body');d&&d.classList.toggle('scrolled',!!b&&b.scrollTop>140);}
+document.addEventListener('scroll',e=>{if(e.target.classList&&e.target.classList.contains('d-body'))drawerScroll();},true);
 /* the title is a textarea so long names wrap; size it where field-sizing:content is unsupported */
 const FS_OK=window.CSS&&CSS.supports('field-sizing','content');
 function fitTitle(el){if(!el||FS_OK)return;el.style.height='auto';el.style.height=el.scrollHeight+2+'px';}
+/* ---------- bug report (tasks of type bug) ----------
+   details (tasks.details, jsonb): steps[], expected, actual, env[[name,value]], evidence[], severity, repro, foundIn, rootCause, fix, verifiedIn.
+   The bug's Summary is the task's description (desc), so search, filters and the CLI keep seeing it. */
+const DLABEL={steps:'Steps to reproduce',expected:'Expected',actual:'Actual',env:'Environment',evidence:'Evidence',severity:'Severity',repro:'Reproduces',foundIn:'Found in',rootCause:'Root cause',fix:'Fix',verifiedIn:'Verified in'};
+const SEVS=['Critical','Major','Minor','Cosmetic'],REPRO=[['yes','Yes'],['no','No'],['untried','Not tried']];
+function fmtDet(k,v){if(v==null||v==='')return '';if(k==='steps'||k==='evidence')return v.length?`${v.length} item${v.length>1?'s':''}`:'';
+ if(k==='env')return v.filter(e=>e[0]||e[1]).map(e=>`${e[0]}: ${e[1]}`).join(', ');if(k==='repro')return (REPRO.find(r=>r[0]===v)||['',v])[1];return trunc(String(v),60);}
+function setDetail(id,k,v){const t=task(id),d=det(t),old=d[k];if(typeof v==='string')v=v.trim();
+ if(JSON.stringify(old??'')===JSON.stringify(v??''))return;d[k]=v;
+ log(t,{type:'field',field:DLABEL[k]||k,from:fmtDet(k,old),to:fmtDet(k,v)});setTimeout(refresh,0);}
+function setType(id,v){const t=task(id),old=effType(t);if(old===v)return;t.type=v;log(t,{type:'field',field:'Type',from:old==='bug'?'Bug':'Task',to:v==='bug'?'Bug':'Task'});refresh();}
+function setListItem(id,k,i,v){const a=[...(det(task(id))[k]||[])];v=v.trim();if(v)a[i]=v;else a.splice(i,1);setDetail(id,k,a);}
+function addListItem(id,k,el){const v=el.value.trim();if(!v)return;setDetail(id,k,[...(det(task(id))[k]||[]),v]);if(k==='steps')S.dx.stepsAll=true;
+ setTimeout(()=>{const e=$(`#drawer [data-f="${k}-new"]`);e&&e.focus();},30);}
+function setEnv(id,i,j,v){const a=(det(task(id)).env||[]).map(e=>[...e]);a[i][j]=v.trim();setDetail(id,'env',a.filter(e=>e[0]||e[1]));}
+function addEnv(id){S.dx.envNew=true;renderDrawer();setTimeout(()=>{const e=$('#drawer [data-f="env-newk"]');e&&e.focus();},30);}
+function commitEnvNew(id){const k=$('#drawer [data-f="env-newk"]'),v=$('#drawer [data-f="env-newv"]');if(!k||!(k.value.trim()||v.value.trim()))return;
+ S.dx.envNew=false;setDetail(id,'env',[...(det(task(id)).env||[]),[k.value.trim(),v.value.trim()]]);}
+function dsec(k){S.dsec[k]=!S.dsec[k];savePrefs();renderDrawer();}
+function bugMd(t){const d=det(t),L=[`## ${t.id} ${t.title}`,''];if(t.desc)L.push(t.desc,'');
+ const m=[d.severity&&`**Severity:** ${d.severity}`,d.repro&&`**Reproduces:** ${fmtDet('repro',d.repro)}`,d.foundIn&&`**Found in:** ${d.foundIn}`].filter(Boolean);if(m.length)L.push(m.join(' · '),'');
+ if(t.url)L.push(`**Link:** ${t.url}`,'');
+ if((d.steps||[]).length)L.push('### Steps to reproduce',...d.steps.map((x,i)=>`${i+1}. ${x}`),'');
+ if(d.expected)L.push('### Expected',d.expected,'');if(d.actual)L.push('### Actual',d.actual,'');
+ if((d.env||[]).length)L.push('### Environment',...d.env.map(e=>`- ${e[0]}: ${e[1]}`),'');
+ if((d.evidence||[]).length)L.push('### Evidence',...d.evidence.map(x=>`- ${x}`),'');
+ if(isDone(t)&&(d.rootCause||d.fix||d.verifiedIn))L.push('### Resolution',...[d.rootCause&&`- Root cause: ${d.rootCause}`,d.fix&&`- Fix: ${d.fix}`,d.verifiedIn&&`- Verified in: ${d.verifiedIn}`].filter(Boolean),'');
+ return L.join('\n');}
+async function copyBug(id){const s=bugMd(task(id));try{await navigator.clipboard.writeText(s);flash('Bug report copied as Markdown');}catch(e){flash('Could not reach the clipboard');}}
+function markRootCause(id,cid){const c=task(id).comments.find(x=>x.id===cid);if(!c)return;setDetail(id,'rootCause',c.text);
+ flash(isDone(task(id))?'Copied into Resolution → Root cause':'Saved as the root cause; it shows under Resolution once the bug is closed');}
+const isUrl=v=>/^https?:\/\/\S+$/i.test(v);
+/* a collapsible section: the header is a real button carrying aria-expanded; a closed section shows a one-line preview */
+function csec(k,title,count,body,{peek='',act='',cls=''}={}){const o=!!S.dsec[k];
+ return `<section class="cs ${cls}" aria-labelledby="csh-${k}"><div class="cs-head"><h2 id="csh-${k}"><button class="cs-t" data-f="cs-${k}" aria-expanded="${o}" aria-controls="csb-${k}" onclick="dsec('${k}')">${I.chevd}<span>${title}</span>${count?`<span class="cnt">${count}</span>`:''}${!o&&peek?`<span class="peek">${esc(peek)}</span>`:''}</button></h2>${act?`<div class="cs-act">${act}</div>`:''}</div>
+  <div class="cs-b" id="csb-${k}" ${o?'':'hidden'}>${body}</div></section>`;}
+function bugReport(t){const d=det(t),id=t.id,steps=d.steps||[],N=steps.length,all=S.dx.stepsAll||N<=3,shown=all?steps:steps.slice(0,3);
+ const stepsB=`<ol class="steps" id="bsteps">${shown.map((x,i)=>`<li><input class="inl" data-f="steps-${i}" value="${esc(x)}" aria-label="Step ${i+1}" onchange="setListItem('${id}','steps',${i},this.value)"><button class="icon" title="Remove step" aria-label="Remove step ${i+1}" onclick="setListItem('${id}','steps',${i},'')">${I.xs}</button></li>`).join('')}
+  ${all?`<li class="new"><input class="inl" data-f="steps-new" placeholder="${N?'Add a step':'Add the first step'} and press Enter" aria-label="New step" onkeydown="if(event.key==='Enter'){event.preventDefault();addListItem('${id}','steps',this)}"></li>`:''}</ol>
+  ${N>3?`<button class="more" data-f="steps-more" aria-expanded="${!!S.dx.stepsAll}" aria-controls="bsteps" onclick="S.dx.stepsAll=!S.dx.stepsAll;renderDrawer()">${S.dx.stepsAll?'Show fewer':`Show ${N-3} more step${N-3>1?'s':''}`}</button>`:''}`;
+ const ea=(k,lab,cls,ic)=>{const o=!!(S.dx.ea||{})[k],v=d[k]||'',long=v.length>150||v.split('\n').length>3;
+  return `<div class="ea-c ${cls} ${o?'open':''}"><label class="lab" for="ea-${k}">${ic}${lab}</label><textarea id="ea-${k}" data-f="${k}" rows="1" placeholder="${k==='expected'?'What should happen':'What happens instead'}" onchange="setDetail('${id}','${k}',this.value)">${esc(v)}</textarea>
+   ${long?`<button class="more" data-f="${k}-more" aria-expanded="${o}" aria-controls="ea-${k}" onclick="S.dx.ea={...S.dx.ea,${k}:${!o}};renderDrawer()">${o?'Show less':'Show all'}</button>`:''}</div>`;};
+ const env=d.env||[],envB=`<div class="envs">${env.map((e,i)=>`<div class="env"><input class="inp k" data-f="env-${i}k" value="${esc(e[0])}" aria-label="Environment item ${i+1} name" onchange="setEnv('${id}',${i},0,this.value)"><input class="inp" data-f="env-${i}v" value="${esc(e[1])}" aria-label="${esc(e[0]||'Item '+(i+1))} value" onchange="setEnv('${id}',${i},1,this.value)"><button class="icon" title="Remove" aria-label="Remove ${esc(e[0]||'item '+(i+1))}" onclick="setDetail('${id}','env',det(task('${id}')).env.filter((_,j)=>j!==${i}))">${I.xs}</button></div>`).join('')}
+  ${S.dx.envNew?`<div class="env"><input class="inp k" data-f="env-newk" placeholder="Browser" aria-label="New item name" onkeydown="if(event.key==='Enter')commitEnvNew('${id}')"><input class="inp" data-f="env-newv" placeholder="Safari 17.1" aria-label="New item value" onkeydown="if(event.key==='Enter')commitEnvNew('${id}')" onblur="setTimeout(()=>{if(!$('#drawer .env [data-f^=env-new]:focus'))commitEnvNew('${id}')},0)"></div>`:`<button class="addline" data-f="env-add" onclick="addEnv('${id}')">${I.plus} Add browser, OS, build…</button>`}</div>`;
+ const ev=d.evidence||[],evB=`<ul class="ev">${ev.map((x,i)=>`<li><input class="inl" data-f="evidence-${i}" value="${esc(x)}" aria-label="Evidence ${i+1}" onchange="setListItem('${id}','evidence',${i},this.value)">${isUrl(x)?`<a class="btn sm" href="${esc(x)}" target="_blank" rel="noopener">Open ↗</a>`:''}<button class="icon" title="Remove" aria-label="Remove evidence ${i+1}" onclick="setListItem('${id}','evidence',${i},'')">${I.xs}</button></li>`).join('')}
+  <li class="new"><input class="inl" data-f="evidence-new" placeholder="Paste a link (log, screenshot, failing case) or a note, then press Enter" aria-label="New evidence" onkeydown="if(event.key==='Enter'){event.preventDefault();addListItem('${id}','evidence',this)}"></li></ul>`;
+ const res=isDone(t)?csec('res','Resolution',0,`<div class="fld"><label for="b-rc">Root cause</label><textarea id="b-rc" data-f="rootCause" rows="1" placeholder="What was actually wrong" onchange="setDetail('${id}','rootCause',this.value)">${esc(d.rootCause||'')}</textarea></div>
+   <div class="fld"><label for="b-fx">Fix</label><div class="row"><input class="inp" id="b-fx" data-f="fix" style="flex:1;min-width:0" value="${esc(d.fix||'')}" placeholder="Commit or PR link" onchange="setDetail('${id}','fix',this.value)">${isUrl(d.fix||'')?`<a class="btn sm" href="${esc(d.fix)}" target="_blank" rel="noopener">Open ↗</a>`:''}</div></div>
+   <div class="fld"><label for="b-vf">Verified in</label><input class="inp" id="b-vf" data-f="verifiedIn" value="${esc(d.verifiedIn||'')}" placeholder="Where you checked the fix" onchange="setDetail('${id}','verifiedIn',this.value)"></div>`,{cls:'res',peek:d.rootCause||'Add the root cause'}):'';
+ return `<div class="sec bugrep"><label class="sr-only" for="b-sum">Summary</label><textarea id="b-sum" class="summary" data-f="desc" rows="1" placeholder="Summary: what breaks, and for whom" onchange="setField('${id}','desc',this.value)">${esc(t.desc)}</textarea>
+  <div class="rep-h"><h2>Bug report</h2><span class="sp"></span><button class="btn sm" data-f="copybug" onclick="copyBug('${id}')">${I.copy} Copy as Markdown</button></div>
+  ${res}
+  ${csec('steps','Steps to reproduce',N,stepsB,{peek:steps[0]||'None yet'})}
+  ${csec('ea','Expected vs actual',0,`<div class="ea">${ea('expected','Expected','exp',I.check)}${ea('actual','Actual','ac',I.xs)}</div>`,{peek:d.actual?'Actual: '+d.actual:d.expected?'Expected: '+d.expected:'Not filled in'})}
+  ${csec('env','Environment',env.length,envB,{peek:env.map(e=>e[1]||e[0]).join(' · ')||'None yet'})}
+  ${csec('ev','Evidence',ev.length,evB,{peek:ev.join(', ')||'None yet'})}</div>`;}
+function bugProps(t){const d=det(t),id=t.id,sv=d.severity||'';
+ return `<span class="pl">Severity</span><div class="pv"><select class="inp sev ${sv?'s-'+sv.toLowerCase():''}" data-f="severity" aria-label="Severity" onchange="setDetail('${id}','severity',this.value)"><option value="" ${sv?'':'selected'}>Not set</option>${SEVS.map(v=>`<option ${v===sv?'selected':''}>${v}</option>`).join('')}</select></div>
+  <span class="pl" id="rp-lbl">Reproduces</span><div class="pv"><span class="repro" role="group" aria-labelledby="rp-lbl">${REPRO.map(([v,l])=>`<button data-f="repro-${v}" aria-pressed="${d.repro===v}" onclick="setDetail('${id}','repro',det(task('${id}')).repro==='${v}'?'':'${v}')">${l}</button>`).join('')}</span></div>
+  <span class="pl">Found in</span><div class="pv"><input class="inp" data-f="foundIn" aria-label="Found in" value="${esc(d.foundIn||'')}" placeholder="e.g. Production" onchange="setDetail('${id}','foundIn',this.value)"></div>`;}
+/* phones: the details panel folds into one line under the title (the timer stays visible) */
+function railSum(t,bug){const s=st(t.status),p=pr(t.priority),d=det(t),od=t.due&&t.due<today()&&!isDone(t);
+ return `<button class="rail-sum" data-f="railsum" aria-expanded="${!!S.dx.railOpen}" aria-controls="d-rail" onclick="S.dx.railOpen=!S.dx.railOpen;renderDrawer();if(S.dx.railOpen){const r=$('#d-rail');r&&r.scrollIntoView({block:'nearest'})}">
+  <span class="rs"><span class="rs-st" style="--c:${s.color}">${esc(s.name)}</span><span>${esc(p.name)}</span>${bug&&d.severity?`<span class="sev s-${d.severity.toLowerCase()}">${esc(d.severity)}</span>`:''}${t.due?`<span class="${od?'overdue':''}">Due ${fmtDateLong(t.due)}${od?' · overdue':''}</span>`:''}</span>
+  <span class="muted small">${S.dx.railOpen?'Hide':'Details'}</span>${I.chevd}</button>`;}
 function _renderDrawer(){const d=$('#drawer'),ov=$('#overlay');
  const bg=[$('#sb'),$('.main')];
  if(!S.open){d.classList.remove('open','full');ov.classList.remove('open');d.innerHTML='';d.inert=true;bg.forEach(x=>x&&(x.inert=false));return;}
- const t=task(S.open),tm=S.timer,mine=tm.taskId===t.id,ms=taskMs(t),ks=sortArr(kids(t)),par=parentOf(t),rels=relsOf(t);
+ const t=task(S.open),tm=S.timer,mine=tm.taskId===t.id,ms=taskMs(t),ks=sortArr(kids(t)),par=parentOf(t),rels=relsOf(t),bug=isBug(t),d0=det(t);
  if(!rpKinds(t).some(([k])=>k===RP.k))RP.k='link';
  d.classList.add('open');d.classList.toggle('full',S.full);ov.classList.add('open');d.inert=false;bg.forEach(x=>x&&(x.inert=true));d.setAttribute('aria-label',`${t.id} ${t.title}`);
  const pct=t.estimate?Math.min(100,ms/(t.estimate*HOUR)*100):0;
@@ -1365,29 +1515,41 @@ function _renderDrawer(){const d=$('#drawer'),ov=$('#overlay');
   ents.map(e=>`<tr><td>${new Date(e.start).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</td><td>${hm(e.start)} – ${hm(e.end)}${e.manual?' <span class="tag">manual</span>':''}</td><td><b>${fmtDur(e.end-e.start)}</b></td>
   <td style="width:100%"><input class="inl" placeholder="Add note…" aria-label="Note for ${hm(e.start)} entry" value="${esc(e.note)}" onchange="setEntryNote('${t.id}','${e.id}',this.value)"></td>
   <td><button class="icon" title="Delete entry" aria-label="${S.confirm===e.id?'Confirm delete':'Delete'} ${hm(e.start)} entry" onclick="delEntry('${t.id}','${e.id}')" style="${S.confirm===e.id?'color:#fff;background:var(--danger)':''}">${S.confirm===e.id?'Confirm':I.x}</button></td></tr>`).join('');
- const comments=t.comments.map(c=>`<div class="cmt"><div class="av">E</div><div class="cmt-b">
+ const comments=t.comments.map(c=>`<div class="cmt ${bug&&d0.rootCause===c.text?'rc':''}"><div class="av">E</div><div class="cmt-b">
   <div class="cmt-h"><b>You</b><span class="muted" title="${new Date(c.at).toLocaleString()}">${fmtDT(c.at)} · ${rel(c.at)}</span>${c.edited?`<span class="muted" title="${new Date(c.edited).toLocaleString()}">(edited ${fmtDT(c.edited)})</span>`:''}
-  <span class="cmt-a"><button onclick="S.editing='${c.id}';renderDrawer()">Edit</button><button class="${S.confirm===c.id?'warn':''}" onclick="delComment('${t.id}','${c.id}')">${S.confirm===c.id?'Confirm delete':'Delete'}</button></span></div>
+  ${bug&&d0.rootCause===c.text?'<span class="tag rc-tag">Root cause</span>':''}<span class="cmt-a">${bug&&d0.rootCause!==c.text?`<button onclick="markRootCause('${t.id}','${c.id}')">${I.pin} Mark as root cause</button>`:''}<button onclick="S.editing='${c.id}';renderDrawer()">Edit</button><button class="${S.confirm===c.id?'warn':''}" onclick="delComment('${t.id}','${c.id}')">${S.confirm===c.id?'Confirm delete':'Delete'}</button></span></div>
   ${S.editing===c.id?`<textarea id="ce-${c.id}" rows="3">${esc(c.text)}</textarea><div class="row" style="margin-top:6px"><button class="btn primary sm" onclick="saveComment('${t.id}','${c.id}')">Save</button><button class="btn sm" onclick="S.editing=null;renderDrawer()">Cancel</button></div>`:`<div class="cmt-t">${esc(c.text)}</div>`}
   </div></div>`).join('')||'<div class="muted" style="padding:10px 0">No comments yet.</div>';
  const acts=[...t.activity].sort((a,b)=>b.at-a.at).map(e=>`<div class="act"><span class="ei ${e.type}"></span><div><b>You</b> ${evText(e)}</div><span class="when" title="${new Date(e.at).toLocaleString()}">${fmtDT(e.at)}</span></div>`).join('');
  const dueOver=t.due&&t.due<today()&&!isDone(t);
  /* the header comes last in the markup (shown on top with CSS order), so the first Tab in the panel reaches the task name, not Delete */
- const head=`<div class="d-head"><div class="d-crumbs"><span class="muted cx">${esc(t.project)}</span><span class="muted">/</span>${par?`<a class="lk" href="#${par.id}" title="${esc(par.title)}" onclick="event.preventDefault();openTask('${par.id}')"><span>${par.id}</span><span class="cx">${esc(trunc(par.title,32))}</span></a><span class="muted">›</span>`:''}<b>${t.id}</b></div><span class="sp"></span>
+ const head=`<div class="d-head"><div class="d-crumbs"><span class="muted cx">${esc(t.project)}</span><span class="muted">/</span>${par?`<a class="lk" href="#${par.id}" title="${esc(par.title)}" onclick="event.preventDefault();openTask('${par.id}')"><span>${par.id}</span><span class="cx">${esc(trunc(par.title,32))}</span></a><span class="muted">›</span>`:''}<b>${t.id}</b>${SY.bugErr?'':`<label class="ttype ${bug?'bug':''}" title="Task type">${bug?I.bug:I.ttask}<select data-f="type" aria-label="Task type" onchange="setType('${t.id}',this.value)"><option value="task" ${bug?'':'selected'}>Task</option><option value="bug" ${bug?'selected':''}>Bug</option></select></label>`}</div><span class="sp"></span>
   <button class="icon ${S.confirm==='del'+t.id?'warn':''}" title="Delete task" aria-label="Delete task" onclick="delTask('${t.id}',event)">${S.confirm==='del'+t.id?`Click again to delete${ks.length?` (+${ks.length} subtask${ks.length>1?'s':''})`:''}`:I.trash}</button>
   <button class="icon" title="${S.full?'Collapse':'Expand to full view'}" aria-label="${S.full?'Collapse':'Expand to full view'}" onclick="S.full=!S.full;renderDrawer()">${I.expand}</button>
   <button class="icon" title="Close (Esc) · Ctrl/⌘+Enter saves and closes, add Shift to start another task" aria-label="Close" onclick="closeTask()">${I.x}</button></div>`;
+ const tlTable=`<table class="entries"><thead><tr><th>Date</th><th>Time</th><th>Duration</th><th>Note</th><th></th></tr></thead><tbody>${entRows||'<tr><td colspan="5" class="muted">No time tracked yet.</td></tr>'}</tbody></table>`,tlManual=`<div class="manual"><span class="muted small">Add time manually:</span><input type="date" id="me-d" aria-label="Date" value="${today()}"><input type="time" id="me-a" aria-label="From"><span>–</span><input type="time" id="me-b" aria-label="To"><input class="inp" id="me-n" aria-label="Note" placeholder="Note" style="flex:1;min-width:100px"><button class="btn" onclick="addManual('${t.id}')">Add</button></div>`;
+ const tlCount=t.time.length?`${t.time.length} entr${t.time.length>1?'ies':'y'} · <b data-tick="task:${t.id}">${fmtDur(ms)}</b>`:'';
+ const timeLog=bug?csec('time','Time log',0,tlTable+(S.dx.addTime?tlManual:`<button class="addline" style="margin-top:10px" data-f="time-add" onclick="S.dx.addTime=true;renderDrawer();setTimeout(()=>{const e=$('#me-a');e&&e.focus()},30)">${I.plus} Add time</button>`),{peek:t.time.length?'':'No time tracked yet'}).replace('<span>Time log</span>',`<span>Time log</span>${tlCount?`<span class="cnt">${tlCount}</span>`:''}`)
+  :`<div class="sec"><h2 class="sec-h">Time log ${t.time.length?`<span class="muted small">${t.time.length} entr${t.time.length>1?'ies':'y'} · <b data-tick="task:${t.id}">${fmtDur(ms)}</b></span>`:''}</h2>
+   ${tlTable}
+   ${tlManual}
+  </div>`;
+ /* compact header, shown once the body scrolls past the title (see drawerScroll) */
+ const mini=`<div class="d-mini"><span class="tid">${t.id}</span><span class="m-ttl">${esc(t.title)}</span>${statusSelect(t).replace('<select','<select tabindex="-1" aria-label="Status"')}${timerBtn(t).replace('<button','<button tabindex="-1"')}</div>`;
  /* markup order is the Tab order: name, URL, description, details, timer, then the rest. Grid areas keep the columns where they were. */
  d.innerHTML=`<div class="d-body">
  <div class="d-top">
   <textarea class="d-title" data-f="title" rows="1" placeholder="Task name" aria-label="Task name" oninput="fitTitle(this)" onchange="setField('${t.id}','title',this.value.replace(/\\s*\\n\\s*/g,' '))" onkeydown="if(event.key==='Enter'){event.preventDefault();$('#drawer [data-f=url]').focus();}">${esc(t.title)}</textarea>
   <div class="urlrow">${I.link}<input class="inp" data-f="url" value="${esc(t.url)}" placeholder="Paste the task URL (ticket, PR, doc, design)…" aria-label="Task URL" onchange="setField('${t.id}','url',this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();$('#drawer [data-f=desc]').focus();}">${t.url?`<a class="btn sm" href="${esc(t.url)}" target="_blank" rel="noopener">Open ↗</a>`:''}</div>
+  ${railSum(t,bug)}
+  ${SY.bugErr&&t.tags.includes('bug')?`<div class="rbanner err" style="margin:0 0 10px"><b>The bug layout needs a one-time database update.</b> In Supabase, open <b>SQL Editor → New query</b>, paste <b>task-types.sql</b> from the repo and click <b>Run</b>, then reload. Until then bugs show as plain tasks.</div>`:''}
  </div>
- <div class="d-desc"><div class="sec"><h2 class="sec-h">Description</h2><textarea class="desc" data-f="desc" aria-label="Description" placeholder="Add details…" onchange="setField('${t.id}','desc',this.value)">${esc(t.desc)}</textarea></div></div>
- <aside class="d-rail" aria-label="Task details">
+ <div class="d-desc">${bug?bugReport(t):`<div class="sec"><h2 class="sec-h">Description</h2><textarea class="desc" data-f="desc" aria-label="Description" placeholder="Add details…" onchange="setField('${t.id}','desc',this.value)">${esc(t.desc)}</textarea></div>`}</div>
+ <aside class="d-rail ${S.dx.railOpen?'open':''}" id="d-rail" aria-label="Task details">
   <div class="rail-sec"><h2 class="rail-h">Details</h2><div class="props">
    <span class="pl">Status</span><div class="pv">${statusSelect(t).replace('<select','<select data-f="status" aria-label="Status"')}</div>
    <span class="pl">Priority</span><div class="pv">${prioritySelect(t).replace('<select','<select data-f="priority" aria-label="Priority"')}</div>
+   ${bug?bugProps(t):''}
    <span class="pl">Project</span><div class="pv"><select data-f="project" aria-label="Project" onchange="setField('${t.id}','project',this.value)" class="inp">${S.projects.map(p=>`<option ${p===t.project?'selected':''}>${esc(p)}</option>`).join('')}</select></div>
    <span class="pl">Tags</span><div class="pv"><input class="inp" data-f="tags" aria-label="Tags" value="${esc(t.tags.join(', '))}" placeholder="comma, separated" onchange="setField('${t.id}','tags',this.value)"></div>
    <span class="pl">Start date</span><div class="pv"><button class="dbtn" data-dp data-f="dstart" aria-label="Start date" onclick="openDP(event,'${t.id}','start')">${I.cal} ${t.start?fmtDateLong(t.start):'<span class="muted">Empty</span>'}</button></div>
@@ -1398,6 +1560,7 @@ function _renderDrawer(){const d=$('#drawer'),ov=$('#overlay');
    <div class="tc-l muted small">${mine?`<span class="pulse"></span>${tm.running?'Tracking now':'Paused'}`:'Time tracked'}</div>
    <div class="bigclock" data-tick="clock:${t.id}">${fmtClock(ms)}</div>
    ${ks.length?`<div class="muted small"><b data-tick="roll:${t.id}">${fmtDur(rollMs(t))}</b> including subtasks</div>`:''}
+   ${t.estimate?`<div class="prog ${ms>t.estimate*HOUR?'over':''}" role="img" aria-label="${fmtDur(ms)} of a ${t.estimate} hour estimate"><i style="width:${pct}%"></i></div><div class="muted small">${fmtDur(ms)} of ${t.estimate}h estimate · ${ms>t.estimate*HOUR?`<span class="overdue">${fmtDur(ms-t.estimate*HOUR)} over</span>`:`${fmtDur(t.estimate*HOUR-ms)} left`}</div>`:''}
    <div class="tc-btns">${btns}</div>${other}
   </div>
   <div class="rail-sec meta small"><span>Created</span><span>${fmtDT(t.created)}</span><span>Updated</span><span>${fmtDT(t.updated)}</span></div>
@@ -1406,21 +1569,18 @@ function _renderDrawer(){const d=$('#drawer'),ov=$('#overlay');
   ${t.parentId?'':`<div class="sec" id="subs-sec"><h2 class="sec-h">Subtasks ${ks.length?`<span class="muted small">${ks.filter(isDone).length}/${ks.length} closed</span>`:''}</h2>
    ${ks.length?`<div class="prog"><i style="width:${ks.filter(isDone).length/ks.length*100}%;background:var(--acc)"></i></div>
    <table class="subs subs-k"><tbody>${ks.map(k=>`<tr><td>${timerBtn(k)}</td><td class="nm"><button class="rowlink" onclick="openTask('${k.id}')"><span class="sq" style="background:${st(k.status).color}"></span><span class="tid">${k.id}</span><span class="ttl ${isDone(k)?'done':''}">${esc(k.title)}</span>${k.comments.length?`<span class="cm" title="${k.comments.length} comment${k.comments.length>1?'s':''}">${I.cmt}${k.comments.length}<span class="sr-only"> comment${k.comments.length>1?'s':''}</span></span>`:''}</button></td><td>${statusSelect(k).replace('<select',`<select aria-label="Status of ${k.id}"`)}</td><td>${prioritySelect(k).replace('<select',`<select aria-label="Priority of ${k.id}"`)}</td><td class="${k.due&&k.due<today()&&!isDone(k)?'overdue':'muted'}">${k.due?(k.due<today()&&!isDone(k)?`${I.alert}<span class="sr-only">Overdue, due </span>`:'')+fmtDate(k.due):''}</td><td data-tick="task:${k.id}" class="muted">${fmtDur(taskMs(k))}</td></tr>`).join('')}</tbody></table>`:''}
-   <div class="row"><input id="st-new" data-f="stnew" class="inp" style="flex:1" aria-label="New subtask" placeholder="+ Add a subtask and press Enter" onkeydown="if(event.key==='Enter')addSubtask('${t.id}')"><button class="btn" onclick="addSubtask('${t.id}')">Add</button></div></div>`}
+   ${bug&&!ks.length&&!S.dx.addSub?`<button class="addline" data-f="sub-add" onclick="S.dx.addSub=true;renderDrawer();setTimeout(()=>{const e=$('#st-new');e&&e.focus()},30)">${I.plus} Add a subtask</button>`:`<div class="row"><input id="st-new" data-f="stnew" class="inp" style="flex:1" aria-label="New subtask" placeholder="+ Add a subtask and press Enter" onkeydown="if(event.key==='Enter')addSubtask('${t.id}')"><button class="btn" onclick="addSubtask('${t.id}')">Add</button></div>`}</div>`}
   <div class="sec rel"><h2 class="sec-h">Relationships${rels.length+(par?1:0)?` <span class="muted small">${rels.length+(par?1:0)}</span>`:''}</h2>
-   ${hierGroups(t,par,ks)}${rels.length?relGroups(t):par||ks.length?'':`<div class="muted small rel-empty">Set a parent, link related tasks, or mark what this task blocks and what it's waiting on.</div>`}
-   <div class="rp"><select class="inp rp-k" data-f="rpk" aria-label="Relationship type" onchange="RP.k=this.value;RP.i=0;const q=$('#rp-q');q.focus();RP.open=true;rpList()">${rpKinds(t).map(([k,l])=>`<option value="${k}" ${k===RP.k?'selected':''}>${l}</option>`).join('')}</select>
+   ${hierGroups(t,par,ks)}${rels.length?relGroups(t):par||ks.length||bug?'':`<div class="muted small rel-empty">Set a parent, link related tasks, or mark what this task blocks and what it's waiting on.</div>`}
+   ${bug&&!S.dx.relOpen&&!RP.q?`<button class="addline" data-f="rel-add" onclick="S.dx.relOpen=true;renderDrawer();setTimeout(()=>{const e=$('#rp-q');e&&e.focus()},30)">${I.link} Link a task</button>`:`<div class="rp"><select class="inp rp-k" data-f="rpk" aria-label="Relationship type" onchange="RP.k=this.value;RP.i=0;const q=$('#rp-q');q.focus();RP.open=true;rpList()">${rpKinds(t).map(([k,l])=>`<option value="${k}" ${k===RP.k?'selected':''}>${l}</option>`).join('')}</select>
     <input class="inp rp-q" id="rp-q" data-f="rpq" value="${esc(RP.q)}" placeholder="Search tasks by ID or name…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="rp-l" aria-expanded="false" aria-label="Task to relate"
      oninput="RP.q=this.value;RP.i=0;RP.open=true;rpList()" onfocus="RP.open=true;rpList()" onblur="RP.open=false;rpList()" onkeydown="rpKey(event,'${t.id}')"></div>
-   <div id="rp-l" class="rp-l" role="listbox" aria-label="Matching tasks"></div></div>
-  <div class="sec"><h2 class="sec-h">Time log ${t.time.length?`<span class="muted small">${t.time.length} entr${t.time.length>1?'ies':'y'} · <b data-tick="task:${t.id}">${fmtDur(ms)}</b></span>`:''}</h2>
-   <table class="entries"><thead><tr><th>Date</th><th>Time</th><th>Duration</th><th>Note</th><th></th></tr></thead><tbody>${entRows||'<tr><td colspan="5" class="muted">No time tracked yet.</td></tr>'}</tbody></table>
-   <div class="manual"><span class="muted small">Add time manually:</span><input type="date" id="me-d" aria-label="Date" value="${today()}"><input type="time" id="me-a" aria-label="From"><span>–</span><input type="time" id="me-b" aria-label="To"><input class="inp" id="me-n" aria-label="Note" placeholder="Note" style="flex:1;min-width:100px"><button class="btn" onclick="addManual('${t.id}')">Add</button></div>
-  </div>
+   <div id="rp-l" class="rp-l" role="listbox" aria-label="Matching tasks"></div>`}</div>
+  ${timeLog}
  </div>
  <section class="d-feed" aria-label="Comments and activity"><div class="tabs"><button aria-pressed="${S.tab==='comments'}" class="${S.tab==='comments'?'on':''}" onclick="S.tab='comments';renderDrawer()">Comments (${t.comments.length})</button><button aria-pressed="${S.tab==='activity'}" class="${S.tab==='activity'?'on':''}" onclick="S.tab='activity';renderDrawer()">Activity (${t.activity.length})</button></div>
   ${S.tab==='comments'?`<div>${comments}</div><div class="composer"><textarea id="cmt" data-f="cmt" rows="3" aria-label="New comment" placeholder="Write a comment… (Ctrl/⌘+Enter to send)" oninput="S.draft['${t.id}']=this.value" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter')addComment('${t.id}')">${esc(S.draft[t.id]||'')}</textarea><div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn primary" onclick="addComment('${t.id}')">Comment</button></div></div>`:`<div>${acts}</div>`}
- </section></div>${head}`;}
+ </section></div>${mini}${head}`;}
 
 /* ---------- reports ---------- */
 let lastEvs=[];
@@ -1618,7 +1778,7 @@ function loadDemo(){
  ['Website Revamp','Mobile App','Internal Tools','Client – Acme'].forEach(p=>{if(!S.projects.includes(p))S.projects.push(p);});
  const T0=sod(now()),cap=x=>Math.min(x,now()-5*MIN);
  const at=(d,h,m=0)=>cap(T0-d*DAY+h*HOUR+m*MIN),ago=h=>now()-h*HOUR,dd=d=>dstr(T0+d*DAY);
- const mk=(o,c)=>{const t={parentId:null,title:'',desc:'',status:'s1',priority:'normal',project:'Website Revamp',tags:[],url:'',start:'',due:'',estimate:0,comments:[],time:[],activity:[],...o};
+ const mk=(o,c)=>{const t={parentId:null,title:'',desc:'',status:'s1',priority:'normal',project:'Website Revamp',tags:[],url:'',start:'',due:'',estimate:0,type:null,details:{},comments:[],time:[],activity:[],...o};
   t.id=nextId();t.created=c;t.activity.push({type:'created',at:c});S.tasks.push(t);return t;};
  const ss=(t,to,a)=>{t.activity.push({type:'status',at:a,from:t.status,to});t.status=to;};
  const cm=(t,text,a,ed)=>{const c={id:uuid(),text,at:a,edited:ed||null};t.comments.push(c);t.activity.push({type:'comment_add',at:a,cid:c.id,text});if(ed)t.activity.push({type:'comment_edit',at:ed,cid:c.id,text});return c;};
@@ -1988,8 +2148,8 @@ function commitTitle(id,v){if(S.editTitle!==id)return;S.editTitle=null;const t=t
 /* ---------- prefs (per browser) ---------- */
 // Per-browser view preferences, filters included. Filters are checked against the loaded data by cleanFilters().
 const PREF_KEYS=['sorts','group','subMode','showDone','layout','kcol','q','status','priority','project','tag','due','rules','view','allState'];
-function savePrefs(){try{const p={sbc:S.sbc,theme:S.theme,fs:S.fs,remSound:S.remSound,notifHide:S.notifHide};PREF_KEYS.forEach(k=>p[k]=S.list[k]);localStorage.setItem('wt-prefs',JSON.stringify(p));}catch(e){}}
-function loadPrefs(){try{const p=JSON.parse(localStorage.getItem('wt-prefs')||'{}'),d=S.list;if(p.sbc!=null)S.sbc=p.sbc;if(p.theme)S.theme=p.theme;if(p.fs)S.fs=p.fs;if(p.remSound!=null)S.remSound=p.remSound;if(p.notifHide)S.notifHide=1;
+function savePrefs(){try{const p={sbc:S.sbc,theme:S.theme,fs:S.fs,remSound:S.remSound,notifHide:S.notifHide,dsec:S.dsec};PREF_KEYS.forEach(k=>p[k]=S.list[k]);localStorage.setItem('wt-prefs',JSON.stringify(p));}catch(e){}}
+function loadPrefs(){try{const p=JSON.parse(localStorage.getItem('wt-prefs')||'{}'),d=S.list;if(p.sbc!=null)S.sbc=p.sbc;if(p.theme)S.theme=p.theme;if(p.fs)S.fs=p.fs;if(p.remSound!=null)S.remSound=p.remSound;if(p.notifHide)S.notifHide=1;if(p.dsec&&typeof p.dsec==='object')Object.assign(S.dsec,p.dsec);
  PREF_KEYS.forEach(k=>{if(p[k]!=null&&Array.isArray(p[k])===Array.isArray(d[k])&&typeof p[k]===typeof d[k])S.list[k]=p[k];});}catch(e){}applyAppearance();}
 document.addEventListener('mousedown',e=>{if(DP&&!$('#dp').contains(e.target)&&!e.target.closest('[data-dp]'))closeDP();});
 function toggleSB(){S.sbc=!S.sbc;savePrefs();renderSidebar();}
@@ -2010,7 +2170,7 @@ const TABLES=['settings','tasks','comments','time_entries','activity','reminders
 function snapshot(){const m=new Map(),u=SY.user.id;
  m.set('settings:'+u,{t:'settings',id:u,row:{user_id:u,statuses:S.statuses,projects:S.projects,auto:{...S.auto,views:S.views},timer:S.timer}});
  S.tasks.forEach(t=>{
-  m.set('tasks:'+t.id,{t:'tasks',id:t.id,row:{user_id:u,id:t.id,parent_id:t.parentId||null,title:t.title,description:t.desc,status:t.status,priority:t.priority,project:t.project,tags:t.tags,url:t.url,start_date:t.start||null,due_date:t.due||null,estimate:t.estimate||0,created_at:iso(t.created),updated_at:iso(t.updated)}});
+  m.set('tasks:'+t.id,{t:'tasks',id:t.id,row:{user_id:u,id:t.id,parent_id:t.parentId||null,title:t.title,description:t.desc,status:t.status,priority:t.priority,project:t.project,tags:t.tags,url:t.url,start_date:t.start||null,due_date:t.due||null,estimate:t.estimate||0,...(SY.bugErr?{}:{type:t.type||null,details:t.details||{}}),created_at:iso(t.created),updated_at:iso(t.updated)}});
   t.comments.forEach(c=>m.set('comments:'+c.id,{t:'comments',id:c.id,row:{id:c.id,user_id:u,task_id:t.id,text:c.text,created_at:iso(c.at),edited_at:iso(c.edited)}}));
   t.time.forEach(e=>m.set('time_entries:'+e.id,{t:'time_entries',id:e.id,row:{id:e.id,user_id:u,task_id:t.id,started_at:iso(e.start),ended_at:iso(e.end),note:e.note||'',manual:!!e.manual}}));
   t.activity.forEach(e=>{const {id,type,at,...data}=e;m.set('activity:'+id,{t:'activity',id,row:{id,user_id:u,task_id:t.id,at:iso(at),type,data}});});});
@@ -2039,12 +2199,14 @@ function setSync(s,err=''){SY.status=s;SY.err=err;const el=$('#sync');if(!el)ret
 async function fetchAll(t){let out=[];for(let f=0;;f+=1000){const {data,error}=await sb.from(t).select('*').range(f,f+999);if(error)throw error;out=out.concat(data);if(data.length<1000)return out;}}
 async function loadAll(){setSync('loading');
  const remP=fetchAll('reminders').then(r=>{SY.remErr=null;return r;},e=>{console.warn('Reminders unavailable:',e);SY.remErr=e.message||String(e);return null;});
+ const bugP=sb.from('tasks').select('type,details').limit(1).then(({error})=>{SY.bugErr=error?(error.message||String(error)):null;if(error)console.warn('Task types unavailable:',error);},e=>{SY.bugErr=e.message||String(e);});
  const [set,tasks,coms,ents,acts]=await Promise.all(TABLES.filter(t=>t!=='reminders').map(fetchAll));
+ await bugP;
  const s=set[0];
  if(s){if(s.statuses&&s.statuses.length)S.statuses=s.statuses;if(s.projects&&s.projects.length)S.projects=s.projects;
   {const {views,...au}=s.auto||{};S.auto={...S.auto,...au};if(views)S.views={__all:{hidden:[]},__widths:{},...views};}S.timer={taskId:null,running:false,segStart:null,session:0,...(s.timer||{})};}
  const by={};
- S.tasks=tasks.map(r=>by[r.id]={id:r.id,parentId:r.parent_id,title:r.title,desc:r.description,status:r.status,priority:r.priority,project:r.project,tags:r.tags||[],url:r.url,start:r.start_date||'',due:r.due_date||'',estimate:+r.estimate||0,created:Date.parse(r.created_at),updated:Date.parse(r.updated_at),comments:[],time:[],activity:[]});
+ S.tasks=tasks.map(r=>by[r.id]={id:r.id,parentId:r.parent_id,title:r.title,desc:r.description,status:r.status,priority:r.priority,project:r.project,tags:r.tags||[],url:r.url,start:r.start_date||'',due:r.due_date||'',estimate:+r.estimate||0,type:r.type||null,details:r.details&&typeof r.details==='object'?r.details:{},created:Date.parse(r.created_at),updated:Date.parse(r.updated_at),comments:[],time:[],activity:[]});
  coms.forEach(r=>by[r.task_id]&&by[r.task_id].comments.push({id:r.id,text:r.text,at:Date.parse(r.created_at),edited:r.edited_at?Date.parse(r.edited_at):null}));
  ents.forEach(r=>by[r.task_id]&&by[r.task_id].time.push({id:r.id,start:Date.parse(r.started_at),end:Date.parse(r.ended_at),note:r.note,manual:r.manual}));
  acts.forEach(r=>by[r.task_id]&&by[r.task_id].activity.push({...(r.data||{}),id:r.id,type:r.type,at:Date.parse(r.at)}));

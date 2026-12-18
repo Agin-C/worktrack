@@ -8,6 +8,7 @@ A personal task and time tracker in one page (`index.html`). You can browse your
 
 - **Tasks:** subtasks, priorities, projects, tags, start and due dates, estimates, a description and a URL. Comments and an activity history are kept on each task.
 - **Views:** a list with grouping, sorting, filters and column layouts, and a board you can drag cards across. Filters show as chips: each picks a field, a condition (is, is not, has any/all/none of, contains, a date preset or range, more or less than N hours) and its values. Save a set of filters, grouping, sort and layout as a named view, shown as a tab and in the sidebar and synced to your account. Delete a view from its ⋯ menu, from the trash button on its sidebar row, or under Settings → Saved views.
+- **Task types:** a task is a *Task* or a *Bug*, picked from the chip next to its ID. A bug's detail panel has a bug report in place of the description. See [Bugs](#bugs).
 - **Relationships:** link tasks as *Related to*, *Blocks* or *Waiting on*. You can also move a task under a parent or back to the top level. A task waiting on an open task shows a **Blocked** tag.
 - **Timer:**
   - One timer runs at a time, with Start, Pause, Resume and Stop.
@@ -48,6 +49,22 @@ New accounts also get a **Paused** status.
 - For `enter`, `from` is the status the task moves to, and `to` is `start | pause | stop`.
 - For the other triggers, `from` is the status the task must be in (`''` means any status), and `to` is the status to move it to.
 - The older `on / from / to` keys are kept, so older copies of the page still work.
+
+## Bugs
+
+Pick **Bug** in the type chip next to the task's ID. A task with no type set that is tagged `bug` also shows as a bug.
+
+- **Summary** at the top is the task's description, so search, filters and `wt` keep seeing it.
+- **Bug report:** Steps to reproduce (the first three show, then *Show N more*), Expected vs actual, Environment (name and value pairs such as Browser: Safari 17.1) and Evidence (links or notes). Each section folds to a one-line preview; which ones are open is remembered on this device. **Copy as Markdown** puts the whole report on the clipboard.
+- **Details panel:** Severity, Reproduces (Yes / No / Not tried) and Found in.
+- **Resolution** (root cause, fix, verified in) shows once the bug is in a closed status. Closing it from the panel moves you to Root cause. **Mark as root cause** on a comment copies its text there.
+- Empty Subtasks and Relationships shrink to an *Add* button, and the time log folds, with *Add time* behind a button.
+
+For every task, the timer card shows time against the estimate when one is set, a compact header with the status and timer appears once you scroll, and on a phone the details fold into one line under the title.
+
+**Needs a one-time database update:** run [task-types.sql](task-types.sql) in Supabase → SQL Editor. Until then the app works as before: every task shows as a plain task, and a task tagged `bug` shows a note asking for the update.
+
+**Stored as:** `tasks.type` (`task`, `bug` or null) and `tasks.details` (jsonb: `steps`, `expected`, `actual`, `env`, `evidence`, `severity`, `repro`, `foundIn`, `rootCause`, `fix`, `verifiedIn`).
 
 ## Reminders
 
